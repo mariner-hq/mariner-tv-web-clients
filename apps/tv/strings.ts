@@ -1,4 +1,11 @@
 const en = {
+  home: 'Home', libraries: 'Libraries', collections: 'Collections', favorites: 'Favorites', search: 'Search',
+  empty: 'Nothing here yet.', noResults: 'No matches. Try a different title.', loading: 'Loading…',
+  continuing: 'Continue Watching', next: 'Up Next', featured: 'Featured', details: 'Details',
+  recent: 'Recently added', season: 'Season', episode: 'Episode', untitled: 'Untitled',
+  add: 'Add to favorites', remove: 'Remove from favorites', earlier: 'Previous page', later: 'Next page',
+  unavailable: 'Unavailable', refresh: 'Refresh', updateFailed: 'Could not update favorites. Try again.',
+  minutes: 'min left', failed: 'Could not load this page.', find: 'Search by title',
   tagline: 'Your media. Your server. Your rules, forever.',
   signIn: 'Sign in', signOut: 'Sign out', address: 'Server address',
   username: 'Username', password: 'Password', remember: 'Stay signed in on this TV',
@@ -15,6 +22,13 @@ const en = {
 }
 
 const es: typeof en = {
+  home: 'Inicio', libraries: 'Bibliotecas', collections: 'Colecciones', favorites: 'Favoritos', search: 'Buscar',
+  empty: 'Aún no hay contenido.', noResults: 'Sin resultados. Prueba otro título.', loading: 'Cargando…',
+  continuing: 'Seguir viendo', next: 'A continuación', featured: 'Destacado', details: 'Detalles',
+  recent: 'Novedades', season: 'Temporada', episode: 'Episodio', untitled: 'Sin título',
+  add: 'Añadir a favoritos', remove: 'Quitar de favoritos', earlier: 'Página anterior', later: 'Página siguiente',
+  unavailable: 'No disponible', refresh: 'Actualizar', updateFailed: 'No se pudieron actualizar los favoritos.',
+  minutes: 'min restantes', failed: 'No se pudo cargar esta página.', find: 'Buscar por título',
   tagline: 'Tus archivos. Tu servidor. Tus reglas, para siempre.',
   signIn: 'Iniciar sesión', signOut: 'Cerrar sesión', address: 'Dirección del servidor',
   username: 'Usuario', password: 'Contraseña', remember: 'Mantener la sesión en este televisor',

@@ -14,6 +14,7 @@ export function upstream(value) {
 // Only the explicitly configured upstream receives credentials. Never proxy
 // cookies or redirects, or let a browser choose the upstream in a request.
 export function proxy(server, req, res) {
+  if (req.headers['x-tv-upstream'] !== server.origin) return res.writeHead(403).end()
   if (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) return res.writeHead(403).end()
   const request = server.protocol === 'https:' ? https : http
   const headers = {}

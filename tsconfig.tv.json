@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "lib": ["ES2015", "ES2016.Array.Include", "ES2020.Intl", "DOM", "DOM.Iterable"]
+  },
+  "include": ["apps/tv/**/*.ts", "apps/tv/**/*.tsx"]
+}

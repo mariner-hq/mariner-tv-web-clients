@@ -1,0 +1,44 @@
+# Testing the TV clients
+
+Run `pnpm verify` from the repository root. CI and local verification
+share `scripts/verify.sh`.
+
+| Check | What it exercises |
+|---|---|
+| `pnpm guards` | Invalid dependency examples, source graph, duplication and size |
+| `node scripts/contracts.mjs` | HTTP methods and paths against the server OpenAPI file |
+| `pnpm typecheck` | Shared modules without host types, shell without Node, all tests |
+| `pnpm lint` | Complexity, size, typed lint and promise handling |
+| `pnpm test` | Focus, video selection and artwork cache with Node coverage |
+| `pnpm build` | Local bundles, manifests and startup size |
+| `pnpm browser` | Built entry points in Google Chrome using Playwright |
+
+Set `MARINER_SPEC` to an OpenAPI JSON file when the server checkout is not
+beside this repository. Local verification skips the contract check if
+neither is available. The operation check does not validate field shapes.
+The runtime decoders check consumed payloads and tolerate additive fields.
+
+## Browser journeys
+
+The browser suite uses synthetic accounts and a controlled catalog. Keep
+factories in `scripts/browser/fixtures.mjs` and `scripts/browser/catalog.mjs`.
+Cover remote-only navigation, focus after refresh, stale responses, account
+changes, failure recovery, empty pages and artwork disposal. A successful
+test against a packaged directory verifies desktop execution of its scripts.
+It cannot establish vendor signing, network access or hardware compatibility.
+
+## Live server check
+
+Use a disposable server and a test account with access to a movie and a
+series. Start the browser client with `MARINER_SERVER` as in the README.
+
+1. Sign in with **Stay signed in**, reload and verify the same viewer.
+2. Open a movie in Libraries. Add it to Favorites, open it from Favorites,
+   and remove it again. Search by title and check that the change persists.
+3. Open a show, a season and an episode. Press Escape at each level and
+   check the selected card. Try pointer selection as well as arrow keys.
+4. Sign out from the viewer menu and reload. Check that the signed-out
+   screen has no previous library content.
+
+For hardware validation, follow [developer installation](platforms.md#developer-installs)
+and the [TV checklist](tv-ux.md). Record the model and installed OS separately.

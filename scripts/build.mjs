@@ -1,6 +1,9 @@
-import { cp, mkdir, rm, stat, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 import console from 'node:console'
+
+// esbuild's spread helper captures this ES2017 built-in before app startup.
+const legacy = await readFile('platforms/legacy.js', 'utf8')
 
 for (const platform of ['browser', 'webos', 'tizen']) {
   const dir = `dist/${platform}`
@@ -19,6 +22,7 @@ for (const platform of ['browser', 'webos', 'tizen']) {
   await build({
     entryPoints: ['apps/tv/main.tsx', 'apps/tv/style.css'], bundle: true, outdir: dir,
     minify: true, target: 'chrome53', external: ['./fonts/*', './logo.svg'],
+    banner: { js: legacy },
   })
   const { size } = await stat(`${dir}/main.js`)
   if (size > 100 * 1024) throw Error(`${platform}: review the 100 KiB startup budget`)

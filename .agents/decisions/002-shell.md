@@ -20,3 +20,9 @@ checks shell imports. `scripts/build.mjs` caps minified startup JavaScript at
 100 KiB per target. Playwright runs against built files; test user journeys
 in `scripts/browser` and keep shared fixtures there. Node coverage applies to
 shared decisions. Review the [device checklist](../../docs/tv-ux.md) separately.
+
+The TV compiler excludes Node globals. Only `api/transport.ts` issues
+network requests. The API layer owns response validation and cannot import
+presentation. Verify the operation catalog with `node scripts/contracts.mjs`
+against a sibling server checkout or set `MARINER_SPEC` to its OpenAPI file.
+CI checks methods and paths. Browser journeys check representative payloads.

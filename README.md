@@ -20,13 +20,17 @@ Mariner applications for Samsung Tizen and LG webOS televisions.
 
 ## Project status
 
-Neither app is available to install yet. The shared navigation code remembers
-which title you selected when you opened its details, even if the order of
-titles changes before you return.
+The development build connects to a Mariner server. Browse libraries and
+collections, search by title, open movies and episodes, and add or remove
+favorites. Back returns to the selected card even when its row has changed.
 
-The Home feed logic chooses a video for the spotlight from Continue Watching,
-then Up Next, then a daily rotation of featured movies and shows. A title in
-the spotlight stays in its original row.
+Home features a title from Continue Watching or Up Next, then falls back
+to a daily selection of featured movies and shows. The highlighted title
+stays in its original row.
+
+Playback is planned. Neither app is available in stores.
+The builds have been tested in a desktop browser. Physical TV compatibility
+is unverified.
 
 ## Development
 
@@ -45,7 +49,8 @@ This fixes the development proxy to one origin and locks the address field.
 Use HTTPS outside a trusted network. See [server access](docs/platforms.md#connecting-to-a-server)
 before trying a packaged build.
 
-The sign-in screen follows the TV language (English and Spanish). Selecting
+The interface follows the TV language (English and Spanish). Open your
+account menu to switch between dark and high contrast or sign out. Selecting
 **Stay signed in** stores an origin-bound bearer token in the app's local
 storage. Leave it off on shared devices. Passwords are never saved by the app.
 
@@ -53,7 +58,7 @@ storage. Leave it off on shared devices. Passwords are never saved by the app.
 With the corresponding SDK installed, use `pnpm package:webos` or
 `pnpm package:tizen` (active signing profile required).
 
-[Platform targets and installation](docs/platforms.md) · [Decisions](.agents/decisions/README.md) · [TV review checklist](docs/tv-ux.md)
+[Platform targets and installation](docs/platforms.md) · [Testing](docs/testing.md) · [Decisions](.agents/decisions/README.md) · [TV review checklist](docs/tv-ux.md)
 
 ## Contributing
 

@@ -6,6 +6,14 @@ import { violations } from './architecture.mjs'
 const files = globSync('{apps,packages}/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}')
 const sources = new Map(files.map(file => [file, readFileSync(file, 'utf8')]))
 if (!sources.size) throw new Error('No TV sources found')
+let lines = 0
+for (const [file, text] of sources) {
+  if (!file.endsWith('.test.ts') && !file.startsWith('packages/testing/')) {
+    lines += text.trimEnd().split('\n').length
+  }
+}
+console.log(`Production TypeScript: ${lines} lines`)
+if (lines >= 10000) throw Error('Review module ownership and the production code budget before growing past 10,000 lines')
 for (const error of violations(sources)) {
   console.error(error)
   process.exitCode = 1

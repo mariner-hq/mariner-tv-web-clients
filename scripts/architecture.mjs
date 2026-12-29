@@ -3,6 +3,7 @@ import ts from 'typescript'
 
 // Each new production module must declare its permitted dependencies here.
 const edges = new Map([
+  ['artwork', []],
   ['home', []],
   ['navigation', []],
 ])
@@ -18,8 +19,13 @@ function checkImport(file, specifier) {
 }
 
 function checkShellImport(file, specifier) {
+  if (file.startsWith('apps/tv/api/')) {
+    if (specifier === 'valibot') return
+    const target = path.join(path.dirname(file), specifier)
+    if (!/^apps\/tv\/api\/[\w-]+\.ts$/.test(target)) return 'API cannot import presentation'
+    return
+  }
   if (['preact', 'preact/hooks'].includes(specifier)) return
-  if (specifier === 'valibot' && file.startsWith('apps/tv/api/')) return
   if (!specifier.startsWith('.')) return 'unapproved shell dependency'
   const target = path.join(path.dirname(file), specifier)
   if (/^apps\/tv\/.*\.tsx?$/.test(target)) return

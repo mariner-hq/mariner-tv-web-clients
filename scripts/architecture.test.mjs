@@ -2,6 +2,11 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { violations } from './architecture.mjs'
 
+test('API modules do not import the shell or UI toolkit', () => {
+  const files = new Map([['apps/tv/api/session.ts', `import 'preact'; import '../SignIn.tsx'`]])
+  assert.equal([...violations(files)].length, 2)
+})
+
 test('only the transport may issue network requests', () => {
   const files = new Map([['apps/tv/card.tsx', 'window.fetch("/api/v1/home")']])
   assert.match([...violations(files)].join(), /network outside transport/)

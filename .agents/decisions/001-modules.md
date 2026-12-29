@@ -26,6 +26,10 @@ graph and a second type check with host globals removed.
   direction, public entry points, test isolation, named test functions,
   sibling tests and exact duplicate function bodies of 60+ tokens ignoring
   whitespace and comments. `scripts/architecture.test.mjs` tests rejection.
+- `scripts/check.mjs` stops at 10,000 production TypeScript lines. Before
+  revising this checkpoint, record which features account for the growth,
+  duplicated decisions and removal opportunities, and the measured impact
+  on bundle size and device performance. Keep the tests intact.
 - `eslint.config.mjs` limits files to 250 code lines, functions to 50,
   nesting to 3 and cyclomatic complexity to 10, including the guard scripts.
   Typed lint rejects unsafe escapes and floating promises in TypeScript.

@@ -1,9 +1,16 @@
 // Fields consumed from GET /api/v1/home (HomeResponse). The transport owns
 // decoding; selection has no dependency on the network, clock or TV runtime.
-export interface VideoItem {
+interface Title {
   readonly id: string
-  readonly library_id: string
   readonly title: string | null
+  readonly poster_url?: string | null
+  readonly backdrop_url?: string | null
+  readonly overview?: string | null
+  readonly year?: number | null
+}
+
+export interface VideoItem extends Title {
+  readonly library_id: string
   readonly missing_since?: number | null
   readonly position_seconds?: number | null
   readonly duration_seconds?: number | null
@@ -13,7 +20,7 @@ export interface VideoItem {
 }
 
 type VideoFeature =
-  | { readonly kind: 'tv'; readonly show: { readonly id: string; readonly title: string } }
+  | { readonly kind: 'tv'; readonly show: Title & { readonly title: string } }
   | { readonly kind: 'movie'; readonly item: VideoItem }
 
 type Featured = VideoFeature | { readonly kind: 'music'; readonly item: VideoItem }

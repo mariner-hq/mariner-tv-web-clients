@@ -1,0 +1,71 @@
+import type { HomeFeed, VideoItem } from '../../../packages/home/index.ts'
+import type { Season, Show } from '../api/catalog.ts'
+import { strings as s } from '../strings.ts'
+
+export interface Target {
+  kind: 'item' | 'show' | 'season' | 'library' | 'collection'
+  id: string
+  title: string
+}
+
+export interface Card extends Target {
+  poster?: string | null | undefined
+  backdrop?: string | null | undefined
+  overview?: string | null | undefined
+  caption?: string
+  fraction?: number
+}
+
+export interface Row {
+  id: string
+  title: string
+  cards: Card[]
+}
+
+export interface View {
+  hero?: Card
+  label?: string
+  rows: Row[]
+  total?: number
+  favorite?: boolean
+  credits?: string
+}
+
+function labels(media: VideoItem | Show) {
+  const episode = 'episode_number' in media ? media.episode_number : null
+  const season = 'season_number' in media ? media.season_number : null
+  const number = episode == null ? '' : `${s.episode} ${String(episode)}`
+  const context = season == null ? '' : `${s.season} ${String(season)}`
+  return { number, context }
+}
+
+export function titleCard(kind: 'item' | 'show', media: VideoItem | Show): Card {
+  const { number, context } = labels(media)
+  const show = 'show_title' in media ? media.show_title : null
+  const unavailable = 'missing_since' in media && media.missing_since != null
+  return {
+    kind, id: media.id, title: media.title || number || s.untitled,
+    backdrop: media.backdrop_url, poster: media.poster_url, overview: media.overview,
+    caption: [show, context, media.title ? number : '', media.year, unavailable ? s.unavailable : '']
+      .filter(Boolean).join(' · '),
+  }
+}
+
+export function seasonCard(season: Season): Card {
+  return {
+    kind: 'season', id: season.id, title: season.name || `${s.season} ${String(season.season_number)}`,
+    backdrop: season.backdrop_url, poster: season.poster_url, overview: season.overview,
+  }
+}
+
+export function entryCard(entry: HomeFeed['featured'][number]): Card {
+  return entry.kind === 'tv' ? titleCard('show', entry.show) : titleCard('item', entry.item)
+}
+
+export function itemCard(item: VideoItem) {
+  return titleCard('item', item)
+}
+
+export function cardId(card: Target) {
+  return `${card.kind}:${card.id}`
+}

@@ -12,7 +12,18 @@ function platformBack(platform: Platform) {
 export function focusControl(target?: HTMLElement | null) {
   if (!target) return
   target.focus()
-  target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  const box = target.getBoundingClientRect()
+  const margin = window.innerHeight * 0.045
+  if (box.top < margin) window.scrollBy(0, box.top - margin)
+  else if (box.bottom > window.innerHeight - margin) {
+    window.scrollBy(0, box.bottom - window.innerHeight + margin)
+  }
+  const rail = target.parentElement
+  if (!rail?.classList.contains('rail')) return
+  const bounds = rail.getBoundingClientRect()
+  const inset = window.innerWidth * 0.006
+  if (box.left < bounds.left + inset) rail.scrollLeft += box.left - bounds.left - inset
+  else if (box.right > bounds.right - inset) rail.scrollLeft += box.right - bounds.right + inset
 }
 
 function move(code: number) {

@@ -4,6 +4,7 @@ import { logout, remember, restore, savedSession, type Session } from './api/ses
 import { RequestError } from './api/transport.ts'
 import { focusControl, listenRemote } from './remote.ts'
 import { SignIn } from './SignIn.tsx'
+import { Browser } from './browse/Browser.tsx'
 import { spanish, strings as s } from './strings.ts'
 
 function App() {
@@ -42,7 +43,7 @@ function App() {
     void logout(session).then(() => { clear() }, () => { clear(s.localOnly) })
   }
   if (busy) return <main class="welcome" role="status">{s.working}</main>
-  if (session) return <Account session={session} message={message} signOut={signOut} />
+  if (session) return <Browser session={session} message={message} signOut={signOut} expire={() => { clear(s.expired) }} />
   if (saved) return <Unavailable retry={() => { setBusy(true) }} forget={() => { clear() }} />
   return <SignIn initial={address} message={message} connected={connected} />
 }
@@ -54,20 +55,6 @@ function Unavailable({ retry, forget }: { retry: () => void; forget: () => void 
   }, [])
   return <main class="welcome"><section><p role="alert">{s.offline}</p>
     <div data-row=""><button onClick={retry}>{s.retry}</button><button onClick={forget}>{s.change}</button></div>
-  </section></main>
-}
-
-function Account({ session, message, signOut }: { session: Session; message: string; signOut: () => void }) {
-  const [contrast, setContrast] = useState(session.user.profile.theme_id === 'high-contrast')
-  useLayoutEffect(() => {
-    focusControl(document.querySelector('button'))
-    return listenRemote(() => false)
-  }, [])
-  return <main class={contrast ? 'welcome contrast' : 'welcome'}><section>
-    <h1>{session.user.profile.display_name}</h1><p>{session.origin}</p>
-    {message && <p role="alert">{message}</p>}
-    <div data-row=""><button onClick={() => { setContrast(!contrast) }}>{contrast ? s.dark : s.contrast}</button>
-      <button onClick={signOut}>{s.signOut}</button></div>
   </section></main>
 }
 

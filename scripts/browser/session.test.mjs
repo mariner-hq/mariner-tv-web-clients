@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { packaged, screen, server, signIn, withSession } from './fixtures.mjs'
+import { home, respond } from './catalog.mjs'
 
 await test('remembered sessions survive a transient outage and clear on expiry', async t => {
   const page = await screen(t)
+  await respond(page, 'home', home())
   await withSession(page)
   await page.getByText('Sam', { exact: true }).waitFor()
   const saved = await page.evaluate(() => JSON.stringify(globalThis.localStorage))

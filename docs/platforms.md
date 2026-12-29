@@ -45,6 +45,23 @@ Check the request’s actual `Origin`, any `OPTIONS` preflight and the server’
 response. A local `file:` document can have an [opaque origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Origin)
 that serializes to `null`. Never treat `null` as proof of the app’s identity.
 
+The [default server router](https://github.com/mariner-hq/mariner/blob/main/crates/api/src/lib.rs)
+does not grant cross-origin access. **A packaged client subject to CORS
+cannot sign in to that default configuration directly.** Use a deployment
+that permits the TV’s actual origin and test preflights for `Authorization`,
+`Content-Type` and the GET, POST, PUT and DELETE methods. Do not enable
+credentialed wildcard access or authorize an opaque origin based on its
+value alone. The TV uses bearer authentication without browser cookies.
+Use a final server origin such as `https://media.example.com`, without
+a path or redirect. The app rejects redirects, including artwork redirects.
+The server's local artwork cache can serve image bytes directly.
+
+For browser development, `MARINER_SERVER=http://127.0.0.1:7797 pnpm dev`
+serves both the UI and API on the same loopback origin. The proxy accepts
+one configured upstream, strips cookies and requires requests to identify
+that upstream. This development server is **only for local browser testing**.
+The packaged apps do not include it.
+
 - [Samsung network access](https://developer.samsung.com/smarttv/develop/faq/networking-and-connectivity.html):
   declare `http://tizen.org/privilege/internet` and allow the server origin
   with `access` in `config.xml`. Check that the policy covers the actual
@@ -94,9 +111,9 @@ uppercase placeholders with local paths, profile names, targets and IDs.
    to package the directory containing `appinfo.json`, install the IPK and
    launch by the manifest’s `id`:
 
-   - `ares-package APP_DIRECTORY`
-   - `ares-install --device tv APP.ipk`
-   - `ares-launch --device tv APPLICATION_ID`
+    - `pnpm package:webos`
+    - `ares-install --device tv dist/blue.mariner.tv_0.1.0_all.ipk`
+    - `ares-launch --device tv blue.mariner.tv`
 
 Extend the LG Developer Mode session before it expires. Disabling Developer
 Mode removes development apps.
