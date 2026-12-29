@@ -38,13 +38,15 @@ function encode({ field, alternate, value }: Rule): Clause | undefined {
   return { kind, field, operator: 'eq', value: numeric }
 }
 
-export function definition(name: string, conjunction: 'and' | 'or', rules: Rule[], order: string[]): Definition | undefined {
+export type Incomplete = { row: number | 'name' }
+
+export function definition(name: string, conjunction: 'and' | 'or', rules: Rule[], order: string[]): Definition | Incomplete {
+  if (!name.trim()) return { row: 'name' }
   const children: Clause[] = []
   for (const rule of rules) {
     const clause = encode(rule)
-    if (!clause) return
+    if (!clause) return { row: rule.key }
     children.push(clause)
   }
-  if (!name.trim()) return
   return { name: name.trim(), sorts: order, rules: children.length ? { kind: 'group', conjunction, children } : null }
 }

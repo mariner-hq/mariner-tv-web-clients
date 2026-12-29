@@ -1,7 +1,24 @@
-.playlist { max-width: 54rem; margin: auto; padding: 5vh 0 }
-.playlist fieldset { padding: 0; border: 0; margin: 0; min-width: 0 }
-.playlist fieldset [data-row] { display: flex; align-items: center; margin-bottom: 1rem }
-.playlist fieldset [data-row] > * { min-width: 0; overflow-wrap: break-word }
-.playlist input { flex: 1 }
-.playlist button + input, .playlist input + button, .playlist span, .playlist span + button { margin-left: .75rem }
-.playlist [data-row=save] { border-top: 1px solid var(--edge); padding-top: 1rem }
+.playlist fieldset [data-row] { display: flex; align-items: center }
+.playlist fieldset [data-row]:not([data-row=save]) { margin-bottom: 1rem }
+.playlist input { flex: 1 1 10rem }
+.playlist [data-row=match] button { flex: 1; border-radius: 2rem }
+.playlist [data-row=match] button:not(:focus) { background: var(--surface); color: var(--foam) }
+.playlist fieldset p {
+  text-align: center; border: .08rem dashed var(--edge); padding: .9rem; border-radius: .75rem;
+  margin: 1.3rem 0 1rem;
+}
+.playlist fieldset p .icon, .playlist [data-row=add] button:not(:focus) { color: var(--accent) }
+.playlist [data-row=add] button { border-color: transparent; padding: .45rem .7rem }
+.playlist fieldset { counter-reset: rule }
+.playlist-rule { counter-increment: rule }
+.playlist-rule::before {
+  content: counter(rule); font-size: .85rem; font-weight: 650; color: var(--muted);
+  text-align: center; min-width: 1.8rem; margin-inline-end: .5rem;
+}
+.playlist-rule button, .playlist-rule input { padding: .62rem .85rem }
+.playlist-rule button + input, .playlist-rule input + button { margin-inline-start: .65rem }
+.playlist-rule button:first-child:not(:focus) { background: var(--surface) }
+.playlist-rule .genre-value { flex: 1; word-break: break-word }
+.playlist-rule .remove-rule:not(:focus) { border-color: transparent; color: var(--coral) }
+.playlist-rule button.remove-rule { margin-inline-start: auto; flex: none; font-size: .9rem }
+.playlist-rule input + button.remove-rule, .playlist-rule .genre-value + button.remove-rule { margin-inline-start: .65rem }

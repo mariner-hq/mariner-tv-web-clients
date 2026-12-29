@@ -5,6 +5,7 @@ import { strings as s } from '../strings.ts'
 import { Icon } from '../Icon.tsx'
 import { cardId, type View } from './cards.ts'
 import { Content } from './Content.tsx'
+import { SavedHeading } from './SavedHeading.tsx'
 import { currentFocus, focusPage, turnPage } from './focus.ts'
 import type { Navigation } from './navigation.ts'
 import { loadPage, type Route } from './pages.ts'
@@ -105,7 +106,7 @@ function Results(props: Props & { view: View }) {
     {!!view.total && !view.hero && route.destination.kind !== 'person' && <small class="count">{view.total} {s.results}</small>}
     <Media {...props} />
     {view.related && <RelatedTitles api={viewer.catalog} view={view} nav={nav} />}
-    {!view.hero && !view.rows.length && <p>{emptyMessage(route)}</p>}
+    {!view.hero && !view.rows.length && <p class="empty-page">{emptyMessage(route)}</p>}
     {view.total !== undefined && <Paging nav={nav} total={view.total} />}
   </>
 }
@@ -114,7 +115,12 @@ function Heading({ nav, viewer, view }: Props & { view: View | undefined }) {
   const { destination } = nav.current.route
   if (view?.hero) return null
   if (view && destination.kind === 'person') return <PersonHeader api={viewer.catalog} target={destination} view={view} />
-  return <h1>{'title' in destination ? destination.title : s[destination.kind]}</h1>
+  const title = 'title' in destination ? destination.title : s[destination.kind]
+  const kind = destination.kind
+  if (kind === 'collection' || kind === 'playlist' || kind === 'collections' || kind === 'favorites') {
+    return <SavedHeading title={title} kind={kind} view={view} />
+  }
+  return <h1>{title}</h1>
 }
 
 function place(previous: Navigation['current']['focus'], view: View | undefined, failed: boolean) {

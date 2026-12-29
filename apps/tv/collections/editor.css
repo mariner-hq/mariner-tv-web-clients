@@ -1,0 +1,39 @@
+.list-editor {
+  --coral: var(--ink);
+  margin: -4.7vh -5vw -8vh; padding: 6vh 9vw 8vh;
+  min-height: 100vh; background: var(--surface);
+}
+.browse:not(.contrast) .list-editor {
+  --surface: #090e1b; --card: #19233b; --edge: #425271; --accent: #53efd0; --coral: #ffab9d;
+  background:
+    radial-gradient(ellipse at 12% 0, #10424b, transparent 46%),
+    radial-gradient(ellipse at 95% 0, #342c53, transparent 55%), var(--surface);
+  background-size: 100% 42rem; background-repeat: no-repeat;
+}
+.list-editor header { display: flex; align-items: center; margin-bottom: 1.65rem }
+.list-editor header div { min-width: 0 }
+.list-editor header p { margin: .45rem 0 0; color: var(--foam) }
+.list-editor .icon { margin-inline-end: .48em }
+.list-editor header > .icon {
+  width: 4.3rem; height: 4.3rem; padding: .92rem; margin-inline-end: 1.35rem;
+  color: var(--accent); background: var(--card); border: .08rem solid var(--edge);
+  border-radius: 1.1rem; box-shadow: .24rem -.22rem 0 -.05rem var(--accent);
+}
+[dir=rtl] .list-editor header > .icon { box-shadow: -.24rem -.22rem 0 -.05rem var(--accent) }
+.list-editor form, .list-editor .editor-panel {
+  margin: 0; min-width: 0; padding: 1.45rem 1.7rem;
+  background: var(--card); border: .075rem solid var(--edge); border-radius: 1.25rem;
+  box-shadow: 0 1.25rem 3rem rgba(0,0,0,.24);
+}
+.list-editor label {
+  display: block; color: var(--muted); font-size: .9rem; font-weight: 600; margin-bottom: .45rem;
+}
+.list-editor input { background: var(--surface); color: var(--foam); min-width: 0; font-size: 1rem }
+.list-editor input::placeholder { color: var(--muted) }
+.list-editor [role=alert] { color: var(--coral); font-weight: 600 }
+.list-editor [aria-invalid=true] { border-color: var(--coral) }
+.list-editor [data-row=save] {
+  display: flex; align-items: center; padding-top: 1.2rem; border-top: .075rem solid var(--edge);
+}
+.list-editor [data-row=save] button, .list-editor [data-row=load] button { border-radius: 2rem }
+.list-editor [data-row=save] button:first-child:not(:focus) { color: var(--accent); border-color: currentColor }

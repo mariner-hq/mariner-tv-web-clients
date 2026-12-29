@@ -1,5 +1,18 @@
-.collection-editor { width: 36rem; max-width: 90vw; margin: 5vh auto; overflow-wrap: break-word }
-.collection-editor h2, .collection-editor form { margin-top: 1.5rem }
-.collection-editor input { display: block; width: 100%; margin: .45rem 0 1rem }
-.collection-choice { width: 100%; text-align: left; margin-bottom: .85rem; word-break: break-word }
-.collection-choice small { display: block; font-weight: 400 }
+@import './editor.css';
+
+.list-editor.collection-editor { padding: 10vh 17vw 8vh }
+.collection-editor header p { font-size: 1.16rem }
+.collection-editor form { margin-top: 1.5rem }
+.collection-editor form h2 { margin: 0 0 .85rem }
+.collection-editor h2 .icon { color: var(--accent) }
+.collection-editor input { display: block; width: 100%; margin: .5rem 0 1.2rem }
+.collection-choice {
+  display: flex; align-items: center; width: 100%; text-align: start;
+  margin-bottom: .88rem; border-radius: .8rem; padding: .88rem 1.25rem;
+}
+.collection-choice bdi { min-width: 0; flex: 1 }
+.collection-choice small {
+  font-weight: 600; max-width: 48%; margin-inline-start: .7rem;
+  background: rgba(83,239,208,.12); padding: .26rem .65rem; border-radius: 1rem;
+}
+.collection-choice:not(:focus) .icon, .collection-choice:not(:focus) small { color: var(--accent) }

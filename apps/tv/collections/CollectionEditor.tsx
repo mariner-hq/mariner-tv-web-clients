@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Collection, Collections, Target } from '../api/collections.ts'
+import { Icon } from '../Icon.tsx'
 import { focusControl } from '../remote.ts'
 import { strings as s } from '../strings.ts'
 import { labels as l } from './strings.ts'
@@ -43,9 +44,14 @@ function Screen(props: Props) {
     if (!initial) focusControl(document.querySelector<HTMLElement>('.collection-editor button'))
   }, [initial, failed])
 
-  return <section class="collection-editor">
-    <h1>{item ? l.add : id ? l.edit : l.create}</h1>
-    {item && <p>{item.title}</p>}
+  return <section class="list-editor collection-editor">
+    <header>
+      <Icon name="collections" />
+      <div>
+        <h1>{item ? l.add : id ? l.edit : l.create}</h1>
+        {item && <p><bdi>{item.title}</bdi></p>}
+      </div>
+    </header>
     {initial ? <Editor {...props} {...initial} /> : <>
       {failed ? <p role="alert">{s.failed}</p> : <p role="status">{s.loading}</p>}
       <div data-row="">
@@ -92,7 +98,7 @@ function Editor({ api, id, item, done, cancel, name, choices }: Props & Initial)
 
   return <div ref={root}>
     {busy ? <p role="status">{l.saving}</p> : pending ? <>
-      <h2>{pending.target.name}</h2>
+      <h2><bdi>{pending.target.name}</bdi></h2>
       <p role="alert">{problem}</p>
       <div data-row="">
         <button onClick={() => { void add(pending.target, pending.created) }}>{s.retry}</button>
@@ -112,14 +118,18 @@ interface FieldsProps extends Initial, Pick<Props, 'item' | 'cancel'> {
 function Fields({ choices, name: value, change, item, cancel, problem, save, add }: FieldsProps) {
   const [invalid, setInvalid] = useState(false)
   const input = useRef<HTMLInputElement>(null)
+  useLayoutEffect(() => {
+    if (invalid || problem) input.current?.scrollIntoView({ block: 'center' })
+  }, [invalid, problem])
   return <>
     {item && !choices.length && <p>{l.empty}</p>}
     {choices.map(target => <div data-row="" key={target.id}>
       <button class="collection-choice" onClick={() => { void add(target) }}>
-        {target.name}{target.contains_target && <small>{l.member}</small>}
+        <Icon name={target.contains_target ? 'check' : 'add'} />
+        <bdi>{target.name}</bdi>
+        {target.contains_target && <small>{l.member}</small>}
       </button>
     </div>)}
-    {item && <h2>{l.create}</h2>}
     <form onSubmit={event => {
       event.preventDefault()
       if (value.trim()) void save(value.trim())
@@ -128,15 +138,16 @@ function Fields({ choices, name: value, change, item, cancel, problem, save, add
         focusControl(input.current)
       }
     }}>
+      {item && <h2><Icon name="collections" />{l.create}</h2>}
       <label data-row="">{l.name}
-        <input ref={input} value={value} onInput={event => {
+        <input ref={input} dir="auto" aria-invalid={invalid} value={value} onInput={event => {
           change(event.currentTarget.value)
           setInvalid(false)
         }} />
       </label>
       {(invalid || problem) && <p role="alert">{invalid ? l.required : problem}</p>}
-      <div data-row="">
-        <button>{item ? l.createAndAdd : l.save}</button>
+      <div data-row="save">
+        <button><Icon name="check" />{item ? l.createAndAdd : l.save}</button>
         <button type="button" onClick={cancel}>{l.cancel}</button>
       </div>
     </form>
