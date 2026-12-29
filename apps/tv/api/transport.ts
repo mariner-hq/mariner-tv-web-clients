@@ -51,11 +51,11 @@ function expiredResponse(status: number, path: string) {
 export function transport(origin: string, token?: string, expired?: () => void) {
   let revision = 0
   const { send, base } = sender(origin, token, expired)
-  async function timed<T>(operation: Promise<T>) {
+  async function timed<T>(operation: Promise<T>, abort?: () => void) {
     let timer: number | undefined
     try {
       return await Promise.race([operation, new Promise<never>((_, reject) => {
-        timer = window.setTimeout(() => { reject(new RequestError(408)) }, 15000)
+        timer = window.setTimeout(() => { reject(new RequestError(408)); abort?.() }, 15000)
       })])
     } finally {
       window.clearTimeout(timer)
@@ -67,7 +67,8 @@ export function transport(origin: string, token?: string, expired?: () => void) 
     const changes = method !== 'GET' && endpoint !== endpoints.browse && endpoint !== endpoints.browseFavorites
     // Discard both existing pages and reads that race the write.
     if (changes || endpoint === endpoints.start) revision++
-    const response = await timed(send(path, method, options.body))
+    const controller = typeof AbortController === 'undefined' ? undefined : new AbortController()
+    const response = await timed(send(path, method, options.body, controller?.signal), () => { controller?.abort() })
     if (changes) revision++
     return response
   }

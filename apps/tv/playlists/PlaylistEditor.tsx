@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import type { Definition, Playlists } from '../api/playlists.ts'
+import type { Playlists } from '../api/playlists.ts'
+import { editable, type Definition } from '../api/playlistRules.ts'
 import { focusControl } from '../remote.ts'
 import { strings } from '../strings.ts'
 import { definition, initialRules, newRule, next, sorts } from './rules.ts'
@@ -92,7 +93,7 @@ export function PlaylistEditor(props: Props) {
   useEffect(() => {
     if (!id) return
     let active = true
-    void api.get(id).then(data => {
+    void api.get(id).then(editable).then(data => {
       if (!active) return
       if (data) set(data)
       else show(l.unsupported)

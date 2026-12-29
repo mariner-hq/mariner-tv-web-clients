@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 // Share the shell's Preact instance (including hooks) and transport types.
 const shared = new Map([
   ['preact', 'h,Fragment'],
-  ['valibot', 'array,object,string,number,boolean,nullish,parse,pipe,regex'],
+  ['valibot', 'array,object,string,number,boolean,nullish,parse,pipe,regex,literal,strictObject,variant,picklist,strictTuple,safeParse'],
   [resolve('apps/tv/api/endpoints.ts'), 'endpoints'],
   ['preact/hooks', 'useState,useLayoutEffect,useEffect,useRef,useMemo,useCallback'],
   [resolve('apps/tv/strings.ts'), 'strings'],

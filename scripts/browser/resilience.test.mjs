@@ -3,6 +3,24 @@ import { test } from 'node:test'
 import { screen, server, withSession } from './fixtures.mjs'
 import { home, movie, respond } from './catalog.mjs'
 
+await test('a stalled catalog request frees its connection and Retry loads fresh data', async t => {
+  const page = await screen(t)
+  await respond(page, 'home', home())
+  await withSession(page)
+  await page.getByText('Refresh').waitFor()
+  await page.clock.install()
+  const held = Promise.withResolvers()
+  await page.route(`${server}/api/v1/home`, route => { held.resolve(route) }, { times: 1 })
+  await page.getByText('Refresh').click()
+  const route = await held.promise
+  const cancelled = page.waitForEvent('requestfailed', request => request === route.request())
+  await page.clock.fastForward(16000)
+  await cancelled
+  await page.getByText('Try again').click()
+  await page.getByText('Refresh').waitFor()
+  assert.equal(await page.getByRole('alert').count(), 0)
+})
+
 await test('sign-out overwrites a retained token when removal and remote logout fail', async t => {
   const page = await screen(t)
   await respond(page, 'home', home())

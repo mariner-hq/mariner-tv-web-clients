@@ -1,4 +1,4 @@
-import type { Clause, Definition } from '../api/playlists.ts'
+import type { Clause, Definition } from '../api/playlistRules.ts'
 
 export type Rule = { key: number; field: Clause['field']; value: string; alternate: boolean }
 export const sorts = ['title_asc', 'added_desc', 'year_desc', 'rating_desc'] as const

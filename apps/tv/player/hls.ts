@@ -47,6 +47,7 @@ function mediaLoader(client: Playback['client'], stream: Stream, manifest: strin
         callbacks.onSuccess({ url: context.url, data, code: 200 }, stats, context, null)
       }, (error: unknown) => {
         if (stats.aborted) return
+        this.controller?.abort()
         const code = error instanceof RequestError ? error.status : 0
         callbacks.onError({ code, text: 'Stream unavailable' }, context, null, stats)
       })
