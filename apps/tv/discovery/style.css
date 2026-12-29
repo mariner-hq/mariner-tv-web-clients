@@ -1,0 +1,11 @@
+.discovery { margin: 1rem 0 }
+.discovery .rail button { flex: 0 0 auto; max-width: 22rem }
+.discovery button { padding: .55rem .85rem; font-size: .94rem }
+.discovery button[aria-pressed=true]:not(:focus) { color: var(--accent); border-color: currentColor }
+.discovery button[aria-pressed=true]::before { content: '✓ ' }
+.discovery button[aria-expanded=true] { text-decoration: underline }
+.discovery p { margin: .45rem 0; font-size: .9rem }
+.filter-panel { padding: .55rem 0; border-top: .08rem solid var(--edge) }
+.filter-panel form { margin: .5rem 0 }
+.filter-panel input { margin-right: .8rem; width: 21rem }
+.filter-panel [data-row=year] input { width: 7rem }

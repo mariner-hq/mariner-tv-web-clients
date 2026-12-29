@@ -5,6 +5,8 @@ export async function screen(t, options = {}) {
   const browser = await chromium.launch({ channel: 'chrome' })
   t.after(() => browser.close())
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, ...options })
+  // Later routes override this fallback. Never let a missing fixture depend on DNS.
+  await page.route(`${server}/**`, route => route.fulfill({ status: 404 }))
   page.setDefaultTimeout(4000)
   page.on('pageerror', error => { throw error })
   return page

@@ -1,37 +1,33 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
-import type { FocusTarget } from '../../../packages/navigation/index.ts'
-import { pageSize, type Catalog } from '../api/catalog.ts'
-import type { Playback } from '../api/playback.ts'
-import type { Selection } from '../player/Player.tsx'
 import { resumePoint } from '../../../packages/playback/index.ts'
+import { pageSize } from '../api/catalog.ts'
 import { strings as s } from '../strings.ts'
-import type { Target, View } from './cards.ts'
+import type { View } from './cards.ts'
 import { Content } from './Content.tsx'
 import { focusPage } from './focus.ts'
+import type { Navigation } from './navigation.ts'
 import { loadPage, type Route } from './pages.ts'
+import { Paging, Toolbar } from './Toolbar.tsx'
+import type { Viewer } from './viewer.ts'
 
-interface Props {
-  media: Playback
-  launch: (selection: Selection) => void
-  route: Route
-  previous: FocusTarget | undefined
-  api: Catalog
-  open: (target: Target) => void
-  replace: (route: Route) => void
-}
+interface Props { viewer: Viewer; nav: Navigation }
 
-function usePage(api: Catalog, route: Route) {
+function usePage(viewer: Viewer, nav: Navigation) {
+  const { route } = nav.current
   const [view, setView] = useState<View>()
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(true)
   useEffect(() => {
     if (!loading) return
     let active = true
-    void loadPage(api, route).then(data => {
-      if (active) {
-        setView(data)
-        setLoading(false)
+    void loadPage(viewer, route).then(data => {
+      if (!active) return
+      if (route.offset && data.total !== undefined && route.offset >= data.total) {
+        nav.replace({ ...route, offset: Math.max(0, Math.floor((data.total - 1) / pageSize) * pageSize) })
+        return
       }
+      setView(data)
+      setLoading(false)
     }, () => {
       if (active) {
         setFailed(true)
@@ -39,76 +35,67 @@ function usePage(api: Catalog, route: Route) {
       }
     })
     return () => { active = false }
-  }, [api, route, loading])
+  }, [viewer, route, loading])
   return { view, failed, loading, refresh: () => { setFailed(false); setLoading(true) } }
 }
 
-function Query({ route, replace }: Pick<Props, 'route' | 'replace'>) {
-  const [term, setTerm] = useState(route.term)
-  return <form data-row="search" onSubmit={event => {
-    event.preventDefault()
-    if (term.trim()) replace({ ...route, term: term.trim(), offset: 0 })
-  }}>
-    <input data-key="query" aria-label={s.find} placeholder={s.find} maxLength={256}
-      value={term} onInput={event => { setTerm(event.currentTarget.value) }} />
-    <button data-key="submit">{s.search}</button>
-  </form>
+function emptyMessage({ destination, term, filters }: Route) {
+  switch (destination.kind) {
+    case 'search': return term || Object.keys(filters ?? {}).length ? s.noResults : ''
+    case 'collection': return s.emptyGroup
+    case 'playlist': return s.emptyList
+    case 'favorites': return s.emptyFavorites
+    default: return s.empty
+  }
 }
 
-function Paging({ route, replace, total }: Pick<Props, 'route' | 'replace'> & { total: number }) {
-  const { offset } = route
-  if (total <= pageSize && !offset) return null
-  const move = (delta: number) => { replace({ ...route, offset: offset + delta }) }
-  return <div data-row="pages">
-    {offset > 0 && <button data-key="prev" onClick={() => { move(-pageSize) }}>{s.earlier}</button>}
-    <strong>{Math.floor(offset / pageSize) + 1} / {Math.ceil(total / pageSize)}</strong>
-    {offset + pageSize < total && <button data-key="next" onClick={() => { move(pageSize) }}>{s.later}</button>}
-  </div>
-}
-
-function Results({ view, props }: { view: View; props: Props }) {
-  const { route, open, replace, api, media, launch } = props
-  const [position, setPosition] = useState(0)
+function Results({ view, nav, viewer }: Props & { view: View }) {
+  const { route, focus } = nav.current
+  const [state, setState] = useState<Awaited<ReturnType<Viewer['media']['state']>>>()
   const hero = view.hero
   useEffect(() => {
     if (hero?.kind !== 'item' || hero.unavailable) return
     let active = true
-    void media.state(hero.id).then(state => {
-      if (!active) return
-      setPosition(resumePoint(state))
+    void viewer.media.state(hero.id).then(value => {
+      if (active) setState(value)
     }).catch(() => undefined)
     return () => { active = false }
-  }, [media, hero])
+  }, [viewer, hero])
+  const position = resumePoint(state)
   useLayoutEffect(() => {
-    if (position && props.previous?.item === 'restart' && document.activeElement?.getAttribute('data-key') === 'play') {
-      focusPage(props.previous)
+    if (position && focus?.item === 'restart' && document.activeElement?.getAttribute('data-key') === 'play') {
+      focusPage(focus)
     }
-  }, [position, props.previous])
-  const searching = route.destination.kind === 'search'
-  const empty = !view.hero && !view.rows.length && (!searching || route.term)
+  }, [position, focus])
   return <>
-    <Content view={view} open={open} api={api} resumeSeconds={position}
-      onPlay={({ id, title }) => { launch({ id, title, restart: false }) }}
-      onRestart={({ id, title }) => { launch({ id, title, restart: true }) }} />
-    {empty && <p>{searching ? s.noResults : s.empty}</p>}
-    {view.total !== undefined && <Paging route={route} replace={replace} total={view.total} />}
+    {view.warning && <p role="alert">{view.warning}</p>}
+    {view.suggestion && <div data-row="suggestion">
+      <button data-key="suggest" onClick={() => { nav.replace({ ...route, term: view.suggestion || route.term, offset: 0 }) }}>
+        {s.suggestion} “{view.suggestion}”
+      </button>
+    </div>}
+    {!!view.total && !hero && <small class="count">{view.total} {s.results}</small>}
+    <Content view={view} nav={nav} viewer={viewer} resumeSeconds={position} watched={!!state?.completed} />
+    {!hero && !view.rows.length && <p>{emptyMessage(route)}</p>}
+    {view.total !== undefined && <Paging nav={nav} total={view.total} />}
   </>
 }
 
-export function Page(props: Props) {
-  const { api, route, previous, replace } = props
-  const { view, failed, loading, refresh } = usePage(api, route)
+export function Page({ nav, viewer }: Props) {
+  const { route, focus } = nav.current
+  const { view, failed, loading, refresh } = usePage(viewer, nav)
   const { destination } = route
-  const searching = destination.kind === 'search'
   useLayoutEffect(() => {
-    if (loading) return
+    if (loading || nav.account) return
     if (failed) focusPage({ row: 'refresh', item: 'retry' })
-    else focusPage(previous)
-  }, [view, previous, loading, failed])
-  return <article>
+    else if (!focus && !view?.hero && view?.rows[0]?.cards.length) {
+      focusPage({ row: view.rows[0].id, item: '' })
+    } else focusPage(focus)
+  }, [view, focus, loading, failed])
+  return <article onFocusIn={nav.track}>
     {!view?.hero && <h1>{'title' in destination ? destination.title : s[destination.kind]}</h1>}
-    {searching && <Query route={route} replace={replace} />}
-    {view && <Results view={view} props={props} />}
+    <Toolbar nav={nav} viewer={viewer} />
+    {view && <Results key={view.hero?.id} view={view} nav={nav} viewer={viewer} />}
     {failed && <p role="alert">{s.failed}</p>}
     <div data-row="refresh">
       {loading ? <p role="status">{s.loading}</p>

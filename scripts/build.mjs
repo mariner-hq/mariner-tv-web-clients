@@ -23,7 +23,9 @@ for (const platform of ['browser', 'webos', 'tizen']) {
 <script defer src="main.js"></script></head><body></body></html>`)
   await build({
     entryPoints: ['apps/tv/main.tsx', 'apps/tv/style.css'], bundle: true, outdir: dir,
-    minify: true, target: 'chrome53', external: ['./fonts/*', './logo.svg'],
+    minify: true, charset: 'utf8', target: 'chrome53', external: ['./fonts/*', './logo.svg'],
+    tsconfigRaw: { compilerOptions: { jsx: 'react', jsxFactory: 'h', jsxFragmentFactory: 'Fragment' } },
+    inject: ['scripts/preact.mjs'],
     banner: { js: legacy },
   })
   const { size } = await stat(`${dir}/main.js`)

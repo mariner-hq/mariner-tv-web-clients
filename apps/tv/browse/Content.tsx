@@ -2,15 +2,19 @@ import { useState } from 'preact/hooks'
 import type { Catalog } from '../api/catalog.ts'
 import { Artwork } from '../Artwork.tsx'
 import { strings as s } from '../strings.ts'
-import { cardId, type Card, type Target, type View } from './cards.ts'
+import { Rail } from './Rail.tsx'
+import { EpisodeAction } from './EpisodeAction.tsx'
+import type { Viewer } from './viewer.ts'
+import { clock } from '../../../packages/playback/index.ts'
+import { cardId, type Card, type View } from './cards.ts'
+import type { Navigation } from './navigation.ts'
 
 interface Props {
   view: View
-  open: (target: Target) => void
-  api: Catalog
-  onPlay?: ((target: Target) => void) | undefined
-  onRestart?: ((target: Target) => void) | undefined
-  resumeSeconds?: number | undefined
+  nav: Navigation
+  viewer: Viewer
+  resumeSeconds: number
+  watched: boolean
 }
 
 function Favorite({ api, id, initial }: { api: Catalog; id: string; initial: boolean }) {
@@ -44,54 +48,78 @@ function Progress({ card }: { card: Card }) {
 
 type HeroProps = Props & { card: Card }
 
-function Playback({ card, onPlay, onRestart, resumeSeconds = 0 }: HeroProps) {
-  if (!onPlay || card.kind !== 'item' || card.unavailable) return null
-  const resume = Number.isFinite(resumeSeconds) && resumeSeconds > 0
+function Playback({ card, nav, resumeSeconds }: HeroProps) {
+  if (card.kind !== 'item' || card.unavailable) return null
+  const play = (restart: boolean) => { nav.launch({ id: card.id, title: card.title, restart }) }
   return <>
-    <button class="play" data-key="play" onClick={() => { onPlay(card) }}>
-      {resume ? s.resume : s.play}
+    <button class="play" data-key="play" onClick={() => { play(false) }}>
+      {resumeSeconds ? s.resume : s.play}
     </button>
-    {resume && onRestart && <button data-key="restart" onClick={() => { onRestart(card) }}>
+    {resumeSeconds > 0 && <button data-key="restart" onClick={() => { play(true) }}>
       {s.restart}
     </button>}
   </>
 }
 
+function Organize({ nav, card, view, expanded, toggle }: HeroProps & { expanded: boolean; toggle: () => void }) {
+  const { kind, id, title } = card
+  const { parent } = nav
+  const target = { kind, id, title }
+  const link = view.parent
+  return <div data-row="organize">
+    {(kind === 'item' || kind === 'show') && <button data-key="save"
+      onClick={() => { nav.manage({ kind: 'collection', item: { kind, id, title } }) }}>{s.addGroup}</button>}
+    {parent?.kind === 'collection' && <button data-key="remove"
+      onClick={() => { nav.manage({ kind: 'remove', target, collection: parent }) }}>{s.removeGroup}</button>}
+    {link && <button data-key="parent" onClick={() => { nav.open(link) }}>
+      {link.kind === 'show' ? s.goShow : s.goSeason}
+    </button>}
+    {card.overview && card.overview.length > 150 && <button data-key="expand" onClick={toggle}>
+      {expanded ? s.less : s.more}
+    </button>}
+  </div>
+}
+
+function Summary({ card, view, expanded }: HeroProps & { expanded: boolean }) {
+  return <>
+    {view.label && <span class="eyebrow">{view.label}</span>}
+    <h1>{card.title}</h1>
+    {card.caption && <strong>{card.caption}</strong>}
+    {card.overview && <p class={expanded ? 'full' : ''}>{card.overview}</p>}
+    {view.credits && <small>{view.credits}</small>}
+  </>
+}
+
 function Hero(props: HeroProps) {
-  const { view, open, api, card } = props
+  const { view, nav, viewer, card } = props
+  const [expanded, expand] = useState(false)
   const isSpotlight = !!view.label && card.kind !== 'season'
   return <section class={isSpotlight ? 'hero' : 'hero detail'}>
     <Artwork path={card.backdrop ?? card.poster} class="backdrop" />
     <div class="summary">
-      {view.label && <span class="eyebrow">{view.label}</span>}
-      <h1>{card.title}</h1>
-      {card.caption && <strong>{card.caption}</strong>}
-      {card.overview && <p>{card.overview}</p>}
-      {view.credits && <small>{view.credits}</small>}
+      <Summary {...props} expanded={expanded} />
+      {!isSpotlight && <PlaybackLabel {...props} />}
       <Progress card={card} />
       <div data-row="spotlight">
         <Playback {...props} />
-        {isSpotlight && <button data-key={cardId(card)} onClick={() => { open(card) }}>{s.details}</button>}
-        {view.favorite !== undefined && <Favorite api={api} id={card.id} initial={view.favorite} />}
+        {view.seasons && <EpisodeAction view={view} viewer={viewer} nav={nav} />}
+        {isSpotlight && <button data-key={cardId(card)} onClick={() => { nav.open(card) }}>{s.details}</button>}
+        {view.favorite !== undefined && <Favorite key={String(view.favorite)} api={viewer.catalog} id={card.id} initial={view.favorite} />}
       </div>
+      {!isSpotlight && <Organize {...props} expanded={expanded} toggle={() => { expand(!expanded) }} />}
     </div>
   </section>
 }
 
+function PlaybackLabel({ watched, resumeSeconds }: Props) {
+  if (watched) return <small>✓ {s.watched}</small>
+  return resumeSeconds ? <small>{clock(resumeSeconds)}</small> : null
+}
+
 export function Content(props: Props) {
-  const { view, open } = props
+  const { view, nav } = props
   return <>
     {view.hero && <Hero {...props} card={view.hero} />}
-    {view.rows.map(row => <section key={row.id}>
-      {row.title && <h2>{row.title}</h2>}
-      <div class="rail" data-row={row.id}>
-        {row.cards.map(card => <button class="tile" data-key={cardId(card)} key={cardId(card)}
-          onClick={() => { open(card) }}>
-          <Artwork class="poster" path={row.id === 'continue' ? card.backdrop ?? card.poster : card.poster ?? card.backdrop} />
-          <Progress card={card} />
-          <b>{card.title}</b><small>{card.caption}</small>
-        </button>)}
-      </div>
-    </section>)}
+    {view.rows.map(row => <Rail key={row.id} row={row} nav={nav} />)}
   </>
 }

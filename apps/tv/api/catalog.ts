@@ -6,18 +6,19 @@ const text = v.string()
 const count = v.number()
 const optional = v.exactOptional(v.nullable(text))
 const numeric = v.exactOptional(v.nullable(count))
-const art = { id: text, year: numeric, overview: optional, poster_url: optional, backdrop_url: optional }
+const art = { id: text, year: numeric, overview: optional, poster_url: optional, backdrop_url: optional,
+  content_rating: optional, mariner_score: numeric, original_language: optional }
 const item = v.object({
   ...art, library_id: text, title: v.nullable(text), missing_since: numeric, favorited: v.boolean(),
   position_seconds: numeric, duration_seconds: numeric, season_number: numeric, episode_number: numeric,
-  show_title: optional,
+  show_title: optional, season_id: optional, runtime: numeric, tagline: optional,
 })
-const show = v.object({ ...art, title: text })
+const show = v.object({ ...art, title: text, average_runtime: numeric, original_network: optional })
 const season = v.object({ ...art, name: optional, season_number: count })
 const entry = v.variant('kind', [
   v.object({ kind: v.literal('movie'), item }),
   v.object({ kind: v.literal('music'), item }),
-  v.object({ kind: v.literal('tv'), show }),
+  v.object({ kind: v.literal('tv'), show, episode_count: numeric }),
 ])
 const group = { id: text, name: text, item_count: count }
 const library = v.object({ ...group, type: text })
@@ -27,14 +28,20 @@ const home = v.object({
   recently_added: v.array(v.object({ library, recently_added: v.array(entry) })),
 })
 const page = { total: count, offset: count, limit: count }
-const items = v.object({ ...page, items: v.array(item) })
-const entries = v.object({ ...page, items: v.array(entry) })
+export const items = v.object({ ...page, items: v.array(item) })
+export const entries = v.object({ ...page, items: v.array(entry) })
+const person = v.object({ id: text, name: text, headshot_url: optional, credit_count: numeric })
+export const searchResults = v.object({ ...entries.entries, people: v.optional(v.array(person), []), suggestion: optional })
+const credit = { person_id: optional, name: text, headshot_url: optional }
 const credits = {
-  genres: v.optional(v.array(v.object({ name: text })), []),
-  cast: v.optional(v.array(v.object({ name: text })), []),
+  genres: v.optional(v.array(v.object({ id: optional, name: text })), []),
+  cast: v.optional(v.array(v.object({ ...credit, character_name: optional })), []),
+  crew: v.optional(v.array(v.object({ ...credit, job: optional })), []),
 }
 
 export type Feed = v.InferOutput<typeof home>
+export type Person = v.InferOutput<typeof person>
+export type Details = v.InferOutput<typeof item>
 export type Show = v.InferOutput<typeof show>
 export type Season = v.InferOutput<typeof season>
 export const pageSize = 24
@@ -44,15 +51,16 @@ export function catalog({ read, request }: ReturnType<typeof transport>) {
   return {
     home: () => read(home, api.home),
     libraries: () => read(v.array(library), api.libraries),
-    collections: () => read(v.array(v.object(group)), api.collections),
-    list: (kind: 'library' | 'collection', id: string, offset: number) =>
+    genres: () => read(v.array(v.object({ ...group, image_url: optional })), api.genres),
+    people: (offset: number) => read(v.object({ ...page, people: v.array(person) }), api.people, { query: paging(offset) }),
+    list: (kind: 'person' | 'genre' | 'collection', id: string, offset: number) =>
       read(entries, api[kind], { id, query: paging(offset) }),
-    search: (term: string, offset: number) =>
-      read(entries, api.search, { query: `${paging(offset)}&q=${encodeURIComponent(term)}` }),
-    favorites: (offset: number) => read(items, api.favorites, { query: paging(offset) }),
+    favorites: (offset: number, sort?: string) => sort
+      ? read(items, api.browseFavorites, { body: { scope: { kind: 'favorites' }, offset, limit: pageSize, sorts: [sort] } })
+      : read(items, api.favorites, { query: paging(offset) }),
     item: (id: string) => read(v.object({ ...item.entries, ...credits }), api.item, { id }),
     show: (id: string) => read(v.object({ show, seasons: v.array(season), ...credits }), api.show, { id }),
-    season: (id: string) => read(v.object({ season, show: v.object({ title: text }) }), api.season, { id }),
+    season: (id: string) => read(v.object({ season, show: v.object({ id: optional, title: text }), ...credits }), api.season, { id }),
     episodes: (id: string, offset: number) => read(items, api.episodes, { id, query: paging(offset) }),
     setFavorite: (id: string, value: boolean) => request(value ? api.favorite : api.unfavorite, { id }),
   }

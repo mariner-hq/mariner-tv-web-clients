@@ -1,0 +1,7 @@
+.playlist { max-width: 54rem; margin: auto; padding: 5vh 0 }
+.playlist fieldset { padding: 0; border: 0; margin: 0; min-width: 0 }
+.playlist fieldset [data-row] { display: flex; align-items: center; margin-bottom: 1rem }
+.playlist fieldset [data-row] > * { min-width: 0; overflow-wrap: break-word }
+.playlist input { flex: 1 }
+.playlist button + input, .playlist input + button, .playlist span, .playlist span + button { margin-left: .75rem }
+.playlist [data-row=save] { border-top: 1px solid var(--edge); padding-top: 1rem }

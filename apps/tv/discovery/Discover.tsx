@@ -1,0 +1,100 @@
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import type { Discovery, Filters } from '../api/discovery.ts'
+import { focusControl, remoteCode } from '../remote.ts'
+import { strings as s } from '../strings.ts'
+import { Choices, Directory, Year } from './Choices.tsx'
+import { labels as l } from './labels.ts'
+
+interface Props {
+  api: Discovery
+  libraryId: string | undefined
+  term: string
+  filters: Filters | undefined
+  apply: (term: string, filters: Filters) => void
+}
+
+const fields = ['sort', 'genre', 'year', 'watched', 'person', 'kind'] as const
+type Field = typeof fields[number]
+
+function label(field: Field, filters: Filters) {
+  if (filters[field] === undefined) return l[field]
+  switch (field) {
+    case 'genre':
+    case 'person': return filters[field].name
+    case 'watched': return filters.watched ? l.seen : l.unseen
+    case 'year': return filters.year
+    case 'kind':
+    case 'sort': return l[filters[field]]
+  }
+}
+
+function Panel({ field, filters, api, select }: {
+  field: Field
+  filters: Filters
+  api: Discovery
+  select: (next: Filters) => void
+}) {
+  const panel = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    focusControl(panel.current?.querySelector<HTMLElement>('input,button'))
+  }, [field])
+  const props = { filters, select }
+  return <div ref={panel} class="filter-panel">
+    {field === 'year' && <Year {...props} />}
+    {(field === 'genre' || field === 'person') && <Directory {...props} field={field} api={api} />}
+    {(field === 'kind' || field === 'sort' || field === 'watched') && <Choices {...props} field={field} />}
+    {filters[field] !== undefined && <div data-row="remove">
+      <button data-key="remove" onClick={() => { select({}) }}>{l.remove} · {l[field]}</button>
+    </div>}
+  </div>
+}
+
+export function Discover({ api, libraryId, term, filters = {}, apply }: Props) {
+  const [text, setText] = useState(term)
+  const [field, setField] = useState<Field>()
+  const trigger = useRef<HTMLButtonElement>()
+  function close() {
+    setField(undefined)
+    focusControl(trigger.current)
+  }
+  function select(value: Filters) {
+    if (!field) return
+    const { [field]: previous, ...next } = filters
+    close()
+    if (previous === undefined && !Object.keys(value).length) return
+    apply(text.trim(), { ...next, ...value })
+  }
+  function favorites() {
+    const next = { ...filters }
+    if (filters.favorites) delete next.favorites
+    else next.favorites = true
+    apply(text.trim(), next)
+  }
+  return <div class="discovery" onKeyDown={event => {
+    if (!field || ![27, 461, 10009].includes(remoteCode(event))) return
+    event.preventDefault()
+    event.stopPropagation()
+    close()
+  }}>
+    {!libraryId && <form data-row="search" onSubmit={event => {
+      event.preventDefault()
+      apply(text.trim(), filters)
+    }}>
+      <input data-key="query" aria-label={s.find} placeholder={s.find} maxLength={256}
+        value={text} onInput={event => { setText(event.currentTarget.value) }} />
+      <button data-key="submit">{s.search}</button>
+    </form>}
+    <div data-row="filters" class="rail">
+      {fields.filter(key => !libraryId || key !== 'kind').map(key =>
+        <button key={key} data-key={key} aria-expanded={key === field} aria-pressed={filters[key] !== undefined}
+          onClick={event => {
+            trigger.current = event.currentTarget
+            setField(key === field ? undefined : key)
+          }}>{label(key, filters)} ▾</button>)}
+      <button data-key="favorites" aria-pressed={!!filters.favorites} onClick={favorites}>{l.favorites}</button>
+      {!!Object.keys(filters).length && <button data-key="clear" onClick={() => { apply(text.trim(), {}) }}>{l.clear}</button>}
+    </div>
+    {field && <Panel key={field} api={api} field={field} filters={filters} select={select} />}
+    {!libraryId && Object.keys(filters).some(key => key !== 'kind') && <p>{l.hint}</p>}
+  </div>
+}

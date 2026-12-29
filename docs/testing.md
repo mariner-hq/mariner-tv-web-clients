@@ -46,7 +46,16 @@ series. Start the browser client with `MARINER_SERVER` as in the README.
    the saved position and the new session's start time. Try a buffered
    seek and a distant seek. Verify each HLS reader is released on exit.
    This changes viewing history. Use disposable media and an isolated account.
-5. Sign out from the viewer menu and reload. Check that the signed-out
+5. Apply an exact year, genre and watch status. Change sort, page through
+   results, and switch tabs. Check the same filter, page and card on return.
+   Open a person from a long credit list and return to the same person.
+6. On a disposable account, create a collection from a movie and open it.
+   Cancel removal first, then confirm. Rename and delete the collection.
+   Save a smart playlist with two rules. Reopen, edit and delete it.
+   Confirm the underlying titles are still in their library.
+7. Finish an episode with autoplay enabled, cancel once and let it advance
+   on a second run. Confirm a truncated stream offers retry instead.
+8. Sign out from the viewer menu and reload. Check that the signed-out
    screen has no previous library content.
 
 For hardware validation, follow [developer installation](platforms.md#developer-installs)

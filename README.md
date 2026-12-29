@@ -28,10 +28,23 @@ Home features a title from Continue Watching or Up Next, then falls back
 to a daily selection of featured movies and shows. The highlighted title
 stays in its original row.
 
+Search by title or person, browse genres, and follow cast and crew credits
+to other titles. Filter by year, watch status or favorites. Switching tabs
+keeps your place during the session. Select the current tab to return to
+its first screen.
+
+Use **Collections** to group movies, shows and episodes or create a smart
+playlist. Set rules for watch status, year, genre, title or days since a
+title was added. Match all or any rules. Playlists with rules the TV
+cannot edit remain available to browse.
+
 Play or resume video through Mariner's HLS service. Press Up from the
 player controls to scrub, Left or Right to preview a position, and Select
 to jump. Back stops playback. Text subtitles, Skip intro and Next episode
-appear when available. Playback requires Media Source Extensions and a
+appear when available. Series and season pages offer the matching episode
+from Continue Watching or Up Next. When enabled in viewer preferences,
+autoplay offers a countdown at the end of an episode. Press Back to cancel.
+Playback requires Media Source Extensions and a
 server capable of starting HLS sessions. Direct play, alternate audio and
 bitmap subtitles are still pending.
 

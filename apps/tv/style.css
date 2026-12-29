@@ -1,3 +1,7 @@
+@import './collections/style.css';
+@import './discovery/style.css';
+@import './playlists/style.css';
+@import './player/style.css';
 @font-face {
   font-family: Inter;
   src: url('./fonts/inter-latin.woff2') format('woff2');
@@ -84,7 +88,8 @@ nav button[aria-current]:not(:focus) { color: var(--accent); background: var(--c
 #viewer { margin-left: auto; max-width: 11rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 [data-row=account] { padding-bottom: 1rem }
 [data-row=account] small, [data-row=search] button { margin-left: 1rem; min-width: 0 }
-[data-row=search], [data-row=pages], [data-row=refresh] { margin: 1.5rem 0 }
+[data-row=search], [data-row=pages], [data-row=refresh] { margin: .85rem 0 }
+.browse .discovery { margin: .65rem 0 }
 [data-row=pages] strong { margin: 0 1rem }
 [data-row=search] input { width: 60% }
 .hero { position: relative; min-height: 40vh; display: flex; align-items: center; margin-right: -5vw }
@@ -105,17 +110,20 @@ nav button[aria-current]:not(:focus) { color: var(--accent); background: var(--c
 .summary p, .summary small, .summary h1, .summary strong, .tile b, .tile small, .browse h2, .eyebrow {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 }
-.summary h1 { margin: .32rem 0; font-size: 2.75rem; letter-spacing: -.025em }
+.summary h1 { margin: .32rem 0; font-size: 2.4rem; letter-spacing: -.025em }
 .summary p { margin: .55rem 0; font-size: .97rem; color: var(--ink) }
 .summary strong, .summary small { font-size: .88rem; color: var(--muted) }
 .summary strong { font-weight: 600 }
-.detail .summary p { -webkit-line-clamp: 6; margin: .85rem 0 }
+.detail .summary p { -webkit-line-clamp: 4; margin: .65rem 0 }
 .detail .summary h1, .detail .summary small { -webkit-line-clamp: 3 }
 .summary [role=alert] { color: #ffccad }
 .contrast [role=alert] { color: white }
 .eyebrow { font-weight: bold; color: var(--accent); letter-spacing: .1em; font-size: .83rem; text-transform: uppercase }
 [data-row=spotlight] { display: flex; flex-wrap: wrap; margin-right: -.8rem }
-.summary button { margin: .9rem .8rem 0 0; padding: .6rem .95rem; font-size: .94rem }
+.summary button { margin: .75rem .65rem 0 0; padding: .55rem .8rem; font-size: .94rem }
+.detail .summary { width: 61% }
+.hero:not(.detail) .summary { width: 57%; padding: .35rem 0 }
+.hero:not(.detail) .summary p { -webkit-line-clamp: 1; margin: .35rem 0 }
 .summary .play { background: var(--accent); color: #0b1220; font-weight: 700; min-width: 6.5rem }
 .summary .play::before {
   content: ""; display: inline-block; margin-right: .55rem;
@@ -141,11 +149,30 @@ progress { display: block; height: .27rem; width: 100%; border: 0; margin: .65re
 progress::-webkit-progress-bar { background: var(--edge) }
 progress::-webkit-progress-value { background: var(--accent) }
 [data-row=continue] .tile { flex-basis: 24% }
-[data-row=continue] .poster { height: 8.2rem }
+[data-row=continue] .poster { height: 7.25rem }
 [data-row=continue] .poster[src="logo.svg"] { padding: 1.7rem }
 [data-row=continue] progress { margin: -.27rem 0 0; position: relative }
 .tile:focus progress::-webkit-progress-value { background: var(--foam) }
 .tile:focus progress::-webkit-progress-bar { background: #0b1220 }
+.tile { position: relative }
+.heart {
+  position: absolute; top: .45rem; right: .45rem; color: var(--accent); background: #0b1220;
+  width: 1.65rem; height: 1.65rem; text-align: center; border-radius: 50%;
+}
+.tile[data-kind=library], .tile[data-kind=collection], .tile[data-kind=playlist] {
+  flex-basis: 23.8%; min-height: 7rem; justify-content: flex-end; padding: .55rem;
+}
+.tile[data-kind=library]:not(:focus), .tile[data-kind=playlist]:not(:focus), .tile[data-kind=collection]:not(:focus) {
+  background: linear-gradient(120deg, #123438, var(--card)); border: .08rem solid var(--edge);
+}
+.rail .step { flex: 0 0 8rem; align-self: center }
+[data-row=genres] .tile { flex-basis: auto; padding: .2rem .55rem }
+[data-row=genres] .tile small { margin-bottom: .2rem }
+.detail .summary p.full { display: block; overflow: visible }
+[data-row=manage], [data-row=directories], [data-row=sort], [data-row=suggestion] { margin: 1.2rem 0 }
+[data-row=pages] input { margin: 0 .65rem 0 auto; width: 6rem }
+.confirm { margin: 15vh auto; width: 40rem }
+.count { display: block; color: var(--muted); margin: .55rem 0 }
 @media (prefers-reduced-motion: no-preference) {
   .browse button { transition: background-color 140ms ease-out, color 140ms ease-out }
   .browse .tile { transition: transform 140ms ease-out, background-color 140ms ease-out, color 140ms ease-out }

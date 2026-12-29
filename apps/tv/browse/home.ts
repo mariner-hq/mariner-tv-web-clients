@@ -1,14 +1,19 @@
 import { videoHome } from '../../../packages/home/index.ts'
 import type { Feed } from '../api/catalog.ts'
 import { strings as s } from '../strings.ts'
-import { entryCard, itemCard, type View } from './cards.ts'
+import { entryCard, itemCard, type Card, type View } from './cards.ts'
+
+function recent({ library, recently_added }: Feed['recently_added'][number]) {
+  const cards: Card[] = recently_added.map(entryCard)
+  cards.push({ kind: 'library', id: library.id, title: library.name, caption: s.browseAll })
+  return { id: `recent:${library.id}`, title: `${s.recent} · ${library.name}`, cards }
+}
 
 export function homeView(feed: Feed): View {
   const { continuing, upNext, spotlight } = videoHome(feed, Date.now())
   const cards = continuing.map(({ item, progress }) => {
     const card = itemCard(item)
     if (progress) {
-      card.fraction = progress.fraction
       card.caption = [card.caption, `${String(Math.ceil(progress.remaining / 60))} ${s.minutes}`]
         .filter(Boolean).join(' · ')
     }
@@ -18,9 +23,8 @@ export function homeView(feed: Feed): View {
     rows: [
       { id: 'continue', title: s.continuing, cards },
       { id: 'next', title: s.next, cards: upNext.map(itemCard) },
-      ...feed.recently_added.map(({ library, recently_added }) => ({
-        id: `recent:${library.id}`, title: `${s.recent} · ${library.name}`, cards: recently_added.map(entryCard),
-      })),
+      { id: 'featured', title: s.featured, cards: feed.featured.map(entryCard) },
+      ...feed.recently_added.map(recent),
       { id: 'favorites', title: s.favorites, cards: feed.favorites.map(itemCard) },
     ].filter(row => row.cards.length),
   }

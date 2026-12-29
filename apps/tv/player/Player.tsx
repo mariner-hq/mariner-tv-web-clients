@@ -4,6 +4,8 @@ import type { Playback } from '../api/playback.ts'
 import { strings as s } from '../strings.ts'
 import { mediaKeys, remoteCode } from '../remote.ts'
 import { Captions } from './Captions.tsx'
+import { Finish } from './Finish.tsx'
+import { labels } from './strings.ts'
 import { useSession, type Selection } from './session.ts'
 
 export type { Selection }
@@ -17,18 +19,41 @@ interface Props {
 
 function useExtras(api: Playback, id: string, position: number) {
   const [following, setFollowing] = useState<Selection>()
+  const [delay, setDelay] = useState<number>()
   const [segments, setSegments] = useState<Awaited<ReturnType<Playback['markers']>>>()
   useEffect(() => {
+    let active = true
     void api.markers(id).then(setSegments).catch(() => undefined)
     void api.next(id).then(item => {
-      if (item) setFollowing({ id: item.id, title: item.title || s.nextEpisode, restart: false })
+      if (!active || !item?.id || item.id === id) return
+      setFollowing({ id: item.id, title: item.title || s.nextEpisode, restart: false })
+      return api.autoplayDelay().then(setDelay)
     }).catch(() => undefined)
+    return () => { active = false }
   }, [api, id])
   const segment = segments?.markers.find(m => m.start_seconds <= position && m.end_seconds && position < m.end_seconds)
-  return { following, intro: segment?.kind === 'intro' ? segment.end_seconds : undefined }
+  return { following, delay, intro: segment?.kind === 'intro' ? segment.end_seconds : undefined }
 }
 
-function useControls(video: HTMLVideoElement | null, close: Props['close'], seek: (delta: number) => void, pinned: boolean) {
+function useSuspend(video: HTMLVideoElement | null) {
+  useLayoutEffect(() => {
+    const pause = () => { video?.pause() }
+    const background = () => { if (document.hidden) pause() }
+    document.addEventListener('visibilitychange', background)
+    video?.addEventListener('playing', background)
+    window.addEventListener('pagehide', pause)
+    return () => {
+      document.removeEventListener('visibilitychange', background)
+      video?.removeEventListener('playing', background)
+      window.removeEventListener('pagehide', pause)
+    }
+  }, [video])
+}
+
+function useControls(video: HTMLVideoElement | null, close: Props['close'], session: ReturnType<typeof useSession>, waiting: boolean) {
+  useSuspend(video)
+  const { position, stream, warning, ended, failed } = session
+  const pinned = waiting || !stream || warning || ended || failed
   const [hidden, hide] = useState(false)
   const [activity, wake] = useState(0)
   const [paused, pause] = useState(true)
@@ -42,36 +67,38 @@ function useControls(video: HTMLVideoElement | null, close: Props['close'], seek
       hide(false)
       return
     }
-    const timer = window.setTimeout(() => { hide(true) }, 4000)
+    const timer = window.setTimeout(() => { hide(true) }, 3000)
     return () => { window.clearTimeout(timer) }
   }, [paused, activity, scrubbing, pinned])
+  const quiet = hidden && !paused && !pinned
   useLayoutEffect(() => {
+    const seek = (delta: number) => { session.seek(position + delta) }
     const actions = new Map<number, () => void>([
       [415, play], [19, () => { video?.pause() }], [413, close], [10252, toggle], [32, toggle],
       [412, () => { seek(-10) }], [417, () => { seek(10) }],
     ])
-    if (hidden && !paused && !(document.activeElement instanceof HTMLInputElement)) {
+    if (quiet) {
       actions.set(37, () => { seek(-10) })
       actions.set(39, () => { seek(10) })
-      actions.set(13, toggle)
+      const skip = document.querySelector<HTMLButtonElement>('.quiet .intro')
+      actions.set(13, skip ? () => { skip.click() } : toggle)
     }
     const key = (event: KeyboardEvent) => {
       reveal()
-      const action = actions.get(remoteCode(event))
+      const code = remoteCode(event)
+      if ((ended || failed) && code !== 413) return
+      const action = actions.get(code)
       if (!action) return
       event.preventDefault()
       event.stopImmediatePropagation()
       if (!event.repeat) action()
     }
-    const background = () => { if (document.hidden) video?.pause() }
     document.addEventListener('keydown', key, true)
-    document.addEventListener('visibilitychange', background)
     return () => {
       document.removeEventListener('keydown', key, true)
-      document.removeEventListener('visibilitychange', background)
     }
   })
-  return { reveal, pause, toggle, paused, scrub, hidden: hidden && !paused }
+  return { reveal, pause, toggle, paused, scrub, scrubbing, hidden: quiet }
 }
 
 interface ButtonsProps {
@@ -87,11 +114,10 @@ function Buttons({ session, controls, extras, video, props }: ButtonsProps) {
   const { intro, following } = extras
   if (session.failed) return <button onClick={session.retry}>{s.retry}</button>
   return <>
-    {video?.ended ? <button onClick={session.restart}>{s.restart}</button> :
-      <button onClick={controls.toggle}>{controls.paused ? s.play : s.pause}</button>}
-    <button onClick={() => { seek(position - 10) }}>−10 s</button>
-    <button onClick={() => { seek(position + 10) }}>+10 s</button>
-    {intro && <button onClick={() => { seek(intro) }}>{s.skip}</button>}
+    <button onClick={controls.toggle}>{controls.paused ? s.play : s.pause}</button>
+    <button aria-label={labels.back} onClick={() => { seek(position - 10) }}>↶ 10 s</button>
+    <button aria-label={labels.forward} onClick={() => { seek(position + 10) }}>↷ 10 s</button>
+    {intro && <button class="intro" onClick={() => { seek(intro) }}>{s.skip}</button>}
     {following && <button onClick={() => { props.next(following) }}>{s.nextEpisode}</button>}
     {video && <Captions client={props.api.client} id={props.selection.id} video={video} anchor={stream?.start_seconds ?? 0} />}
   </>
@@ -107,17 +133,20 @@ function Timeline({ session, controls }: Pick<ButtonsProps, 'session' | 'control
     seek(preview)
     show(undefined)
   }
-  return <div class="timeline" data-row="timeline">{clock(time)}
-    <div>
-      <progress value={time} max={duration || 1} />
-      <input type="range" min={0} max={duration || 1} step={step} disabled={!duration}
-        aria-label={s.seek} aria-valuetext={clock(time)} value={time}
-        onInput={event => { show(event.currentTarget.valueAsNumber) }}
-        onFocus={() => { controls.scrub(true) }}
-        onBlur={() => { controls.scrub(false); show(undefined) }} onMouseUp={commit}
-        onKeyDown={event => { if (remoteCode(event) === 13) commit() }} />
-    </div>{clock(duration)}
-  </div>
+  return <>
+    {controls.scrubbing && <p class="seek-hint">{labels.seek}</p>}
+    <div class="timeline" data-row="timeline">{clock(time)}
+      <div>
+        <progress value={time} max={duration || 1} />
+        <input type="range" min={0} max={duration || 1} step={step} disabled={!duration}
+          aria-label={s.seek} aria-valuetext={clock(time)} value={time}
+          onInput={event => { show(event.currentTarget.valueAsNumber) }}
+          onFocus={() => { controls.scrub(true) }}
+          onBlur={() => { controls.scrub(false); show(undefined) }} onMouseUp={commit}
+          onKeyDown={event => { if (remoteCode(event) === 13) commit() }} />
+      </div>{clock(duration)}
+    </div>
+  </>
 }
 
 function Status({ session, waiting }: { session: ReturnType<typeof useSession>; waiting: boolean }) {
@@ -130,26 +159,36 @@ export function Player(props: Props) {
   const { selection, api, close, contrast } = props
   const [video, setVideo] = useState<HTMLVideoElement | null>(null)
   const session = useSession(api, selection, video)
-  const { position, stream, failed, seek } = session
+  const { position, ended, failed } = session
   const extras = useExtras(api, selection.id, position)
   const [waiting, wait] = useState(true)
-  const pinned = waiting || !stream || !!extras.intro || session.warning
-  const controls = useControls(video, close, delta => { seek(position + delta) }, pinned)
-  const ended = video?.ended
-  useLayoutEffect(() => { document.querySelector<HTMLButtonElement>('.player button')?.focus() }, [failed, ended])
+  const controls = useControls(video, close, session, waiting)
+  useLayoutEffect(() => {
+    if (ended) return
+    if (controls.hidden) {
+      const target = document.querySelector<HTMLButtonElement>('.quiet .intro') ?? video
+      target?.focus()
+    } else if (document.activeElement === document.body || document.activeElement === video || failed) {
+      document.querySelector<HTMLButtonElement>('.player button')?.focus()
+    }
+  }, [failed, ended, controls.hidden, extras.intro])
   return <main class={contrast ? 'player contrast' : 'player'} onMouseMove={controls.reveal}>
-    <video ref={setVideo} autoPlay playsInline onClick={controls.toggle} onWaiting={() => { wait(true) }}
+    <video ref={setVideo} tabIndex={-1} autoPlay playsInline onClick={ended || failed ? undefined : controls.toggle} onWaiting={() => { wait(true) }}
       onPlaying={() => { wait(false); controls.pause(false) }} onCanPlay={() => { wait(false) }}
       onPause={() => { controls.pause(true) }} onEnded={() => { controls.pause(true) }} />
     <section class={controls.hidden ? 'hud quiet' : 'hud'}>
-      <h1>{selection.title}</h1>
-      <Status session={session} waiting={waiting} />
-      {ended && <p>{s.finished}</p>}
-      <Timeline session={session} controls={controls} />
-      <div data-row="controls">
-        <Buttons session={session} controls={controls} extras={extras} video={video} props={props} />
-        <button onClick={close}>{s.stop}</button>
-      </div>
+      {ended ? <>
+        {session.warning && <p role="alert">{s.saveFailed}</p>}
+        <Finish following={extras.following} delay={extras.delay} next={props.next} restart={session.restart} close={close} />
+      </> : <>
+        <h1>{selection.title}</h1>
+        <Status session={session} waiting={waiting} />
+        {!failed && <Timeline session={session} controls={controls} />}
+        <div data-row="controls">
+          <Buttons session={session} controls={controls} extras={extras} video={video} props={props} />
+          <button onClick={close}>{s.stop}</button>
+        </div>
+      </>}
     </section>
   </main>
 }

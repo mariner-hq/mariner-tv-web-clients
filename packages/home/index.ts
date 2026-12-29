@@ -1,1 +1,1 @@
-export { videoHome, type HomeFeed, type VideoItem } from './video-home.ts'
+export { videoHome, progress, suggestedEpisode, type HomeFeed, type VideoItem } from './video-home.ts'

@@ -51,6 +51,7 @@ await test('search encodes terms, favorites require confirmation and collection 
   await respond(page, 'items/m', movie())
   await respond(page, 'favorites?*', listing([movie({ favorited: true })]))
   await respond(page, 'collections', [{ id: 'c', name: 'Weekend', item_count: 1 }])
+  await respond(page, 'smart-playlists', [])
   await respond(page, 'collections/c/items?*', listing([filmEntry()]))
   const methods = []
   await page.route(`${server}/api/v1/favorites/m`, route => {

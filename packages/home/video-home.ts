@@ -10,12 +10,14 @@ interface Title {
 }
 
 export interface VideoItem extends Title {
+  readonly favorited?: boolean
   readonly library_id: string
   readonly missing_since?: number | null
   readonly position_seconds?: number | null
   readonly duration_seconds?: number | null
   readonly show_title?: string | null
   readonly season_number?: number | null
+  readonly season_id?: string | null
   readonly episode_number?: number | null
 }
 
@@ -32,11 +34,17 @@ export interface HomeFeed {
   readonly featured: readonly Featured[]
 }
 
-function progress(item: VideoItem) {
+export function progress(item: VideoItem) {
   const { position_seconds: position, duration_seconds: duration } = item
   if (position == null || duration == null || !Number.isFinite(position)
       || !Number.isFinite(duration) || position <= 0 || position >= duration) return undefined
   return { position, fraction: position / duration, remaining: duration - position }
+}
+
+export function suggestedEpisode(feed: Pick<HomeFeed, 'continue_watching' | 'up_next'>, seasons: readonly string[]) {
+  const allowed = new Set(seasons)
+  const available = (item: VideoItem) => item.missing_since == null && !!item.season_id && allowed.has(item.season_id)
+  return feed.continue_watching.find(item => available(item) && progress(item)) ?? feed.up_next.find(available)
 }
 
 function dailyFeature(entries: readonly Featured[], playable: (item: VideoItem) => boolean, now: number) {

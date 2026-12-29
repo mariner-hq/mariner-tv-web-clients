@@ -1,0 +1,12 @@
+.player .hud.quiet { visibility: hidden; opacity: 1 }
+.player .quiet .intro {
+  position: fixed;
+  right: 5vw;
+  bottom: 7vh;
+  visibility: visible;
+  pointer-events: auto;
+}
+.player .seek-hint { text-align: center; color: var(--ink) }
+.player .timeline input:focus { outline: .15rem solid var(--accent); outline-offset: .25rem }
+.player .finish button { max-width: 32vw }
+.player .finish p { font-variant-numeric: tabular-nums }

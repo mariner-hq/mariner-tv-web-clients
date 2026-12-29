@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { player } from './playback.mjs'
+import { finish, player } from './playback.mjs'
 import { server } from './fixtures.mjs'
 import { respond } from './catalog.mjs'
 
-await test('next episode releases the first stream and loads the next viewer position', async t => {
-  const { page, item, log } = await player(t)
+async function nextEpisode(page) {
   await respond(page, 'items/n/playback-state', { position_seconds: 12, duration_seconds: 120, completed: false })
   await respond(page, 'items/n/markers', { markers: [] })
   await respond(page, 'items/n/subtitles', [])
@@ -14,6 +13,11 @@ await test('next episode releases the first stream and loads the next viewer pos
     session_id: 'episode', start_seconds: 12, duration_seconds: 120,
     master_playlist_url: '/api/v1/hls/episode/master.m3u8',
   } }))
+}
+
+await test('next episode releases the first stream and loads the next viewer position', async t => {
+  const { page, item, log } = await player(t)
+  await nextEpisode(page)
   await page.keyboard.press('Enter')
   await page.getByText('Pause', { exact: true }).waitFor()
   const started = page.waitForRequest(request => request.url().includes('/items/n/hls?'))
@@ -33,6 +37,7 @@ await test('remote scrubbing previews without starting another stream until Sele
   await page.getByText('Pause', { exact: true }).waitFor()
   await page.keyboard.press('ArrowUp')
   await page.locator('input[type=range]:focus').waitFor()
+  await page.getByText(/Choose a position/).waitFor()
   await page.keyboard.press('Home')
   await page.keyboard.press('ArrowRight')
   assert.equal(await page.getByRole('slider').inputValue(), '1')
@@ -40,6 +45,51 @@ await test('remote scrubbing previews without starting another stream until Sele
   const seek = page.waitForRequest(request => request.url().endsWith('start_seconds=1'))
   await page.keyboard.press('Enter')
   await seek
+  await page.keyboard.press('Escape')
+})
+
+await test('confirmed autoplay counts down before opening the next episode', async t => {
+  const { page, log } = await finish(t, true)
+  await nextEpisode(page)
+  await page.getByText(/Starts in 1 s/).waitFor()
+  await page.getByRole('heading', { name: 'Night Sky', exact: true }).waitFor()
+  assert.equal(log.saves.at(-1).position_seconds, 50)
+  await page.keyboard.press('Escape')
+})
+
+await test('Back cancels autoplay and keeps restart reachable', async t => {
+  const { page, log } = await finish(t, true)
+  await page.getByRole('button', { name: 'Cancel autoplay' }).waitFor()
+  assert.equal(await page.locator('.finish button:focus').innerText(), 'Cancel autoplay')
+  await page.keyboard.press('Escape')
+  await page.getByText('Cancel autoplay').waitFor({ state: 'detached' })
+  assert.equal(await page.locator('.finish button:focus').innerText(), 'Next episode')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).waitFor()
+  assert.equal(log.starts.at(-1).start_seconds, 0)
+  await page.keyboard.press('Escape')
+})
+
+for (const enabled of [false, undefined]) {
+  await test(`autoplay ${String(enabled)} leaves a manual offer`, async t => {
+    const { page } = await finish(t, enabled)
+    await page.getByText('Finished', { exact: true }).waitFor()
+    assert.equal(await page.locator('.finish button:focus').innerText(), 'Next episode')
+    await page.keyboard.press('Escape')
+  })
+}
+
+await test('a truncated playlist keeps actual progress and focuses retry', async t => {
+  const { page, log } = await finish(t, true, 120)
+  await page.getByText('Try again', { exact: true }).waitFor()
+  assert.equal(await page.locator('.hud button:focus').innerText(), 'Try again')
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).waitFor()
+  assert.ok(log.saves.length && log.saves.every(save => save.position_seconds < 51))
+  assert.ok(log.starts.at(-1).start_seconds >= 49)
+  await page.evaluate(() => globalThis.dispatchEvent(new globalThis.Event('pagehide')))
+  await page.getByText('Play', { exact: true }).waitFor()
   await page.keyboard.press('Escape')
 })
 

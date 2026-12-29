@@ -12,12 +12,14 @@ const markers = v.object({ markers: v.array(v.object({
   kind: v.string(), start_seconds: seconds, end_seconds: v.nullish(seconds),
 })) })
 const next = v.object({ id: v.string(), title: v.nullish(v.string()) })
+const snapshot = v.object({ preferences: v.array(v.object({ key: v.string(), value: v.unknown() })) })
 
 export function playback(client: ReturnType<typeof transport>) {
   const { read, request } = client
   let pending = Promise.resolve()
   return {
     client,
+    saved: () => pending,
     async state(id: string) {
       await pending
       try {
@@ -39,6 +41,13 @@ export function playback(client: ReturnType<typeof transport>) {
     },
     stop: (id: string, reader: string) => request(api.stop, { id, query: `?client_session_id=${reader}` }),
     markers: (id: string) => read(markers, api.markers, { id }),
+    async autoplayDelay() {
+      const { preferences } = await read(snapshot, api.preferences)
+      const value = (key: string) => preferences.find(pref => pref.key === key)?.value
+      if (value('playback.autoplay_next') !== true) return undefined
+      const wait = value('playback.next_up_wait')
+      return typeof wait === 'number' && Number.isInteger(wait) && wait >= 0 && wait <= 30 ? wait : undefined
+    },
     async next(id: string) {
       const response = await request(api.next, { id })
       if (response.status === 204) return undefined

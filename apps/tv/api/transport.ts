@@ -58,7 +58,8 @@ export function transport(origin: string, token?: string, expired?: () => void) 
   }
 
   async function image(path: string) {
-    if (!/^\/api\/v1\/(items|shows|seasons)\/[\w-]+\/images\/(poster|backdrop|still)$/.test(path)) {
+    if (!/^\/api\/v1\/(items|shows|seasons)\/[\w-]+\/images\/(poster|backdrop|still)$/.test(path)
+      && !/^\/api\/v1\/people\/[\w-]+\/images\/headshot$/.test(path)) {
       throw new RequestError(400)
     }
     const blob = await timed(send(path, 'GET').then(response => response.blob()))

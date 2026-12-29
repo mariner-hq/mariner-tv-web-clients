@@ -16,6 +16,12 @@ export const episode = () => movie({ id: 'e1', title: null, episode_number: 1 })
 export const listing = (items, offset = 0, total = items.length) => ({ items, offset, total, limit: 24 })
 export const filmEntry = () => ({ kind: 'movie', item: movie() })
 
+export function withCredits(count = 394) {
+  const crew = Array.from({ length: count }, (_, i) => ({ person_id: `p${i}`, name: `Contributor ${i}`, job: 'Editor' }))
+  return movie({ crew, genres: [{ id: 'g', name: 'Drama' }], runtime: 120, content_rating: 'PG-13',
+    overview: 'A lighthouse keeper follows a strange signal across the bay. '.repeat(7) })
+}
+
 export function home(overrides = {}) {
   return {
     libraries: [films()], recently_added: [], favorites: [], featured: [],

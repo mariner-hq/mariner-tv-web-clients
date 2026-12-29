@@ -1,7 +1,20 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { homeFeed, videoItem } from '../testing/home.ts'
-import { videoHome } from './index.ts'
+import { suggestedEpisode, videoHome } from './index.ts'
+
+await test('episode shortcuts match exact seasons, prefer resume, and exclude missing or finished episodes', () => {
+  const next = videoItem({ id: 'next', season_id: 'two' })
+  const resume = videoItem({ id: 'resume', season_id: 'one' })
+  const feed = homeFeed({
+    continue_watching: [videoItem(), videoItem({ season_id: 'two', missing_since: 1 }),
+      videoItem({ season_id: 'two', position_seconds: 120 }), resume],
+    up_next: [next],
+  })
+  assert.equal(suggestedEpisode(feed, ['one', 'two']), resume)
+  assert.equal(suggestedEpisode(feed, ['two']), next)
+  assert.equal(suggestedEpisode(feed, ['other']), undefined)
+})
 
 await test('spotlighting a title preserves its place and episode context in Continue Watching', () => {
   const first = videoItem({ title: null, duration_seconds: null })

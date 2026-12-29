@@ -1,9 +1,9 @@
-import type { HomeFeed, VideoItem } from '../../../packages/home/index.ts'
+import { progress, type HomeFeed, type VideoItem } from '../../../packages/home/index.ts'
 import type { Season, Show } from '../api/catalog.ts'
 import { strings as s } from '../strings.ts'
 
 export interface Target {
-  kind: 'item' | 'show' | 'season' | 'library' | 'collection'
+  kind: 'item' | 'show' | 'season' | 'library' | 'collection' | 'playlist' | 'genre' | 'person' | 'genres' | 'people'
   id: string
   title: string
 }
@@ -15,6 +15,7 @@ export interface Card extends Target {
   caption?: string
   fraction?: number
   unavailable?: boolean
+  favorite?: boolean
 }
 
 export interface Row {
@@ -24,12 +25,17 @@ export interface Row {
 }
 
 export interface View {
+  seasons?: string[]
+  firstEpisode?: Card
   hero?: Card
   label?: string
   rows: Row[]
   total?: number
   favorite?: boolean
   credits?: string
+  parent?: Target
+  suggestion?: string | null | undefined
+  warning?: string
 }
 
 function labels(media: VideoItem | Show) {
@@ -60,11 +66,15 @@ export function seasonCard(season: Season): Card {
 }
 
 export function entryCard(entry: HomeFeed['featured'][number]): Card {
-  return entry.kind === 'tv' ? titleCard('show', entry.show) : titleCard('item', entry.item)
+  return entry.kind === 'tv' ? titleCard('show', entry.show) : itemCard(entry.item)
 }
 
 export function itemCard(item: VideoItem) {
-  return titleCard('item', item)
+  const card = titleCard('item', item)
+  if (item.favorited) card.favorite = true
+  const saved = progress(item)
+  if (saved) card.fraction = saved.fraction
+  return card
 }
 
 export function cardId(card: Target) {

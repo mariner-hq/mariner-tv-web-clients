@@ -37,10 +37,12 @@ function useStream(api: Playback, selection: Selection, video: HTMLVideoElement 
     fail(false)
     start(at === undefined ? {} : { at })
   }
-  return { stream, failed, reload }
+  return { stream, failed, reload, fail, requested: request.at }
 }
 
-function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, stream?: Stream) {
+function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, source: ReturnType<typeof useStream>) {
+  const { stream, fail } = source
+  const [finished, finish] = useState<Stream>()
   const [warning, warn] = useState(false)
   const [position, update] = useState(0)
   const played = useRef(false)
@@ -54,7 +56,7 @@ function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, 
     const playing = () => { running = played.current = true }
     const save = () => {
       if (!running || !duration) return
-      const now = video.ended ? duration : clampSeek(current, duration)
+      const now = clampSeek(current, duration)
       if (now === last) return
       last = now
       void api.save(id, now, duration).then(() => { warn(false) }, () => { warn(true) })
@@ -66,7 +68,19 @@ function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, 
       update(current)
       if (Math.abs(current - last) >= 10) save()
     }
-    const events: [string, () => void][] = [['playing', playing], ['timeupdate', tick], ['pause', save], ['ended', save]]
+    const ended = () => {
+      tick()
+      // An HLS playlist can end early. Allow only a small timestamp rounding gap.
+      if (!running || !duration || duration - current > Math.min(1, duration * 0.02)) {
+        fail(true)
+        return
+      }
+      current = duration
+      update(duration)
+      save()
+      finish(stream)
+    }
+    const events: [string, () => void][] = [['playing', playing], ['timeupdate', tick], ['pause', save], ['ended', ended]]
     for (const [type, fn] of events) video.addEventListener(type, fn)
     window.addEventListener('pagehide', save)
     return () => {
@@ -74,21 +88,26 @@ function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, 
       for (const [type, fn] of events) video.removeEventListener(type, fn)
       window.removeEventListener('pagehide', save)
     }
-  }, [api, id, video, stream])
-  return { position, warning, played }
+  }, [api, id, video, stream, fail])
+  return { position, warning, played, ended: !!stream && finished === stream }
 }
 
 export function useSession(api: Playback, selection: Selection, video: HTMLVideoElement | null) {
-  const { stream, reload, failed } = useStream(api, selection, video)
-  const { position, warning, played } = useProgress(api, selection.id, video, stream)
+  const source = useStream(api, selection, video)
+  const { stream, reload, failed } = source
+  const { position, warning, played, ended } = useProgress(api, selection.id, video, source)
   const duration = stream?.duration_seconds ?? 0
   const seek = (seconds: number) => {
-    if (!video || !stream || !duration) return
+    if (!video || !stream || !duration || ended) return
     const target = clampSeek(seconds, duration - 0.1)
     const time = target - stream.start_seconds
     if (buffered(video, time)) video.currentTime = time
     else reload(target)
   }
-  const retry = () => { reload(played.current ? position : undefined) }
-  return { stream, position, duration, warning, failed, seek, retry, restart: () => { reload(0) } }
+  const retry = () => { reload(played.current ? position : source.requested) }
+  const restart = () => {
+    played.current = false
+    reload(0)
+  }
+  return { stream, position, duration, warning, failed, ended, seek, retry, restart }
 }

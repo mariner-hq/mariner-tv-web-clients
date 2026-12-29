@@ -1,0 +1,5 @@
+.collection-editor { width: 36rem; max-width: 90vw; margin: 5vh auto; overflow-wrap: break-word }
+.collection-editor h2, .collection-editor form { margin-top: 1.5rem }
+.collection-editor input { display: block; width: 100%; margin: .45rem 0 1rem }
+.collection-choice { width: 100%; text-align: left; margin-bottom: .85rem; word-break: break-word }
+.collection-choice small { display: block; font-weight: 400 }

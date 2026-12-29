@@ -6,7 +6,7 @@ import { screen, server, withSession } from './fixtures.mjs'
 const master = '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=200000,RESOLUTION=160x90\nlow/playlist.m3u8\n'
 const playlist = '#EXTM3U\n#EXT-X-TARGETDURATION:5\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:5,\nclip.ts\n#EXT-X-ENDLIST\n'
 
-function media(route, log) {
+function media(route, log, duration_seconds) {
   const request = route.request()
   const url = new URL(request.url())
   assert.equal(request.headers().authorization, 'Bearer test-token')
@@ -20,18 +20,19 @@ function media(route, log) {
     log.starts.push({ reader, start_seconds })
     const session_id = `session-${log.starts.length}`
     return route.fulfill({ json: {
-      session_id, master_playlist_url: `/api/v1/hls/${session_id}/master.m3u8`, start_seconds, duration_seconds: 120,
+      session_id, master_playlist_url: `/api/v1/hls/${session_id}/master.m3u8`, start_seconds, duration_seconds,
     } })
   }
   if (url.pathname.endsWith('.ts')) return route.fulfill({ path: 'scripts/browser/teal.bin', contentType: 'video/mp2t' })
   return route.fulfill({ body: url.pathname.endsWith('master.m3u8') ? master : playlist })
 }
 
-export async function player(t) {
+export async function player(t, duration = 120) {
   const page = await screen(t)
   const log = { starts: [], stops: [], saves: [] }
   const item = `${server}/api/v1/items/m`
   await respond(page, 'home', home())
+  await respond(page, 'me/preferences', { preferences: [] })
   await respond(page, 'items/m/markers', { markers: [{ kind: 'intro', start_seconds: 40, end_seconds: 60 }] })
   await respond(page, 'items/m/next-up', { id: 'n', title: 'Night Sky' })
   await respond(page, 'items/m/subtitles', [{ id: 'cc', format: 'vtt', language: 'en', servable: true }])
@@ -45,9 +46,26 @@ export async function player(t) {
     }
     return route.fulfill({ json: { position_seconds: 45, duration_seconds: 120, completed: false } })
   })
-  await page.route(`${item}/hls?*`, route => media(route, log))
+  await page.route(`${item}/hls?*`, route => media(route, log, duration))
   await page.route(`${server}/api/v1/hls/**`, route => media(route, log))
   await withSession(page)
   await page.getByText('Resume', { exact: true }).waitFor()
   return { page, log, item }
+}
+
+export async function finish(t, autoplay, duration = 50) {
+  const fixture = await player(t, duration)
+  const { page } = fixture
+  if (autoplay !== undefined) {
+    await respond(page, 'me/preferences', { preferences: [
+      { key: 'playback.autoplay_next', value: autoplay },
+      { key: 'playback.next_up_wait', value: 1 },
+    ] })
+  }
+  const settings = page.waitForResponse(response => response.url().endsWith('/me/preferences'))
+  await page.keyboard.press('Enter')
+  await settings
+  await page.getByText('Pause', { exact: true }).waitFor()
+  await page.locator('video').evaluate(video => { video.currentTime = 4.6 })
+  return fixture
 }
