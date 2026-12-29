@@ -1,3 +1,4 @@
+@import './details.css';
 .hero { position: relative; height: 48vh; display: flex; align-items: center; margin-right: -5vw }
 .hero.detail { min-height: 57vh; height: auto }
 .backdrop {
@@ -54,4 +55,5 @@
 .synopsis { width: 65vw; background: var(--card); color: var(--ink); border: .08rem solid var(--edge); border-radius: 1rem; padding: 1.5rem 2rem }
 .synopsis::backdrop { background: rgba(0,0,0,.8) }
 .synopsis h2 { margin-top: 0 }
-.detail .synopsis p { display: block; max-width: none; max-height: 45vh; overflow-y: auto; line-height: 1.6; white-space: pre-wrap }
+.synopsis-body { max-height: 45vh; overflow-y: auto; margin: 1rem 0 }
+.detail .synopsis p { display: block; max-width: none; line-height: 1.6; white-space: pre-wrap }

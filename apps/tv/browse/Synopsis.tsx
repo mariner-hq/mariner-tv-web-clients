@@ -8,7 +8,7 @@ export function Synopsis({ title, text, label, children }: {
 }) {
   const [open, show] = useState(false)
   const popup = useRef<HTMLDialogElement>(null)
-  const body = useRef<HTMLParagraphElement>(null)
+  const body = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   function close() {
     popup.current?.close()
@@ -35,7 +35,7 @@ export function Synopsis({ title, text, label, children }: {
     <button ref={trigger} data-key={label ? 'info' : 'expand'} aria-haspopup="dialog" onClick={() => { show(true) }}>{label ?? s.more}</button>
     {open && <dialog class="synopsis" ref={popup} aria-label={title} onCancel={close}>
       <h2>{title}</h2>
-      <p ref={body} dir="auto">{text ?? children}</p>
+      <div class="synopsis-body" ref={body} dir="auto">{text ? <p>{text}</p> : children}</div>
       <button onClick={close}>{s.back}</button>
     </dialog>}
   </>

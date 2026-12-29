@@ -6,7 +6,7 @@ import { strings as s } from '../strings.ts'
 import { Rail } from './Rail.tsx'
 import { EpisodeAction } from './EpisodeAction.tsx'
 import { Synopsis } from './Synopsis.tsx'
-import { MediaInfo } from './MediaInfo.tsx'
+import { Source } from '../deferred.tsx'
 import { ClearProgress } from './ClearProgress.tsx'
 import { together } from '../party/title.ts'
 import type { Viewer } from './viewer.ts'
@@ -46,7 +46,7 @@ function Favorite({ api, id, initial }: { api: Catalog; id: string; initial: boo
   return <>
     <button data-key="favorite" aria-pressed={selected} aria-busy={busy} onClick={() => { void toggle() }}>
       <Icon name="favorites" />
-      {busy ? s.working : selected ? s.remove : s.add}
+      <span>{busy ? s.working : selected ? s.remove : s.add}</span>
     </button>
     {failed && <p role="alert">{s.updateFailed}</p>}
   </>
@@ -59,6 +59,10 @@ function Progress({ card, resumeSeconds, duration, watched, checked }: HeroProps
 }
 
 type HeroProps = Props & { card: Card }
+
+const formats: Record<string, string> = {
+  es: 'Información técnica', de: 'Mediendaten', fr: 'Infos techniques', pt: 'Dados técnicos', ar: 'معلومات الوسائط',
+}
 
 function Playback({ card, nav, resumeSeconds, checked, viewer }: HeroProps) {
   if (card.kind !== 'item' || card.unavailable) return null
@@ -78,8 +82,13 @@ function Playback({ card, nav, resumeSeconds, checked, viewer }: HeroProps) {
 }
 
 function PartyAction({ nav, card }: Pick<HeroProps, 'nav' | 'card'>) {
-  if (card.kind !== 'item' || card.unavailable) return null
+  if (nav.current.route.destination.kind === 'home' || card.kind !== 'item' || card.unavailable) return null
   return <button data-key="party" onClick={() => { nav.together({ item: card }) }}><Icon name="party" />{together()}</button>
+}
+
+function Info({ viewer, id }: Pick<HeroProps, 'viewer'> & { id: string }) {
+  const info = formats[document.documentElement.lang] ?? 'Media info'
+  return <Synopsis title={info} label={info}><Source viewer={viewer} id={id} /></Synopsis>
 }
 
 function Organize({ nav, card, view, viewer }: HeroProps) {
@@ -96,8 +105,7 @@ function Organize({ nav, card, view, viewer }: HeroProps) {
       {link.kind === 'show' ? s.goShow : s.goSeason}
     </button>}
     {card.overview && card.overview.length > 150 && <Synopsis title={title} text={card.overview} />}
-    <PartyAction nav={nav} card={card} />
-    {kind === 'item' && <MediaInfo viewer={viewer} id={id} />}
+    {kind === 'item' && <Info viewer={viewer} id={id} />}
   </div>
 }
 
@@ -105,7 +113,11 @@ function Summary({ card, view }: HeroProps) {
   return <>
     {view.label && <span class="eyebrow">{view.label}</span>}
     <h1 class={card.title.length > 30 ? 'long' : undefined} dir="auto">{card.title}</h1>
-    {(card.caption || view.credits) && <strong>{[card.caption, view.credits].filter(Boolean).join(' · ')}</strong>}
+    {view.facts?.length ? <div class="facts">
+      {card.caption && <bdi>{card.caption}</bdi>}
+      {view.facts.map(value => <bdi>{value}</bdi>)}
+    </div> : card.caption && <strong>{card.caption}</strong>}
+    {view.credits && <strong>{view.credits}</strong>}
     {card.overview && <p dir="auto">{card.overview}</p>}
   </>
 }
@@ -121,6 +133,7 @@ function Hero(props: HeroProps) {
       <Progress {...props} />
       <div data-row="spotlight" data-preview={props.preview && cardId(card)}>
         <Playback {...props} />
+        <PartyAction nav={nav} card={card} />
         {view.seasons && <EpisodeAction view={view} viewer={viewer} nav={nav} />}
         {isSpotlight && <button data-key={cardId(card)} onClick={() => { nav.open(card) }}><Icon name="details" />{s.details}</button>}
         {view.favorite !== undefined && <Favorite key={String(view.favorite)} api={viewer.catalog} id={card.id} initial={view.favorite} />}

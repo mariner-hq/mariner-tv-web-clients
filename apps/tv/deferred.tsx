@@ -5,9 +5,11 @@ import type { Account } from './account/Account.tsx'
 import type { Pairing } from './Pairing.tsx'
 import type { Party } from './party/Party.tsx'
 import type { Discover } from './discovery/Discover.tsx'
+import type { MediaInfo } from './browse/MediaInfo.tsx'
 import { strings as s } from './strings.ts'
 
 interface Screens {
+  MediaInfo: typeof MediaInfo
   Discover: typeof Discover
   Pairing: typeof Pairing
   Party: typeof Party
@@ -20,6 +22,7 @@ type Host = Window & { [K in keyof Screens as `Mariner${K}`]?: Pick<Screens, K> 
 
 const host: Host = window
 const loaded = {
+  MediaInfo: () => host.MarinerMediaInfo?.MediaInfo,
   Discover: () => host.MarinerDiscover?.Discover,
   Pairing: () => host.MarinerPairing?.Pairing,
   Party: () => host.MarinerParty?.Party,
@@ -71,6 +74,12 @@ export function Video(props: Parameters<typeof Player>[0]) {
   const waiting = useScreen('Player')
   const Screen = loaded.Player()
   return Screen ? <Screen {...props} /> : <main class="browse">{waiting}</main>
+}
+
+export function Source(props: Parameters<typeof MediaInfo>[0]) {
+  const waiting = useScreen('MediaInfo')
+  const Screen = loaded.MediaInfo()
+  return Screen ? <Screen {...props} /> : waiting
 }
 
 export function Connect(props: Parameters<typeof Pairing>[0]) {

@@ -44,6 +44,7 @@ const shell = {
 
 export async function screens(options) {
   const entries = { Discover: 'apps/tv/discovery/Discover.tsx',
+    MediaInfo: 'apps/tv/browse/MediaInfo.tsx',
     Pairing: 'apps/tv/Pairing.tsx', Player: 'apps/tv/player/Player.tsx', Editor: 'apps/tv/browse/Editor.tsx',
     Account: 'apps/tv/account/Account.tsx', Party: 'apps/tv/party/Party.tsx' }
   for (const [name, entry] of Object.entries(entries)) {

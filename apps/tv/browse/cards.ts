@@ -43,6 +43,7 @@ export interface View {
   total?: number
   favorite?: boolean
   credits?: string
+  facts?: string[]
   parent?: Target
   suggestion?: string | null | undefined
   warning?: string
@@ -71,6 +72,7 @@ export function titleCard(kind: 'item' | 'show', media: VideoItem | Show): Card 
 export function seasonCard(season: Season): Card {
   return {
     kind: 'season', id: season.id, title: season.name || `${s.season} ${String(season.season_number)}`,
+    caption: [season.name ? `${s.season} ${String(season.season_number)}` : '', season.year].filter(Boolean).join(' · '),
     backdrop: season.backdrop_url, poster: season.poster_url, overview: season.overview,
   }
 }

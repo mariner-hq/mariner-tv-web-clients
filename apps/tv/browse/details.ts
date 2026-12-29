@@ -50,8 +50,9 @@ function related(data: Credits): Row[] {
 function metadata(data: Details | Show, runtime: number | null | undefined, credits: Credits) {
   const rating = data.mariner_score == null ? '' : `${String(Math.round(data.mariner_score))}/100`
   const minutes = runtime ? `${String(runtime)} min` : ''
-  return [data.content_rating, minutes, rating, data.original_language?.toUpperCase(),
-    ...credits.genres.map(genre => genre.name)].filter(Boolean).join(' · ')
+  const facts = [data.content_rating, minutes, rating, data.original_language?.toUpperCase()]
+    .filter((value): value is string => !!value)
+  return { facts, credits: credits.genres.map(genre => genre.name).join(' · ') }
 }
 
 function recommendations(item: Awaited<ReturnType<Catalog['item']>>) {
@@ -60,23 +61,25 @@ function recommendations(item: Awaited<ReturnType<Catalog['item']>>) {
   return { id: item.id, genre: item.genres.find(genre => genre.id)?.id ?? undefined }
 }
 
+function film(item: Awaited<ReturnType<Catalog['item']>>): View {
+  const view: View = { hero: itemCard(item), rows: related(item), favorite: item.favorited,
+    ...metadata(item, item.runtime, item) }
+  if (item.tagline) view.label = item.tagline
+  const seed = recommendations(item)
+  if (seed) view.related = seed
+  if (item.season_id) view.parent = { kind: 'season', id: item.season_id, title: item.show_title || s.season }
+  return view
+}
+
 export async function details(api: Catalog, { id, kind }: Target, offset: number): Promise<View> {
-  if (kind === 'item') {
-    const item = await api.item(id)
-    const view: View = { hero: itemCard(item), rows: related(item), favorite: item.favorited,
-      credits: metadata(item, item.runtime, item) }
-    const seed = recommendations(item)
-    if (seed) view.related = seed
-    if (item.season_id) view.parent = { kind: 'season', id: item.season_id, title: item.show_title || s.season }
-    return view
-  }
+  if (kind === 'item') return film(await api.item(id))
   if (kind === 'show') {
     const data = await api.show(id)
     const ordered = data.seasons.slice().sort((a, b) => (a.season_number || Infinity) - (b.season_number || Infinity))
     return { hero: titleCard('show', data.show), seasons: ordered.map(season => season.id),
       rows: [...chapters(data.seasons.map(season => ({ ...seasonCard(season), showId: id,
         poster: season.poster_url || data.show.poster_url, backdrop: season.backdrop_url || data.show.backdrop_url })), false), ...related(data)],
-      credits: metadata(data.show, data.show.average_runtime, data) }
+      label: data.show.original_network || s.series, ...metadata(data.show, data.show.average_runtime, data) }
   }
   const [data, page] = await Promise.all([api.season(id), api.episodes(id, offset)])
   const hero = seasonCard(data.season)

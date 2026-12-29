@@ -1,0 +1,48 @@
+.hero.detail .summary { padding: 1.3rem 0 }
+.hero.detail .backdrop { width: 87vw; top: -16vh; height: calc(100% + 28vh) }
+.hero.detail .backdrop.vertical, .hero.detail .backdrop.missing {
+  top: -8vh; height: calc(100% + 20vh); width: 76vw;
+}
+.hero.detail .summary h1 { font-size: 3.1rem; line-height: 1.08; letter-spacing: -.045em }
+.hero.detail .summary h1.long { font-size: 2.2rem }
+.detail .eyebrow { max-width: 32rem; -webkit-line-clamp: 1 }
+.detail .facts { display: flex; align-items: center; flex-wrap: wrap; margin: .72rem 0 .25rem }
+.facts bdi {
+  font-variant-numeric: tabular-nums; font-weight: 600; font-size: .85rem;
+  padding: .14rem .5rem; border: .07rem solid #657187; border-radius: .35rem;
+  margin-bottom: .35rem; margin-inline-end: .48rem; background: #10192c; color: var(--foam);
+}
+.facts bdi:first-child { color: var(--accent); background: transparent; padding-inline-start: 0; border: 0 }
+.contrast .facts bdi { border-color: white }
+.detail .summary [data-row=spotlight] .play { padding-inline-start: 1.5rem; padding-inline-end: 1.5rem }
+.detail .summary button[data-key=party]:not(:focus) {
+  color: var(--accent); border-color: currentColor; background: #0c1930;
+}
+.detail .summary [data-key=favorite] {
+  width: 2.72rem; height: 2.72rem; padding: 0; overflow: hidden; white-space: nowrap;
+}
+.detail .summary [data-key=favorite] .icon { margin: 0; vertical-align: middle }
+.detail .summary [data-key=favorite] span { position: absolute; width: 1px; height: 1px; overflow: hidden }
+.detail .summary [data-key=favorite]:focus { overflow: visible; position: relative; z-index: 2 }
+.detail .summary [data-key=favorite]:focus span {
+  bottom: 115%; right: 0; width: auto; height: auto; background: var(--surface);
+  color: var(--foam); padding: .4rem .8rem; border-radius: .6rem; font-size: .85rem;
+}
+[dir=rtl] .detail .summary [data-key=favorite]:focus span { left: 0; right: auto }
+.detail .summary [data-key=favorite][aria-pressed=true]:not(:focus) { color: #ffaba5 }
+.detail .summary progress { height: .34rem; margin: .45rem 0 .25rem }
+.detail .summary .synopsis { padding: 1.65rem; border-radius: 1.4rem; border-color: var(--edge) }
+.synopsis .source-line { display: block; padding: .65rem .8rem; border-bottom: .06rem solid var(--edge) }
+.synopsis .source-line:first-child { color: var(--accent); font-weight: 600 }
+.browse .rail .tile[data-kind=person] { align-items: center; border-radius: .95rem; padding: .6rem 0 .15rem }
+.browse .rail .tile[data-kind=person]:not(:focus) { background: transparent }
+.browse .rail .tile[data-kind=person] .cover { border-radius: 50%; overflow: hidden; width: 7.5rem }
+.browse .rail .tile[data-kind=person] .poster { height: 7.5rem }
+.browse .rail .tile[data-kind=person] b { margin-top: .75rem }
+.browse .rail .tile[data-kind=season] .poster { height: 12.5rem }
+.browse .rail .tile[data-kind=season] b { color: inherit }
+.browse .rail[data-row=genres] .tile { border-radius: 2rem; padding: .12rem .65rem }
+.browse .rail[data-row=genres] .tile:not(:focus) { border: .07rem solid var(--edge) }
+.browse .person { padding: 1.15rem; border-radius: 1rem; background: var(--card) }
+.browse .person .portrait { border: .12rem solid var(--accent) }
+.browse .person small { color: var(--accent) }
