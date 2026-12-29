@@ -137,6 +137,7 @@ a remembered session; signing out removes it.
 and Tizen directories under `dist/`.
 With the corresponding SDK installed, use `pnpm package:webos` or
 `pnpm package:tizen` (active signing profile required).
+See [release automation](docs/releases.md) for preview downloads and dry runs.
 
 [Platform targets and installation](docs/platforms.md) · [Testing](docs/testing.md) · [Decisions](.agents/decisions/README.md) · [TV review checklist](docs/tv-ux.md)
 

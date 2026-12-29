@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { validate, validatePayload } from './artifacts.mjs'
 
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
+
 // Guards run before the build. Never read or mutate a developer's dist.
 function fixture(t) {
   const dist = mkdtempSync(join(tmpdir(), 'mariner-artifacts-'))
@@ -41,7 +43,7 @@ function fixture(t) {
       cpSync(dir, target, { recursive: true })
       cpSync(`platforms/${platform}`, target, { recursive: true })
     }
-    writeFileSync(join(target, 'index.html'), `<html lang="en" data-platform="${platform}" data-version="0.2.1">
+    writeFileSync(join(target, 'index.html'), `<html lang="en" data-platform="${platform}" data-version="${version}">
       <link rel="stylesheet" href="style.css"><script defer src="main.js"></script></html>`)
   }
   return dist
@@ -65,7 +67,7 @@ test('rejects stale builds, extra files, changed privileges and incorrect platfo
     ['webos/Account.js', '{}', '{old:true}'],
     ['webos/appinfo.json', 'blue.mariner.tv', 'other'],
     ['webos/appinfo.json', 'true', 'false'],
-    ['tizen/config.xml', '0.2.1', '0.2.0'],
+    ['tizen/config.xml', `version="${version}"`, 'version="0.0.0"'],
     ['tizen/config.xml', 'tv.inputdevice', 'filesystem.read'],
     ['tizen/index.html', 'tizen', 'browser'],
   ]) {
