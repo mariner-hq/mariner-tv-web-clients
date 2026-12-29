@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { saveProfile, themes } from '../api/profile.ts'
 import { strings as s } from '../strings.ts'
 import { isAvatar } from './avatar.ts'
@@ -23,7 +23,7 @@ export function Portrait({ profile }: Pick<Props, 'profile'>) {
     : initials(profile.display_name)}</b>
 }
 
-const keys = ['38', '39']
+const keys: (string | null)[] = [null, '38', '39']
 for (let i = 1; i <= 37; i++) {
   for (const suffix of ['', '-1', '-2']) {
     const key = String(i) + suffix
@@ -32,19 +32,39 @@ for (let i = 1; i <= 37; i++) {
 }
 
 type Select = (id: string | null) => void
+
+function columns() {
+  return window.innerWidth < 1100 ? 6 : 7
+}
+
 function Gallery({ profile, select }: Pick<Props, 'profile'> & { select: Select }) {
-  const options = [null, ...keys]
+  const [width, resize] = useState(columns)
+  const grid = useRef<HTMLDivElement>(null)
+  const focus = useRef<string>()
+  useLayoutEffect(() => {
+    const root = grid.current
+    if (focus.current) root?.querySelector<HTMLButtonElement>(`[data-avatar="${focus.current}"]`)?.focus()
+    function adjust() {
+      const active = document.activeElement
+      focus.current = active instanceof HTMLElement && root?.contains(active) ? active.dataset.avatar : undefined
+      resize(columns())
+    }
+    window.addEventListener('resize', adjust)
+    return () => { window.removeEventListener('resize', adjust) }
+  }, [width])
+  const current = isAvatar(profile.avatar_key) ? profile.avatar_key : null
   const rows = []
-  for (let i = 0; i < options.length; i += 7) {
+  for (let i = 0; i < keys.length; i += width) {
     rows.push(<div key={i} data-row="avatars">
-      {options.slice(i, i + 7).map(key => <button key={key ?? 'initials'}
+      {keys.slice(i, i + width).map(key => <button key={key ?? 'initials'} data-avatar={key ?? 'initials'}
         aria-label={key ? `${l.avatar} ${key}` : l.initials}
-        aria-pressed={key === (profile.avatar_key ?? null)} onClick={() => { select(key) }}>
-        {key ? <img src={`avatars/${key}.webp`} alt="" /> : initials(profile.display_name)}
+        aria-pressed={key === current} autofocus={!!key && key === current} onClick={() => { select(key) }}>
+        {key ? <img src={`avatars/${key}.webp`} alt="" loading={i < width * 2 || key === current ? 'eager' : 'lazy'}
+          decoding="async" /> : initials(profile.display_name)}
       </button>)}
     </div>)
   }
-  return <>{rows}</>
+  return <div ref={grid}>{rows}</div>
 }
 
 function Catalog({ viewer, profile, select }: Props & { select: Select }) {
@@ -63,11 +83,16 @@ function Catalog({ viewer, profile, select }: Props & { select: Select }) {
       retry(attempt + 1)
     }}>{s.retry}</button>
   </div> : <p role="status">{s.loading}</p>
+  const current = profile.theme_id ?? null
   return <>
     <p>{l.themeHint}</p>
-    {[{ id: null, name: l.standard }, ...items].map(({ id, name }) =>
+    {current && !items.some(item => item.id === current) && <p role="status">{current} · {s.unavailable}</p>}
+    {[{ id: null, name: l.standard, description: null }, ...items].map(({ id, name, description }) =>
       <div key={id ?? ''} data-row="themes">
-        <button aria-pressed={id === (profile.theme_id ?? null)} onClick={() => { select(id) }}>{name}</button>
+        <button aria-pressed={id === current} onClick={() => { select(id) }}>
+          <span>{name}</span>{description && <small>{description}</small>}
+        </button>
+        <small>{l.current} · {id === 'high-contrast' ? s.contrast : s.dark}</small>
       </div>)}
   </>
 }

@@ -86,7 +86,9 @@ function range(min: number, max: number, suffix: string): Option[] {
 function choices({ key, value, options, min, max }: Preference) {
   if (key === 'interface.language') return row(labels.language, language(value, true))
   if (key === 'subtitles.preferred_language') return row(labels.preferred, language(value, false))
-  if (key === 'playback.default_volume') return row(labels.volume, range(0, 100, '%'))
+  if (key === 'playback.default_volume') {
+    return row(labels.volume, range(Math.max(0, min ?? 0), Math.min(100, max ?? 100), '%'))
+  }
   if (key === 'playback.next_up_wait' && min != null && max != null) {
     return row(labels.wait, range(Math.max(0, min), Math.min(30, max), ' s'))
   }

@@ -11,6 +11,7 @@ import { Devices } from './Devices.tsx'
 import { Appearance, Portrait } from './Appearance.tsx'
 import { Password } from './Password.tsx'
 import { useStatistics } from './Statistics.tsx'
+import { Guide } from './Guide.tsx'
 
 interface Props extends IdentityProps {
   origin: string
@@ -25,11 +26,13 @@ function Setting({ row, viewer, nav }: Pick<Props, 'viewer' | 'nav'> & { row: Re
   const [status, set] = useState<'idle' | 'busy' | 'failed'>('idle')
   const items: Option[] = row.items
   const choice = items[index]
+  const volume = pref.key === 'playback.default_volume' && items.length > 10
   const dirty = choice?.value !== pref.value
   const change = (step: number) => {
     if (nav.busy.current) return
     set('idle')
-    select((index + step + items.length) % items.length)
+    select(Math.abs(step) === 1 ? (index + step + items.length) % items.length
+      : Math.max(0, Math.min(index + step, items.length - 1)))
   }
   async function save(option?: Option) {
     if (nav.busy.current) return
@@ -51,9 +54,11 @@ function Setting({ row, viewer, nav }: Pick<Props, 'viewer' | 'nav'> & { row: Re
       <strong>{row.title}
         <small aria-live="polite">{dirty ? l.pending : pref.source === 'default' ? l.standard : l.saved}</small>
       </strong>
+      {volume && <button onClick={() => { change(-10) }}>−10</button>}
       <button aria-label={`${row.title} −`} onClick={() => { change(-1) }}>−</button>
       <output>{choice?.name}</output>
       <button aria-label={`${row.title} +`} onClick={() => { change(1) }}>+</button>
+      {volume && <button onClick={() => { change(10) }}>+10</button>}
       <button aria-disabled={!dirty} onClick={() => {
         if (choice && dirty) void save(choice)
       }}>{status === 'busy' ? l.saving : l.save}</button>
@@ -151,10 +156,11 @@ export function Account(props: Props) {
         <button data-key="identity" aria-expanded={editing} onClick={() => { if (!nav.busy.current) edit(!editing) }}>{l.name}</button>
         <Password {...props} />
         {stats.reload}
+        <Guide />
       </div>
       <div data-row="account">
         <button onClick={nav.back}>{s.back}</button>
-        <button onClick={toggle}>{contrast ? s.dark : s.contrast}</button>
+        <button onClick={toggle}>{contrast ? s.dark : s.contrast}<small>{l.current}</small></button>
         <Sessions viewer={props.viewer} />
         <Devices viewer={props.viewer} />
         <Activity {...props} />

@@ -12,6 +12,7 @@ import { tabs } from './pages.ts'
 import { viewer } from './viewer.ts'
 import { together } from '../party/title.ts'
 import { isAvatar } from '../account/avatar.ts'
+import { restoreReading } from '../reading.ts'
 
 interface Props {
   language: string
@@ -31,6 +32,7 @@ function useViewerClient({ session, expire }: Props) {
 
 export function Browser(props: Props) {
   const { session, message, signOut } = props
+  useLayoutEffect(restoreReading, [])
   const client = useViewerClient(props)
   const [, setRestart] = useState(false)
   useLayoutEffect(() => {

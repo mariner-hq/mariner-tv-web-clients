@@ -37,7 +37,9 @@ async function currentProfile({ read, viewer, viewerId }: Client, id: string) {
 }
 
 export function themes({ read }: Client) {
-  return read(v.array(v.object({ id: v.string(), name: v.string() })), endpoints.themes)
+  return read(v.array(v.object({
+    id: v.string(), name: v.string(), description: v.nullish(v.string()),
+  })), endpoints.themes)
 }
 
 export async function changePassword({ read }: Client, current: string, next: string) {

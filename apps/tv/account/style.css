@@ -22,6 +22,8 @@
 .account strong { flex: 1; padding-right: 1rem }
 .account small { display: block; font-weight: normal; color: var(--muted) }
 .account output { width: 11rem; padding: 0 .5rem; text-align: center; font-variant-numeric: tabular-nums }
+.account [data-row="playback.default_volume"] output { width: 4rem }
+.account button:focus small { color: inherit }
 .account [aria-disabled=true]:not(:focus) { color: var(--muted); background: transparent }
 .account [data-row=retry] button { margin-left: 1rem }
 .account [data-row=account] button:last-child { margin-left: auto }
@@ -57,11 +59,31 @@
   width: 5.7rem; height: 5.7rem; border-radius: 50%; overflow: hidden; padding: .2rem; flex: none;
 }
 .account [data-row=avatars] img { border-radius: 50% }
+@media (max-width: 1099px) {
+  .account [data-row=avatars] button { width: 6.5rem; height: 6.5rem }
+}
+.account [data-row=avatars] button[aria-pressed=true] { position: relative }
+.account [data-row=avatars] button[aria-pressed=true]::after {
+  content: '✓'; position: absolute; bottom: 0; left: 35%; width: 30%; border-radius: 50%;
+  background: var(--accent); color: #0b1220; border: .08rem solid var(--surface);
+}
 .account .sessions button[aria-pressed=true] { border-color: var(--accent); border-width: .22rem }
 .account [data-row=themes] { margin-top: 1rem }
+.account [data-row=themes] button { flex: 1; min-width: 0; text-align: start; overflow-wrap: break-word }
+.account [data-row=themes] > small { width: 32%; padding: 0 1rem }
 .account [data-row=themes] button[aria-pressed=true]::before { content: '✓ ' }
 .account .password label { margin-bottom: 1rem; justify-content: space-between }
 .account .password input { width: 54% }
 .account .months { display: flex; margin-top: .65rem; font-size: .84rem; color: var(--muted) }
 .account .months span { flex: 1; margin: 0 .45rem }
 .account .months i { display: block; margin-top: .35rem; height: .32rem; background: var(--accent); border-radius: .2rem }
+.reading .browse .tile b, .reading .summary p, .reading .account p, .reading .account strong { font-size: 1.1rem }
+.reading .browse .tile small, .reading .summary small, .reading .summary strong, .reading .account small {
+  font-size: .99rem; color: var(--foam);
+}
+.reading .rail:not(.wide) .tile:focus small { color: inherit }
+.reading .wide .tile b { bottom: 2.45rem }
+.reading .hero .summary p { -webkit-line-clamp: 2 }
+.account .guide h2 { font-size: 1.15rem; color: var(--accent) }
+.account .guide p { margin: .25rem 0 .6rem }
+.account .guide button[aria-pressed=true]:not(:focus) { color: var(--accent) }
