@@ -90,7 +90,7 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
     if (buffered(video, time)) video.currentTime = time
     else reload(target)
   }
-  const retry = () => { reload(played.current ? position : source.requested) }
+  const retry = () => { reload(played.current && (stream || failed) ? position : source.request.at) }
   const restart = () => {
     played.current = false
     source.launch.replay()
@@ -99,14 +99,14 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
   function subtitles(track?: string) {
     if (source.bitmap === track) return
     source.burn(track)
-    reload(stream ? position : source.requested)
+    reload(stream ? position : source.request.at)
   }
   function selectAudio(index?: number) {
     if (source.audio === index) return
     source.select(index)
-    reload(stream ? position : source.requested)
+    reload(stream ? position : source.request.at)
   }
-  return { stream, position, duration, warning, failed, ended, seek, retry, restart, quality: source.quality,
+  return { stream, request: source.request, position, duration, warning, failed, ended, seek, retry, restart, quality: source.quality,
     audio: source.audio, selectAudio,
     bitmap: source.bitmap, subtitles }
 }

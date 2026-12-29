@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { mediaKeys, remoteCode } from '../remote.ts'
 import type { useSession } from './session.ts'
 
@@ -34,8 +34,13 @@ function quietActions(actions: Map<number, () => void>, seek: (delta: number) =>
 
 function listen(actions: Map<number, () => void>, reveal: () => void, stopped: boolean, drawer: boolean) {
   const key = (event: KeyboardEvent) => {
-    reveal()
     const code = remoteCode(event)
+    if (event.repeat && code === 13) {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      return
+    }
+    reveal()
     if (stopped && code !== 413) return
     if (drawer && code === 32) return
     const action = actions.get(code)
@@ -50,16 +55,16 @@ function listen(actions: Map<number, () => void>, reveal: () => void, stopped: b
 
 function useVisibility(pinned: boolean) {
   const [hidden, hide] = useState(false)
-  const [activity, wake] = useState(0)
-  const reveal = () => { hide(false); wake(Date.now()) }
-  useEffect(() => {
-    if (pinned) {
-      hide(false)
-      return
-    }
-    const timer = window.setTimeout(() => { hide(true) }, 3000)
-    return () => { window.clearTimeout(timer) }
-  }, [activity, pinned])
+  const timer = useRef<number>()
+  const reveal = useCallback(() => {
+    hide(false)
+    window.clearTimeout(timer.current)
+    if (!pinned) timer.current = window.setTimeout(() => { hide(true) }, 3000)
+  }, [pinned])
+  useLayoutEffect(() => {
+    reveal()
+    return () => { window.clearTimeout(timer.current) }
+  }, [reveal])
   return { reveal, hidden: hidden && !pinned }
 }
 
@@ -84,6 +89,6 @@ export function useControls(video: HTMLVideoElement | null, close: () => void, s
     ])
     if (hidden) quietActions(actions, seek, toggle, focus)
     return listen(actions, reveal, ended || failed, drawer)
-  }, [hidden, ended, failed, drawer, video, close])
+  }, [hidden, ended, failed, drawer, video, close, reveal])
   return { reveal, pause, toggle, paused, scrub, hidden, pin, focus }
 }

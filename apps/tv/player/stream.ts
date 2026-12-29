@@ -47,5 +47,5 @@ export function useStream(api: Playback, selection: Selection, video: HTMLVideoE
     fail(false)
     start(at === undefined ? {} : { at })
   }
-  return { stream, failed, reload, fail, requested: request.at, quality, bitmap, burn, launch, audio, select }
+  return { stream, failed, reload, fail, request, quality, bitmap, burn, launch, audio, select }
 }

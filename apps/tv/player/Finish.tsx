@@ -7,6 +7,7 @@ import type { FinishTarget } from '../api/preferences.ts'
 import { labels } from './strings.ts'
 
 interface Props {
+  title: string
   following: Selection | undefined
   delay: number | undefined
   next: (selection: Selection) => void
@@ -16,7 +17,7 @@ interface Props {
   target: FinishTarget
 }
 
-export function Finish({ following, delay, next, restart, close, finish, target }: Props) {
+export function Finish({ title, following, delay, next, restart, close, finish, target }: Props) {
   // Only settings already confirmed when playback ended can start a countdown.
   const [seconds, setSeconds] = useState(following && !document.hidden ? delay : undefined)
   const counting = seconds !== undefined
@@ -51,8 +52,9 @@ export function Finish({ following, delay, next, restart, close, finish, target 
     }
   }, [following, seconds, next])
   return <div class="finish">
-    <p>{s.finished}{counting && ` · ${labels.starts} ${String(seconds)} s`}</p>
-    {following && <h1>{s.next}: {following.title}</h1>}
+    <p><Icon name="check" />{s.finished}{counting && ` · ${labels.starts} ${String(seconds)} s`}</p>
+    <h1>{following && <span>{s.next}: </span>}<bdi>{following?.title ?? title}</bdi></h1>
+    {counting && <progress aria-label={labels.starts} max={Math.max(1, Number(delay))} value={seconds} />}
     <div data-row="controls">
       {counting && <button onClick={cancel}><Icon name="close" />{labels.cancel}</button>}
       {following && <button onClick={() => { next(following) }}><Icon name="next" />{s.nextEpisode}</button>}

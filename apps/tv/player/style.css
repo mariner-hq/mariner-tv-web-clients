@@ -1,5 +1,6 @@
 @import '../party/style.css';
 @import './timeline.css';
+@import './solo.css';
 .player, .player video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: black }
 .player video:focus { outline: none }
 .player video::cue { font-size: 1.4rem; color: white; background: rgba(0,0,0,.8) }

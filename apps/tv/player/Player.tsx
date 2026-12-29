@@ -13,6 +13,7 @@ import { useExtras } from './extras.ts'
 import { QualityPicker, SpeedPicker } from './Settings.tsx'
 import { labels } from './strings.ts'
 import { useSession, type Selection } from './session.ts'
+import { Heading, Retry, Status, bufferStyle } from './Hud.tsx'
 
 export type { Selection }
 interface Props {
@@ -65,12 +66,6 @@ function Settings({ session, controls, props, video, extras }: ButtonsProps) {
   </div>
 }
 
-function Status({ session, waiting }: { session: ReturnType<typeof useSession>; waiting: boolean }) {
-  if (session.failed) return <p role="alert">{s.streamFailed}</p>
-  if (waiting || !session.stream) return <p role="status">{s.preparing}</p>
-  return session.warning ? <p role="alert">{s.saveFailed}</p> : null
-}
-
 export function Player(props: Props) {
   const { selection, api, close, contrast } = props
   const [video, setVideo] = useState<HTMLVideoElement | null>(null)
@@ -94,23 +89,24 @@ export function Player(props: Props) {
     } else if (document.activeElement === document.body || document.activeElement === video || failed) {
       document.querySelector<HTMLButtonElement>('.player button')?.focus()
     }
-  }, [failed, ended, controls.hidden, extras.skip?.target, session.stream])
-  return <main class={contrast ? 'player contrast' : 'player'} onMouseMove={controls.reveal}>
+  }, [failed, ended, controls.hidden, extras.skip?.target, session.stream, waiting, session.request])
+  return <main class={`player solo${contrast ? ' contrast' : ''}`} onMouseMove={controls.reveal}>
     <video ref={setVideo} tabIndex={-1} autoPlay playsInline onClick={ended || failed ? undefined : controls.toggle} onWaiting={() => { wait(true) }}
       onPlaying={() => { wait(false); controls.pause(false) }} onCanPlay={() => { wait(false) }}
       onPause={() => { controls.pause(true) }} onEnded={() => { controls.pause(true) }} />
-    <section class={controls.hidden ? 'hud quiet' : 'hud'}>
+    <section class={controls.hidden ? 'hud quiet' : 'hud'} style={bufferStyle(session, video, controls.hidden)}>
       {ended ? <>
         {session.warning && <p role="alert">{s.saveFailed}</p>}
-        <Finish following={extras.following} delay={extras.delay} next={props.next}
+        <Finish title={selection.title} following={extras.following} delay={extras.delay} next={props.next}
           restart={session.restart} close={close} finish={props.finish} target={extras.target} />
       </> : <>
-        <h1>{selection.title}</h1>
+        <Heading title={selection.title} chapters={extras.chapters} session={session} />
         <Status session={session} waiting={waiting} />
         {!failed && <Timeline api={api} id={selection.id} position={position} duration={session.duration} seek={session.seek}
           chapters={extras.chapters} scrub={controls.scrub} />}
         <div data-row="controls">
           <Buttons session={session} controls={controls} extras={extras} video={video} props={props} />
+          <Retry waiting={waiting} session={session} />
           <Transport icon="stop" label={s.stop} action={close} />
         </div>
         <Settings session={session} controls={controls} props={props} video={video} extras={extras} />

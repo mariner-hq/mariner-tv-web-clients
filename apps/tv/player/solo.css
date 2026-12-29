@@ -1,0 +1,94 @@
+.solo:not(.contrast) {
+  --surface: #090e1b; --card: #19233b; --edge: #4a587b; --accent: #53efd0; --muted: #c4cfea;
+  --coral: #ffada6;
+}
+.solo:not(.contrast) .hud {
+  background: linear-gradient(transparent, rgba(9,14,27,.82) 32%, rgba(9,14,27,.98) 78%, #090e1b);
+}
+.solo-heading {
+  position: fixed; top: 0; left: 0; width: 100%; padding: 5.5vh 5.5vw 10vh;
+  background: linear-gradient(rgba(9,14,27,.96), rgba(9,14,27,.76) 56%, transparent);
+  display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none;
+}
+.contrast .solo-heading { background: linear-gradient(black 62%, transparent) }
+.solo-heading > div { min-width: 0; max-width: 74vw }
+.solo .hud .solo-heading h1 { font-size: 2.3rem }
+.solo-heading > strong, .solo-chapter strong {
+  font-variant-numeric: tabular-nums; background: var(--card); border-radius: 2rem;
+  border: .07rem solid var(--edge); padding: .36rem .82rem; flex: none;
+}
+.solo-chapter { display: flex; align-items: center; margin-top: .65rem; font-weight: 600 }
+.solo-chapter .icon, .solo-chapter strong { color: var(--accent) }
+.solo-chapter strong { padding: .1rem .6rem; font-size: .88rem }
+.solo-chapter bdi { margin: 0 .65rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.solo .hud .solo-status {
+  display: inline-flex; align-items: center; max-width: 100%;
+  padding: .65rem 1rem; border-radius: .85rem; background: var(--surface);
+  border: .08rem solid currentColor; color: var(--coral, white); font-weight: 600;
+}
+.solo-status bdi { margin: 0 .75rem; color: var(--foam); font-variant-numeric: tabular-nums }
+.solo .hud .solo-status[role=status] { color: var(--accent) }
+.solo-status[role=status]::before {
+  content: ""; width: 1em; height: 1em; margin: 0 .65em 0 0;
+  border: .15em solid var(--edge); border-top-color: currentColor; border-radius: 50%;
+  animation: solo-wait 1.2s linear infinite;
+}
+@keyframes solo-wait { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) {
+  .solo-status[role=status]::before { animation: none }
+}
+.solo .hud .timeline > div {
+  height: .34rem;
+  background: linear-gradient(to right, #a5b1ca var(--buffered, 0%), #505e79 var(--buffered, 0%));
+}
+.solo.contrast .timeline > div { background: #888 }
+.solo .hud .timeline i { width: .17rem; background: var(--surface) }
+.solo .played::after { z-index: 1; pointer-events: none }
+.solo .hud .seek-hint + .timeline > div { height: .53rem }
+.solo .hud .seek-frame { bottom: 76%; box-shadow: 0 0 0 .14rem var(--accent), 0 .5rem 1rem black }
+.solo .solo-status + .seek-frame { display: none }
+.solo .seek-preview { font-size: 1.22rem; text-shadow: 0 .08rem .4rem black }
+.player.solo .hud .seek-hint { color: var(--muted); margin: .28rem 0 }
+.solo .hud [data-row=controls] > button:not(:focus),
+.solo .hud [data-row=settings] > button:not(:focus) {
+  background: var(--card); border-color: var(--edge);
+}
+.solo .hud [data-row=controls] > button:first-child:not(:focus) {
+  background: var(--accent); color: var(--surface); border-color: transparent;
+}
+.solo .hud [data-row=controls] > button:last-child:not(:focus) { color: var(--coral, white) }
+.solo .hud [data-row=controls] > .intro:not(:focus) { color: var(--accent); border-color: currentColor }
+.solo .hud .transport:last-child {
+  width: auto; display: flex; align-items: center; padding: 0 1rem; border-radius: 2rem;
+}
+.solo .hud .transport:last-child .icon { width: 1.25rem; height: 1.25rem; margin-right: .55rem }
+.solo .transport:last-child span {
+  position: static; opacity: 1; height: auto; font-size: 1rem; white-space: nowrap;
+}
+.player.solo .hud [data-row=settings] { margin-top: 1.2rem }
+.player.solo .hud [data-row=settings] > button { border-radius: .85rem; padding: .65rem .82rem }
+.solo .hud [data-row=settings] > button:not(:focus) .icon { color: var(--accent) }
+.solo .hud [data-row=settings] > button:focus { flex-shrink: 0 }
+.solo .hud .picker { background: linear-gradient(90deg, rgba(9,14,27,.32), rgba(9,14,27,.96)) }
+.solo .hud .choices { border-radius: 1.35rem; box-shadow: 0 .8rem 2rem rgba(0,0,0,.4) }
+.solo .choices h2 { padding-bottom: .85rem; border-bottom: .08rem solid var(--edge) }
+.solo .hud .choices [data-row=choice] button { padding: .66rem .82rem; border-radius: .8rem }
+.solo .hud .choices [data-row=choice] button:not(:focus) { background: var(--card) }
+.solo .chapter-time { direction: ltr; font-weight: 700 }
+.solo button:not(:focus) .chapter-time { color: var(--accent) }
+.solo .hud .finish { border-top: .2rem solid var(--accent); padding: 1.6rem 2rem 2rem }
+.solo:not(.contrast) .finish { background: linear-gradient(115deg, var(--card), var(--surface) 80%) }
+.solo .finish h1 span { color: var(--muted); font-weight: 500 }
+.solo .finish progress {
+  display: block; width: 100%; height: .3rem; margin-top: 1.2rem; border: 0; -webkit-appearance: none;
+}
+.solo .finish progress::-webkit-progress-bar { background: var(--edge) }
+.solo .finish progress::-webkit-progress-value { background: var(--accent) }
+.solo .hud .finish button { padding: .65rem .85rem; word-break: break-word }
+[dir=rtl] .solo .solo-heading h1 { letter-spacing: normal }
+[dir=rtl] .solo .hud [data-row=settings] > button + button { margin: 0 .85rem 0 0 }
+[dir=rtl] .solo .hud [data-row=settings] .icon,
+[dir=rtl] .solo .hud .solo-chapter .icon, [dir=rtl] .solo .hud .solo-status .icon,
+[dir=rtl] .solo .solo-status[role=status]::before { margin: 0 0 0 .5em }
+[dir=rtl] .solo .chapter-time { margin: 0 0 0 .55em }
+[dir=rtl] .solo .hud .picker { background: linear-gradient(270deg, rgba(9,14,27,.32), rgba(9,14,27,.96)) }
