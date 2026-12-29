@@ -9,4 +9,4 @@ pnpm run typecheck
 pnpm run lint
 pnpm run test
 pnpm run build
-pnpm run browser
+node scripts/coverage.mjs

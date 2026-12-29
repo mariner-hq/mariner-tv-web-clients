@@ -12,6 +12,7 @@ share `scripts/verify.sh`.
 | `pnpm test` | Focus, video selection and artwork cache with Node coverage |
 | `pnpm build` | Local bundles, manifests and startup size |
 | `pnpm browser` | Built entry points in Google Chrome using Playwright |
+| `node scripts/coverage.mjs` | Same journeys with [application coverage](coverage.md), used by verification |
 
 Set `MARINER_SPEC` to an OpenAPI JSON file when the server checkout is not
 beside this repository. Local verification skips the contract check if

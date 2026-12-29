@@ -1,11 +1,7 @@
 import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
-import { build } from 'esbuild'
 import console from 'node:console'
-import { screens, startup } from './screens.mjs'
+import { bundles } from './bundles.mjs'
 
-// esbuild's spread helper captures this ES2017 built-in before app startup.
-const legacy = await readFile('platforms/legacy.js', 'utf8')
-const worker = await build({ entryPoints: ['apps/tv/posterWorker.ts'], write: false, minify: true, target: 'chrome53' })
 const { version } = JSON.parse(await readFile('platforms/webos/appinfo.json', 'utf8'))
 const manifest = await readFile('platforms/tizen/config.xml', 'utf8')
 if (!/^\d+\.\d+\.\d+$/.test(version) || !manifest.includes(`version="${version}"`)) {
@@ -37,19 +33,7 @@ for (const platform of ['browser', 'webos', 'tizen']) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http: https:; worker-src blob:; media-src blob:; img-src 'self' blob:; object-src 'none'; base-uri 'none'">
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
 <script defer src="main.js"></script></head><body></body></html>`)
-  const options = {
-    bundle: true, outdir: dir,
-    minify: true, charset: 'utf8', target: 'chrome53', external: ['./fonts/*', './logo.svg', './port.svg'],
-    tsconfigRaw: { compilerOptions: { jsx: 'react', jsxFactory: 'h', jsxFragmentFactory: 'Fragment' } },
-    inject: ['scripts/preact.mjs'],
-  }
-  await build({ ...options, globalName: 'MarinerShell', banner: { js: legacy },
-    define: { POSTER_WORKER: JSON.stringify(worker.outputFiles[0].text) }, stdin: startup, entryNames: 'main' })
-  await build({ ...options, entryPoints: {
-    style: 'apps/tv/style.css', Account: 'apps/tv/account/screen.css', Discover: 'apps/tv/discovery/style.css',
-    Theater: 'apps/tv/player/screen.css', Editor: 'apps/tv/browse/editor.css',
-  } })
-  await screens(options)
+  await bundles(dir)
   const { size } = await stat(`${dir}/main.js`)
   if (size > 100 * 1024) throw Error(`${platform}: review the 100 KiB startup budget`)
   const css = await stat(`${dir}/style.css`)

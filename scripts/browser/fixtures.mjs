@@ -5,8 +5,15 @@ import { pathToFileURL } from 'node:url'
 
 export async function screen(t, options = {}) {
   const browser = await chromium.launch({ channel: 'chrome' })
-  t.after(() => browser.close())
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, ...options })
+  t.after(async () => {
+    try {
+      if (process.env.TV_COVERAGE) await (await import('./coverage.mjs')).save(page)
+    } finally {
+      await browser.close()
+    }
+  })
+  if (process.env.TV_COVERAGE) await page.coverage.startJSCoverage({ resetOnNavigation: false })
   // Later routes override this fallback. Never let a missing fixture depend on DNS.
   await page.route(`${server}/**`, route => route.fulfill({ status: 404 }))
   page.setDefaultTimeout(4000)
