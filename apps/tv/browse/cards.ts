@@ -1,5 +1,5 @@
 import { progress, type HomeFeed, type VideoItem } from '../../../packages/home/index.ts'
-import type { Season, Show } from '../api/catalog.ts'
+import type { Feed, Season, Show } from '../api/catalog.ts'
 import { strings as s } from '../strings.ts'
 
 export interface Target {
@@ -22,6 +22,12 @@ export interface Row {
   id: string
   title: string
   cards: Card[]
+  wide?: boolean
+}
+
+export function libraryCard(group: Feed['libraries'][number]): Card {
+  const type = group.type === 'movie' ? s.films : group.type === 'tv' ? s.series : s.music
+  return { kind: 'library', id: group.id, title: group.name, caption: `${type} · ${String(group.item_count)}` }
 }
 
 export interface View {

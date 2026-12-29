@@ -14,6 +14,7 @@ interface Props {
   nav: Navigation
   viewer: Viewer
   resumeSeconds: number
+  duration: number | undefined
   watched: boolean
 }
 
@@ -42,8 +43,10 @@ function Favorite({ api, id, initial }: { api: Catalog; id: string; initial: boo
   </>
 }
 
-function Progress({ card }: { card: Card }) {
-  return card.fraction ? <progress value={card.fraction} max={1} /> : null
+function Progress({ card, resumeSeconds, duration, watched }: HeroProps) {
+  if (watched) return null
+  const fraction = duration ? resumeSeconds / duration : card.fraction
+  return fraction ? <progress aria-label={s.resume} value={fraction} max={1} /> : null
 }
 
 type HeroProps = Props & { card: Card }
@@ -99,7 +102,7 @@ function Hero(props: HeroProps) {
     <div class="summary">
       <Summary {...props} expanded={expanded} />
       {!isSpotlight && <PlaybackLabel {...props} />}
-      <Progress card={card} />
+      <Progress {...props} />
       <div data-row="spotlight">
         <Playback {...props} />
         {view.seasons && <EpisodeAction view={view} viewer={viewer} nav={nav} />}
@@ -111,9 +114,10 @@ function Hero(props: HeroProps) {
   </section>
 }
 
-function PlaybackLabel({ watched, resumeSeconds }: Props) {
+function PlaybackLabel({ watched, resumeSeconds, duration }: Props) {
   if (watched) return <small>✓ {s.watched}</small>
-  return resumeSeconds ? <small>{clock(resumeSeconds)}</small> : null
+  if (!resumeSeconds || !duration) return null
+  return <small>{clock(resumeSeconds)} / {clock(duration)} · {Math.ceil((duration - resumeSeconds) / 60)} {s.minutes}</small>
 }
 
 export function Content(props: Props) {

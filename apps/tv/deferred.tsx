@@ -1,0 +1,68 @@
+import { useLayoutEffect, useState } from 'preact/hooks'
+import type { Player } from './player/Player.tsx'
+import type { Editor } from './browse/Editor.tsx'
+import { strings as s } from './strings.ts'
+
+interface Screens {
+  Player: typeof Player
+  Editor: typeof Editor
+}
+
+type Host = Window & { MarinerPlayer?: Pick<Screens, 'Player'>; MarinerEditor?: Pick<Screens, 'Editor'> }
+
+const host: Host = window
+const loaded = {
+  Player: () => host.MarinerPlayer?.Player,
+  Editor: () => host.MarinerEditor?.Editor,
+}
+
+const pending = new Map<keyof Screens, Promise<void>>()
+
+function load(name: keyof Screens) {
+  const existing = pending.get(name)
+  if (existing) return existing
+  const result = new Promise<void>((resolve, reject) => {
+    const script = document.createElement('script')
+    script.src = `${name}.js`
+    function finish() {
+      script.remove()
+      pending.delete(name)
+      if (loaded[name]()) resolve()
+      else reject(Error('Screen unavailable'))
+    }
+    script.onload = script.onerror = finish
+    document.head.appendChild(script)
+  })
+  pending.set(name, result)
+  return result
+}
+
+function useScreen(name: keyof Screens) {
+  const [attempt, retry] = useState(0)
+  const [status, set] = useState<'loading' | 'failed' | 'ready'>('loading')
+  useLayoutEffect(() => {
+    if (loaded[name]()) return
+    let active = true
+    set('loading')
+    void load(name).then(() => { if (active) set('ready') }, () => { if (active) set('failed') })
+    return () => { active = false }
+  }, [name, attempt])
+  useLayoutEffect(() => {
+    if (status === 'failed') document.querySelector<HTMLButtonElement>('[data-row=retry] button')?.focus()
+  }, [status])
+  return status === 'failed' ? <section><p role="alert">{s.failed}</p>
+    <div data-row="retry"><button onClick={() => { retry(attempt + 1) }}>{s.retry}</button></div>
+  </section> : <p role="status">{s.loading}</p>
+}
+
+export function Video(props: Parameters<typeof Player>[0]) {
+  const waiting = useScreen('Player')
+  const Screen = loaded.Player()
+  return Screen ? <Screen {...props} /> : <main class="browse">{waiting}</main>
+}
+
+export function Editing(props: Parameters<typeof Editor>[0]) {
+  const waiting = useScreen('Editor')
+  const Screen = loaded.Editor()
+  return Screen ? <Screen {...props} /> : waiting
+}

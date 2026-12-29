@@ -72,8 +72,54 @@ async function ready(api: Playback, stream: Stream, active: () => boolean) {
   return undefined
 }
 
+interface QualityEvents {
+  preferred: { current: string | undefined }
+  update: (quality: Quality) => void
+}
+
+export interface Quality {
+  levels: { name: string; index: number }[]
+  selected: number
+  playing: number
+  select: (index: number) => void
+}
+
+function renditions(engine: Hls, Engine: typeof Hls, { preferred, update }: QualityEvents) {
+  function levels() {
+    const detected = engine.levels.map(({ height, bitrate, frameRate, videoCodec }, index) => {
+      const size = height > 0 ? `${String(height)}p` : ''
+      const rate = bitrate > 0 ? `${String(bitrate / 1000)} kb/s` : ''
+      const name = [size, rate].filter(Boolean).join(' · ')
+      const details = [frameRate > 0 ? `${String(frameRate)} fps` : '', videoCodec].filter(Boolean).join(' · ')
+      return { name, index, details }
+    }).filter(level => level.name)
+    return detected.map(({ name, index, details }) => {
+      const duplicate = detected.some(level => level.index !== index && level.name === name)
+      return { index, name: duplicate && details ? `${name} · ${details}` : name }
+    })
+  }
+  function report() {
+    update({ levels: levels(), selected: engine.manualLevel, playing: engine.currentLevel, select })
+  }
+  function select(index: number) {
+    const level = levels().find(entry => entry.index === index)
+    preferred.current = level?.name
+    engine.nextLevel = level?.index ?? -1
+    report()
+  }
+  function restore() {
+    const level = levels().find(entry => entry.name === preferred.current)
+    preferred.current = level?.name
+    if (level || !engine.autoLevelEnabled) engine.loadLevel = level?.index ?? -1
+    report()
+  }
+  engine.on(Engine.Events.MANIFEST_PARSED, restore)
+  engine.on(Engine.Events.LEVELS_UPDATED, restore)
+  engine.on(Engine.Events.LEVEL_SWITCHED, report)
+}
+
 export function attach(api: Playback, video: HTMLVideoElement, id: string, position: number,
-  started: (stream: Stream) => void, failed: () => void) {
+  started: (stream: Stream) => void, failed: () => void, quality: QualityEvents) {
   const reader = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
   let active = true
   const current = () => active
@@ -100,6 +146,7 @@ export function attach(api: Playback, video: HTMLVideoElement, id: string, posit
       loader: mediaLoader(api.client, stream, manifest), enableWorker: false, startPosition: 0,
       backBufferLength: 30, maxBufferLength: 24, maxMaxBufferLength: 45, capLevelToPlayerSize: true,
     })
+    renditions(engine, Engine, quality)
     engine.on(Engine.Events.ERROR, (_, data) => { if (active && data.fatal) failed() })
     engine.attachMedia(video)
     engine.loadSource(new URL(stream.master_playlist_url, api.client.base).href)

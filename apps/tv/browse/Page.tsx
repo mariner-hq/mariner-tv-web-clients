@@ -4,7 +4,7 @@ import { pageSize } from '../api/catalog.ts'
 import { strings as s } from '../strings.ts'
 import type { View } from './cards.ts'
 import { Content } from './Content.tsx'
-import { focusPage } from './focus.ts'
+import { focusPage, turnPage } from './focus.ts'
 import type { Navigation } from './navigation.ts'
 import { loadPage, type Route } from './pages.ts'
 import { Paging, Toolbar } from './Toolbar.tsx'
@@ -41,7 +41,8 @@ function usePage(viewer: Viewer, nav: Navigation) {
 
 function emptyMessage({ destination, term, filters }: Route) {
   switch (destination.kind) {
-    case 'search': return term || Object.keys(filters ?? {}).length ? s.noResults : ''
+    case 'library':
+    case 'search': return term || Object.keys(filters ?? {}).length ? s.noResults : destination.kind === 'library' ? s.empty : ''
     case 'collection': return s.emptyGroup
     case 'playlist': return s.emptyList
     case 'favorites': return s.emptyFavorites
@@ -75,7 +76,8 @@ function Results({ view, nav, viewer }: Props & { view: View }) {
       </button>
     </div>}
     {!!view.total && !hero && <small class="count">{view.total} {s.results}</small>}
-    <Content view={view} nav={nav} viewer={viewer} resumeSeconds={position} watched={!!state?.completed} />
+    <Content view={view} nav={nav} viewer={viewer} resumeSeconds={position} duration={state?.duration_seconds}
+      watched={!!state?.completed} />
     {!hero && !view.rows.length && <p>{emptyMessage(route)}</p>}
     {view.total !== undefined && <Paging nav={nav} total={view.total} />}
   </>
@@ -92,7 +94,7 @@ export function Page({ nav, viewer }: Props) {
       focusPage({ row: view.rows[0].id, item: '' })
     } else focusPage(focus)
   }, [view, focus, loading, failed])
-  return <article onFocusIn={nav.track}>
+  return <article onFocusIn={nav.track} onKeyDown={event => { turnPage(nav, view, event) }}>
     {!view?.hero && <h1>{'title' in destination ? destination.title : s[destination.kind]}</h1>}
     <Toolbar nav={nav} viewer={viewer} />
     {view && <Results key={view.hero?.id} view={view} nav={nav} viewer={viewer} />}

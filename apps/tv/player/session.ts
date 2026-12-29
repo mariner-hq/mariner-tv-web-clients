@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { clampSeek, resumePoint } from '../../../packages/playback/index.ts'
 import type { Playback, Stream } from '../api/playback.ts'
-import { attach } from './hls.ts'
+import { attach, type Quality } from './hls.ts'
 
 export interface Selection { id: string; title: string; restart: boolean }
 
@@ -17,6 +17,8 @@ function useStream(api: Playback, selection: Selection, video: HTMLVideoElement 
   const [request, start] = useState<{ at?: number }>({})
   const [stream, setStream] = useState<Stream>()
   const [failed, fail] = useState(false)
+  const [quality, update] = useState<Quality>()
+  const preferred = useRef<string | undefined>(undefined)
   useLayoutEffect(() => {
     if (!video || failed) return
     let active = true
@@ -24,12 +26,13 @@ function useStream(api: Playback, selection: Selection, video: HTMLVideoElement 
     const { id, restart } = selection
     async function connect(element: HTMLVideoElement) {
       const position = request.at ?? (restart ? 0 : resumePoint(await api.state(id)))
-      if (active) stop = attach(api, element, id, position, setStream, () => { fail(true) })
+      if (active) stop = attach(api, element, id, position, setStream, () => { fail(true) }, { preferred, update })
     }
     void connect(video).catch(() => { if (active) fail(true) })
     return () => {
       active = false
       stop?.()
+      update(undefined)
       setStream(undefined)
     }
   }, [api, selection, video, request, failed])
@@ -37,7 +40,7 @@ function useStream(api: Playback, selection: Selection, video: HTMLVideoElement 
     fail(false)
     start(at === undefined ? {} : { at })
   }
-  return { stream, failed, reload, fail, requested: request.at }
+  return { stream, failed, reload, fail, requested: request.at, quality }
 }
 
 function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, source: ReturnType<typeof useStream>) {
@@ -109,5 +112,5 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
     played.current = false
     reload(0)
   }
-  return { stream, position, duration, warning, failed, ended, seek, retry, restart }
+  return { stream, position, duration, warning, failed, ended, seek, retry, restart, quality: source.quality }
 }

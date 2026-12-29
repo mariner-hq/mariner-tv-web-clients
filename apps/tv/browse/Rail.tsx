@@ -38,13 +38,13 @@ export function Rail({ row, nav }: { row: Row; nav: Navigation }) {
   }
   return <section>
     {row.title && <h2>{row.title}</h2>}
-    <div ref={rail} class="rail" data-row={row.id}>
+    <div ref={rail} class={row.wide ? 'rail wide' : 'rail'} data-row={row.id}>
       {first > 0 && <button class="step" onClick={() => { move(-limit) }}>{s.earlier}</button>}
       {row.cards.slice(first, first + limit).map(card =>
         <button class="tile" data-key={cardId(card)} key={cardId(card)} data-kind={card.kind}
           onClick={() => { nav.open(card) }}>
           {card.favorite && <span class="heart" aria-label={s.favorites}>♥</span>}
-          {poster(card, row.id === 'continue')}
+          {poster(card, !!row.wide)}
           {!!card.fraction && <progress value={card.fraction} max={1} />}
           <b>{card.title}</b><small>{card.caption}</small>
         </button>)}

@@ -27,6 +27,12 @@ presentation. Verify the operation catalog with `node scripts/contracts.mjs`
 against a sibling server checkout or set `MARINER_SPEC` to its OpenAPI file.
 CI checks methods and paths. Browser journeys check representative payloads.
 
+Package the player and list editors as local classic scripts for engines
+without module support. `scripts/screens.mjs` generates both sides of the
+shared export list and rejects bundled dependencies in either screen.
+Keep sessions and viewer state out of those exports. Browser tests cover
+first use, a failed load and retry from packaged files.
+
 Load the local hls.js light build on demand. Only the player adapter imports
 its types. The architecture guard rejects runtime imports so browsing never
 loads the decoder. A custom loader sends playlists and segments through

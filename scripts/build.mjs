@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 import console from 'node:console'
+import { screens, startup } from './screens.mjs'
 
 // esbuild's spread helper captures this ES2017 built-in before app startup.
 const legacy = await readFile('platforms/legacy.js', 'utf8')
@@ -21,13 +22,16 @@ for (const platform of ['browser', 'webos', 'tizen']) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http: https:; media-src blob:; img-src 'self' blob:; object-src 'none'; base-uri 'none'">
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
 <script defer src="main.js"></script></head><body></body></html>`)
-  await build({
-    entryPoints: ['apps/tv/main.tsx', 'apps/tv/style.css'], bundle: true, outdir: dir,
+  const options = {
+    bundle: true, outdir: dir,
     minify: true, charset: 'utf8', target: 'chrome53', external: ['./fonts/*', './logo.svg'],
     tsconfigRaw: { compilerOptions: { jsx: 'react', jsxFactory: 'h', jsxFragmentFactory: 'Fragment' } },
     inject: ['scripts/preact.mjs'],
-    banner: { js: legacy },
-  })
+  }
+  await build({ ...options, globalName: 'MarinerShell', banner: { js: legacy },
+    stdin: startup, entryNames: 'main' })
+  await build({ ...options, entryPoints: ['apps/tv/style.css'] })
+  await screens(options)
   const { size } = await stat(`${dir}/main.js`)
   if (size > 100 * 1024) throw Error(`${platform}: review the 100 KiB startup budget`)
   console.log(`${platform}: ${size} bytes of JavaScript`)

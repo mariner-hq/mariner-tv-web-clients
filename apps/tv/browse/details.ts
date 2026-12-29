@@ -28,6 +28,13 @@ function contributors(people: (Credits['cast'][number] & Credits['crew'][number]
   return Array.from(unique.values())
 }
 
+function chapters(cards: Card[], episodes: boolean) {
+  const rows = grid(cards, episodes ? 4 : 6)
+  if (rows[0]) rows[0].title = episodes ? s.episodeList : s.seasons
+  if (episodes) for (const row of rows) row.wide = true
+  return rows
+}
+
 function related(data: Credits): Row[] {
   const genres: Card[] = []
   for (const genre of data.genres) {
@@ -57,13 +64,14 @@ export async function details(api: Catalog, { id, kind }: Target, offset: number
   }
   if (kind === 'show') {
     const data = await api.show(id)
-    return { hero: titleCard('show', data.show), seasons: data.seasons.map(season => season.id),
-      rows: [...grid(data.seasons.map(seasonCard)), ...related(data)],
+    const ordered = data.seasons.slice().sort((a, b) => (a.season_number || Infinity) - (b.season_number || Infinity))
+    return { hero: titleCard('show', data.show), seasons: ordered.map(season => season.id),
+      rows: [...chapters(data.seasons.map(seasonCard), false), ...related(data)],
       credits: metadata(data.show, data.show.average_runtime, data) }
   }
   const [data, page] = await Promise.all([api.season(id), api.episodes(id, offset)])
   const view: View = { hero: seasonCard(data.season), seasons: [id], label: data.show.title, total: page.total,
-    rows: [...grid(page.items.map(itemCard)), ...related(data)] }
+    rows: [...chapters(page.items.map(itemCard), true), ...related(data)] }
   const first = page.items.find(item => item.missing_since == null)
   if (!offset && first) view.firstEpisode = itemCard(first)
   if (data.show.id) view.parent = { kind: 'show', id: data.show.id, title: data.show.title }

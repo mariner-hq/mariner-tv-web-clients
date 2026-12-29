@@ -26,7 +26,8 @@ favorites. Back returns to the selected card even when its row has changed.
 
 Home features a title from Continue Watching or Up Next, then falls back
 to a daily selection of featured movies and shows. The highlighted title
-stays in its original row.
+stays in its original row. Open a library directly from Home to search
+within it. Page Up and Page Down move between result pages on keyboards.
 
 Search by title or person, browse genres, and follow cast and crew credits
 to other titles. Filter by year, watch status or favorites. Switching tabs
@@ -40,17 +41,21 @@ cannot edit remain available to browse.
 
 Play or resume video through Mariner's HLS service. Press Up from the
 player controls to scrub, Left or Right to preview a position, and Select
-to jump. Back stops playback. Text subtitles, Skip intro and Next episode
+to jump. Press Down from the playback buttons to change speed or choose
+from the stream's available quality levels. Auto lets the player adjust
+quality as bandwidth changes. Back closes an open menu or stops playback.
+Text subtitles, Skip intro and Next episode
 appear when available. Series and season pages offer the matching episode
-from Continue Watching or Up Next. When enabled in viewer preferences,
+from Continue Watching or Up Next, falling back to the first available
+episode for a new series. When enabled in viewer preferences,
 autoplay offers a countdown at the end of an episode. Press Back to cancel.
 Playback requires Media Source Extensions and a
 server capable of starting HLS sessions. Direct play, alternate audio and
 bitmap subtitles are still pending.
 
 Neither app is available in stores.
-The builds have been tested in a desktop browser. Physical TV compatibility
-is unverified.
+An earlier development build installed and launched on LG webOS SDK 10.3.2.
+Current changes are tested in desktop Chrome. Samsung hardware testing is pending.
 
 ## Development
 

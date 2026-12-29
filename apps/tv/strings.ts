@@ -1,4 +1,6 @@
 const en = {
+  searchLibrary: 'Search this library', findEpisode: 'Find first episode',
+  myLibraries: 'Your libraries', seasons: 'Seasons', episodeList: 'Episodes',
   browseAll: 'Browse library',
   people: 'People', genres: 'Genres', cast: 'Cast', crew: 'Crew', more: 'More', less: 'Less',
   playlists: 'Smart playlists', playlist: 'Smart playlist', createList: 'New smart playlist',
@@ -41,6 +43,8 @@ const en = {
 }
 
 const es: typeof en = {
+  searchLibrary: 'Buscar en esta biblioteca', findEpisode: 'Buscar primer episodio',
+  myLibraries: 'Tus bibliotecas', seasons: 'Temporadas', episodeList: 'Episodios',
   browseAll: 'Ver biblioteca',
   people: 'Personas', genres: 'Géneros', cast: 'Reparto', crew: 'Equipo', more: 'Más', less: 'Menos',
   playlists: 'Listas inteligentes', playlist: 'Lista inteligente', createList: 'Nueva lista inteligente',

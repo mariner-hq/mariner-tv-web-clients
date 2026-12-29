@@ -1,36 +1,36 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { suggestedEpisode } from '../../../packages/home/index.ts'
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
+import { episodeAction } from './episode.ts'
 import { strings as s } from '../strings.ts'
 import { focusControl } from '../remote.ts'
-import { itemCard, type Card, type View } from './cards.ts'
+import type { Card, View } from './cards.ts'
 import type { Navigation } from './navigation.ts'
 import type { Viewer } from './viewer.ts'
 
 interface Props { viewer: Viewer; nav: Navigation; view: View }
 
 export function EpisodeAction({ viewer, nav, view }: Props) {
-  const [suggestion, set] = useState<Card>()
-  const control = useRef<HTMLButtonElement>(null)
+  const [episode, set] = useState<Card | 'loading' | 'failed' | undefined>('loading')
+  const [attempt, retry] = useState(0)
   useLayoutEffect(() => {
-    if (nav.current.focus?.item === 'episode' && document.activeElement?.getAttribute('data-key') === 'save') {
-      focusControl(control.current)
-    }
-  }, [suggestion])
+    if (!episode && document.activeElement === document.body) focusControl(document.querySelector<HTMLElement>('[data-key=save]'))
+  }, [episode])
   useEffect(() => {
     const seasons = view.seasons
     if (!seasons?.length) return
     let active = true
-    void viewer.media.saved().then(viewer.catalog.home).then(feed => {
-      const item = suggestedEpisode(feed, seasons)
-      if (active) set(item && itemCard(item))
-    }).catch(() => undefined)
+    void episodeAction(viewer, view, () => active).then(item => {
+      if (active) set(item)
+    }, () => { if (active) set('failed') })
     return () => { active = false }
-  }, [viewer, view])
-  const episode = suggestion ?? view.firstEpisode
-  if (!episode) return null
+  }, [viewer, view, attempt])
+  if (!episode || !view.seasons?.length) return null
+  if (typeof episode === 'string') return <button data-key="episode" aria-busy={episode === 'loading'}
+    onClick={() => {
+      if (episode === 'failed') { set('loading'); retry(attempt + 1) }
+    }}>{episode === 'loading' ? s.loading : `${s.findEpisode} · ${s.retry}`}</button>
   const { title, id } = episode
   const label = episode.fraction ? s.resume : s.play
-  return <button ref={control} class="play" data-key="episode" onClick={() => { nav.launch({ id, title, restart: false }) }}>
+  return <button class="play" data-key="episode" onClick={() => { nav.launch({ id, title, restart: false }) }}>
     {label} · {title}
   </button>
 }

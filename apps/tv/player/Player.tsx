@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { clock } from '../../../packages/playback/index.ts'
 import type { Playback } from '../api/playback.ts'
 import { strings as s } from '../strings.ts'
 import { mediaKeys, remoteCode } from '../remote.ts'
 import { Captions } from './Captions.tsx'
 import { Finish } from './Finish.tsx'
+import { QualityPicker, SpeedPicker } from './Settings.tsx'
 import { labels } from './strings.ts'
 import { useSession, type Selection } from './session.ts'
 
@@ -50,11 +51,23 @@ function useSuspend(video: HTMLVideoElement | null) {
   }, [video])
 }
 
+function quietActions(actions: Map<number, () => void>, seek: (delta: number) => void, toggle: () => void,
+  focus: { current: HTMLElement | null }) {
+  actions.set(38, () => { focus.current = document.querySelector('.timeline input') })
+  actions.set(40, () => { focus.current = document.querySelector('.hud button') })
+  actions.set(37, () => { seek(-10) })
+  actions.set(39, () => { seek(10) })
+  const skip = document.querySelector<HTMLButtonElement>('.quiet .intro')
+  actions.set(13, skip ? () => { skip.click() } : toggle)
+}
+
 function useControls(video: HTMLVideoElement | null, close: Props['close'], session: ReturnType<typeof useSession>, waiting: boolean) {
   useSuspend(video)
   const { position, stream, warning, ended, failed } = session
-  const pinned = waiting || !stream || warning || ended || failed
+  const [drawer, pin] = useState(false)
+  const pinned = waiting || !stream || warning || ended || failed || drawer
   const [hidden, hide] = useState(false)
+  const focus = useRef<HTMLElement | null>(null)
   const [activity, wake] = useState(0)
   const [paused, pause] = useState(true)
   const [scrubbing, scrub] = useState(false)
@@ -77,12 +90,7 @@ function useControls(video: HTMLVideoElement | null, close: Props['close'], sess
       [415, play], [19, () => { video?.pause() }], [413, close], [10252, toggle], [32, toggle],
       [412, () => { seek(-10) }], [417, () => { seek(10) }],
     ])
-    if (quiet) {
-      actions.set(37, () => { seek(-10) })
-      actions.set(39, () => { seek(10) })
-      const skip = document.querySelector<HTMLButtonElement>('.quiet .intro')
-      actions.set(13, skip ? () => { skip.click() } : toggle)
-    }
+    if (quiet) quietActions(actions, seek, toggle, focus)
     const key = (event: KeyboardEvent) => {
       reveal()
       const code = remoteCode(event)
@@ -98,7 +106,7 @@ function useControls(video: HTMLVideoElement | null, close: Props['close'], sess
       document.removeEventListener('keydown', key, true)
     }
   })
-  return { reveal, pause, toggle, paused, scrub, scrubbing, hidden: quiet }
+  return { reveal, pause, toggle, paused, scrub, scrubbing, hidden: quiet, pin, focus }
 }
 
 interface ButtonsProps {
@@ -109,8 +117,8 @@ interface ButtonsProps {
   props: Props
 }
 
-function Buttons({ session, controls, extras, video, props }: ButtonsProps) {
-  const { position, stream, seek } = session
+function Buttons({ session, controls, extras, props }: ButtonsProps) {
+  const { position, seek } = session
   const { intro, following } = extras
   if (session.failed) return <button onClick={session.retry}>{s.retry}</button>
   return <>
@@ -119,8 +127,16 @@ function Buttons({ session, controls, extras, video, props }: ButtonsProps) {
     <button aria-label={labels.forward} onClick={() => { seek(position + 10) }}>↷ 10 s</button>
     {intro && <button class="intro" onClick={() => { seek(intro) }}>{s.skip}</button>}
     {following && <button onClick={() => { props.next(following) }}>{s.nextEpisode}</button>}
-    {video && <Captions client={props.api.client} id={props.selection.id} video={video} anchor={stream?.start_seconds ?? 0} />}
   </>
+}
+
+function Settings({ session, controls, props, video }: Omit<ButtonsProps, 'extras'>) {
+  if (!video || session.failed) return null
+  return <div data-row="settings">
+    <SpeedPicker video={video} pin={controls.pin} />
+    {!!session.quality?.levels.length && <QualityPicker quality={session.quality} pin={controls.pin} />}
+    <Captions client={props.api.client} id={props.selection.id} video={video} anchor={session.stream?.start_seconds ?? 0} />
+  </div>
 }
 
 function Timeline({ session, controls }: Pick<ButtonsProps, 'session' | 'controls'>) {
@@ -129,21 +145,25 @@ function Timeline({ session, controls }: Pick<ButtonsProps, 'session' | 'control
   const time = preview ?? position
   const step = Math.max(1, Math.round(duration / 120))
   const commit = () => {
-    if (preview === undefined) return
-    seek(preview)
+    if (preview !== undefined) seek(preview)
     show(undefined)
+    document.querySelector<HTMLButtonElement>('.hud button')?.focus()
   }
   return <>
     {controls.scrubbing && <p class="seek-hint">{labels.seek}</p>}
     <div class="timeline" data-row="timeline">{clock(time)}
       <div>
-        <progress value={time} max={duration || 1} />
+        <progress value={time} max={duration || 1} aria-hidden="true" />
         <input type="range" min={0} max={duration || 1} step={step} disabled={!duration}
           aria-label={s.seek} aria-valuetext={clock(time)} value={time}
           onInput={event => { show(event.currentTarget.valueAsNumber) }}
           onFocus={() => { controls.scrub(true) }}
           onBlur={() => { controls.scrub(false); show(undefined) }} onMouseUp={commit}
-          onKeyDown={event => { if (remoteCode(event) === 13) commit() }} />
+          onKeyDown={event => {
+            if (remoteCode(event) !== 13) return
+            event.preventDefault()
+            commit()
+          }} />
       </div>{clock(duration)}
     </div>
   </>
@@ -168,10 +188,13 @@ export function Player(props: Props) {
     if (controls.hidden) {
       const target = document.querySelector<HTMLButtonElement>('.quiet .intro') ?? video
       target?.focus()
+    } else if (controls.focus.current) {
+      controls.focus.current.focus()
+      controls.focus.current = null
     } else if (document.activeElement === document.body || document.activeElement === video || failed) {
       document.querySelector<HTMLButtonElement>('.player button')?.focus()
     }
-  }, [failed, ended, controls.hidden, extras.intro])
+  }, [failed, ended, controls.hidden, extras.intro, session.stream])
   return <main class={contrast ? 'player contrast' : 'player'} onMouseMove={controls.reveal}>
     <video ref={setVideo} tabIndex={-1} autoPlay playsInline onClick={ended || failed ? undefined : controls.toggle} onWaiting={() => { wait(true) }}
       onPlaying={() => { wait(false); controls.pause(false) }} onCanPlay={() => { wait(false) }}
@@ -188,6 +211,7 @@ export function Player(props: Props) {
           <Buttons session={session} controls={controls} extras={extras} video={video} props={props} />
           <button onClick={close}>{s.stop}</button>
         </div>
+        <Settings session={session} controls={controls} props={props} video={video} />
       </>}
     </section>
   </main>

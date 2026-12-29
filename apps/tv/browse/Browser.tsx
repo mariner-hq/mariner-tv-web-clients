@@ -2,9 +2,8 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { ArtworkProvider } from '../Artwork.tsx'
 import type { Session } from '../api/session.ts'
 import { transport } from '../api/transport.ts'
-import { Player } from '../player/Player.tsx'
+import { Video, Editing } from '../deferred.tsx'
 import { strings as s } from '../strings.ts'
-import { Editor } from './Editor.tsx'
 import { useNavigation } from './navigation.ts'
 import { Page } from './Page.tsx'
 import { tabs } from './pages.ts'
@@ -32,9 +31,9 @@ export function Browser(props: Props) {
   const [contrast, setContrast] = useState(session.user.profile.theme_id === 'high-contrast')
   const style = contrast ? 'browse contrast' : 'browse'
   return <ArtworkProvider load={client.image}>
-    {nav.playing ? <Player key={nav.playing.id} selection={nav.playing} api={client.media} close={nav.back}
+    {nav.playing ? <Video key={nav.playing.id} selection={nav.playing} api={client.media} close={nav.back}
       next={nav.next} contrast={contrast} /> :
-      nav.editor ? <main class={style}><Editor viewer={client} nav={nav} action={nav.editor} /></main> :
+      nav.editor ? <main class={style}><Editing viewer={client} nav={nav} action={nav.editor} /></main> :
       <main class={style}>
         <nav data-row="nav">
           <img src="logo.svg" alt="Mariner" />

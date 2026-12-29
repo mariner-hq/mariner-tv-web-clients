@@ -6,19 +6,6 @@
   font-family: Inter;
   src: url('./fonts/inter-latin.woff2') format('woff2');
 }
-.player, .player video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: black }
-.hud { position: absolute; bottom: 0; width: 100%; padding: 14vh 5vw 6vh; background: linear-gradient(transparent, rgba(0,0,0,.92) 40%) }
-.hud.quiet { opacity: 0; pointer-events: none }
-.hud h1 { font-size: 1.65rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
-.timeline { display: flex; align-items: center; margin: 1rem 0; font-variant-numeric: tabular-nums }
-.timeline div { position: relative; flex: 1; margin: 0 1rem }
-.timeline progress { margin: 0; height: .42rem }
-.timeline input { position: absolute; width: 100%; height: 1.5rem; top: -.54rem; left: 0; margin: 0; padding: 0; opacity: 0 }
-.timeline input:focus { opacity: 1; accent-color: var(--accent) }
-.hud [data-row] { display: flex }
-.hud button { padding: .65rem .85rem; max-width: 22vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
-.hud button:last-child { margin-left: auto }
-.player video::cue { font-size: 1.4rem; color: white; background: rgba(0,0,0,.8) }
 :root {
   --surface: #131314;
   --card: #201f21;
@@ -80,11 +67,11 @@ button:disabled { opacity: .7 }
 .browse button:focus { border-color: transparent }
 .contrast button:not(:focus) { border-color: var(--edge) }
 nav, [data-row=account], [data-row=pages] { display: flex; align-items: center }
-nav { margin-bottom: 1.15rem }
+nav { margin-bottom: .85rem; position: relative; z-index: 2 }
 nav img { width: 2rem; margin-right: 1rem }
 nav button { background: transparent; padding: .5rem .7rem; font-size: .94rem; border-color: transparent; color: var(--muted) }
 nav button + button { margin-left: .1rem }
-nav button[aria-current]:not(:focus) { color: var(--accent); background: var(--card) }
+nav button[aria-current]:not(:focus) { color: var(--foam); box-shadow: inset 0 -.16rem var(--accent); border-radius: 0 }
 #viewer { margin-left: auto; max-width: 11rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 [data-row=account] { padding-bottom: 1rem }
 [data-row=account] small, [data-row=search] button { margin-left: 1rem; min-width: 0 }
@@ -94,16 +81,16 @@ nav button[aria-current]:not(:focus) { color: var(--accent); background: var(--c
 [data-row=search] input { width: 60% }
 .hero { position: relative; min-height: 40vh; display: flex; align-items: center; margin-right: -5vw }
 .hero.detail { min-height: 49vh }
-.backdrop { position: absolute; right: 0; top: 0; width: 72%; height: 100%; object-fit: cover }
+.backdrop { position: absolute; right: 0; top: -3rem; width: 78%; height: calc(100% + 4rem); object-fit: cover }
 .backdrop[src="logo.svg"] {
   object-fit: contain; padding: 2.8rem 15% 2.8rem 37%;
   background: radial-gradient(ellipse at 66% 50%, #124144, #0b1220 70%);
 }
 .hero::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: 27%; right: 0;
+  content: ""; position: absolute; top: -3rem; bottom: -1rem; left: 21%; right: 0;
   background:
-    linear-gradient(90deg, var(--surface) 2%, rgba(0,0,0,.74) 33%, transparent 68%),
-    linear-gradient(var(--surface), transparent 16%, transparent 72%, var(--surface));
+    linear-gradient(90deg, var(--surface) 2%, rgba(19,19,20,.82) 33%, transparent 76%),
+    linear-gradient(var(--surface), transparent 28%, transparent 67%, var(--surface));
 }
 .contrast .hero::after { background: linear-gradient(90deg, black 35%, transparent 68%) }
 .summary { z-index: 1; position: relative; width: 51%; padding: 1rem 0; word-break: break-word }
@@ -123,7 +110,7 @@ nav button[aria-current]:not(:focus) { color: var(--accent); background: var(--c
 .summary button { margin: .75rem .65rem 0 0; padding: .55rem .8rem; font-size: .94rem }
 .detail .summary { width: 61% }
 .hero:not(.detail) .summary { width: 57%; padding: .35rem 0 }
-.hero:not(.detail) .summary p { -webkit-line-clamp: 1; margin: .35rem 0 }
+.hero:not(.detail) .summary p { margin: .35rem 0; max-width: 90% }
 .summary .play { background: var(--accent); color: #0b1220; font-weight: 700; min-width: 6.5rem }
 .summary .play::before {
   content: ""; display: inline-block; margin-right: .55rem;
@@ -148,10 +135,19 @@ h2 { font-size: 1.28rem; letter-spacing: -.025em; margin: .95rem 0 .15rem }
 progress { display: block; height: .27rem; width: 100%; border: 0; margin: .65rem 0 0; -webkit-appearance: none }
 progress::-webkit-progress-bar { background: var(--edge) }
 progress::-webkit-progress-value { background: var(--accent) }
-[data-row=continue] .tile { flex-basis: 24% }
-[data-row=continue] .poster { height: 7.25rem }
-[data-row=continue] .poster[src="logo.svg"] { padding: 1.7rem }
-[data-row=continue] progress { margin: -.27rem 0 0; position: relative }
+.wide .tile { flex-basis: 24% }
+.wide .poster { height: 8.15rem }
+.wide .poster[src="logo.svg"] { padding: 1.7rem }
+.tile progress { margin: -.27rem 0 0; position: relative }
+.tile[data-kind=person] .poster { height: 9.5rem; object-position: 50% 25% }
+.tile[data-kind=person] { text-align: center }
+.tile[data-kind=library]::before, .tile[data-kind=collection]::before, .tile[data-kind=playlist]::before {
+  content: ""; width: 1.45rem; height: 1rem; border: .12rem solid currentColor;
+  border-radius: .2rem; margin: .45rem .55rem auto; box-shadow: .24rem -.24rem 0 -.09rem var(--accent);
+}
+.tile[data-kind=playlist]::before { border-width: .14rem 0; border-radius: 0; box-shadow: inset 0 .32rem var(--card), inset 0 .45rem currentColor }
+.tile[data-kind=library]::before { box-shadow: none; border-width: 0 .18rem; transform: skew(-10deg) }
+.tile[data-kind=library]::after { content: ""; position: absolute; top: 1rem; left: 1.8rem; height: 1rem; border-left: .18rem solid currentColor; transform: skew(-10deg) }
 .tile:focus progress::-webkit-progress-value { background: var(--foam) }
 .tile:focus progress::-webkit-progress-bar { background: #0b1220 }
 .tile { position: relative }

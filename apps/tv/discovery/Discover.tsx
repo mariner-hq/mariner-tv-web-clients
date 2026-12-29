@@ -76,14 +76,14 @@ export function Discover({ api, libraryId, term, filters = {}, apply }: Props) {
     event.stopPropagation()
     close()
   }}>
-    {!libraryId && <form data-row="search" onSubmit={event => {
+    <form data-row="search" onSubmit={event => {
       event.preventDefault()
       apply(text.trim(), filters)
     }}>
       <input data-key="query" aria-label={s.find} placeholder={s.find} maxLength={256}
         value={text} onInput={event => { setText(event.currentTarget.value) }} />
-      <button data-key="submit">{s.search}</button>
-    </form>}
+      <button data-key="submit">{libraryId ? s.searchLibrary : s.search}</button>
+    </form>
     <div data-row="filters" class="rail">
       {fields.filter(key => !libraryId || key !== 'kind').map(key =>
         <button key={key} data-key={key} aria-expanded={key === field} aria-pressed={filters[key] !== undefined}
@@ -92,7 +92,7 @@ export function Discover({ api, libraryId, term, filters = {}, apply }: Props) {
             setField(key === field ? undefined : key)
           }}>{label(key, filters)} ▾</button>)}
       <button data-key="favorites" aria-pressed={!!filters.favorites} onClick={favorites}>{l.favorites}</button>
-      {!!Object.keys(filters).length && <button data-key="clear" onClick={() => { apply(text.trim(), {}) }}>{l.clear}</button>}
+      {(!!Object.keys(filters).length || !!term) && <button data-key="clear" onClick={() => { apply('', {}) }}>{l.clear}</button>}
     </div>
     {field && <Panel key={field} api={api} field={field} filters={filters} select={select} />}
     {!libraryId && Object.keys(filters).some(key => key !== 'kind') && <p>{l.hint}</p>}

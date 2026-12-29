@@ -26,7 +26,7 @@ function platformBack(platform: Platform) {
 
 export function focusControl(target?: HTMLElement | null) {
   if (!target) return
-  target.focus()
+  target.focus({ preventScroll: true })
   const box = target.getBoundingClientRect()
   const margin = window.innerHeight * 0.045
   if (box.top < margin) window.scrollBy(0, box.top - margin)
@@ -37,13 +37,39 @@ export function focusControl(target?: HTMLElement | null) {
   if (!rail?.classList.contains('rail')) return
   const bounds = rail.getBoundingClientRect()
   const inset = window.innerWidth * 0.006
-  if (box.left < bounds.left + inset) rail.scrollLeft += box.left - bounds.left - inset
-  else if (box.right > bounds.right - inset) rail.scrollLeft += box.right - bounds.right + inset
+  const safe = window.innerWidth * 0.05
+  const left = Math.max(bounds.left + inset, safe)
+  const right = Math.min(bounds.right - inset, window.innerWidth - safe)
+  if (box.left < left) rail.scrollLeft += box.left - left
+  else if (box.right > right) rail.scrollLeft += box.right - right
+}
+
+const controls = 'button:enabled,input:enabled'
+const dialog = 'dialog[open],[role=dialog]'
+
+export function surface() {
+  return document.activeElement?.closest(dialog) ?? document.querySelector(dialog) ?? document.querySelector('main')
+}
+
+function center(control: HTMLElement) {
+  const box = control.getBoundingClientRect()
+  return box.left + box.width / 2
+}
+
+function vertical(source: HTMLElement, adjacent: HTMLElement[], index: number) {
+  if (!source.closest('.rail') || !adjacent[0]?.closest('.rail')) {
+    return adjacent[Math.min(index, adjacent.length - 1)]
+  }
+  const column = center(source)
+  const distance = (button: HTMLElement) => Math.abs(center(button) - column)
+  return adjacent.reduce((best, button) => distance(button) < distance(best) ? button : best)
 }
 
 function move(code: number) {
-  const rows = Array.from(document.querySelectorAll('[data-row]'))
-    .map(row => Array.from(row.querySelectorAll<HTMLElement>('button:enabled,input:enabled')))
+  const root = surface()
+  if (!root) return
+  const rows = Array.from(root.querySelectorAll('[data-row]'))
+    .map(row => Array.from(row.querySelectorAll<HTMLElement>(controls)))
     .filter(row => row.length)
   const active = document.activeElement
   const y = rows.findIndex(row => row.some(control => control === active))
@@ -58,7 +84,7 @@ function move(code: number) {
     return
   }
   const adjacent = rows[y + (code === 38 ? -1 : 1)]
-  if (adjacent) focusControl(adjacent[Math.min(x, adjacent.length - 1)])
+  if (adjacent && active instanceof HTMLElement) focusControl(vertical(active, adjacent, x))
 }
 
 // Both vendors deliver their custom Back button as a numeric code.
@@ -67,8 +93,29 @@ export function remoteCode({ keyCode }: { keyCode: number }) {
 }
 
 function editing(event: KeyboardEvent, code: number) {
-  return event.isComposing || event.altKey || event.ctrlKey ||
-    (event.target instanceof HTMLInputElement && (code === 37 || code === 39))
+  if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return true
+  const input = event.target
+  if (!(input instanceof HTMLInputElement) || (code !== 37 && code !== 39)) return false
+  return keepCaret(input, code)
+}
+
+function keepCaret(input: HTMLInputElement, code: number) {
+  if (input.type === 'checkbox') return false
+  if (input !== document.activeElement || input.selectionStart !== input.selectionEnd) return true
+  return input.selectionStart !== (code === 37 ? 0 : input.value.length)
+}
+
+let pointerX = 0
+let pointerY = 0
+function hover(event: MouseEvent) {
+  if (event.clientX === pointerX && event.clientY === pointerY) return
+  pointerX = event.clientX
+  pointerY = event.clientY
+  const active = document.activeElement
+  if (active instanceof HTMLInputElement && active.type !== 'checkbox') return
+  if (!(event.target instanceof Element)) return
+  const button = event.target.closest<HTMLElement>('button:enabled')
+  if (button && button !== active && surface()?.contains(button)) focusControl(button)
 }
 
 export function listenRemote(back: () => boolean) {
@@ -87,5 +134,9 @@ export function listenRemote(back: () => boolean) {
     }
   }
   document.addEventListener('keydown', listener)
-  return () => { document.removeEventListener('keydown', listener) }
+  if (document.documentElement.dataset.platform === 'webos') document.addEventListener('mousemove', hover)
+  return () => {
+    document.removeEventListener('keydown', listener)
+    document.removeEventListener('mousemove', hover)
+  }
 }

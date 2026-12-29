@@ -1,6 +1,6 @@
 import type { Filters } from '../api/discovery.ts'
 import { strings as s } from '../strings.ts'
-import { entryCard, itemCard, type Card, type Target, type View } from './cards.ts'
+import { entryCard, itemCard, libraryCard, type Card, type Target, type View } from './cards.ts'
 import { details, grid, personCard } from './details.ts'
 import { homeView } from './home.ts'
 import type { Viewer } from './viewer.ts'
@@ -41,7 +41,7 @@ async function search({ discovery }: Viewer, { term, offset, filters }: Route): 
   return { rows, total: page.total, suggestion: page.suggestion }
 }
 
-async function browse(viewer: Viewer, target: Target, { offset, filters }: Route): Promise<View> {
+async function browse(viewer: Viewer, target: Target, { offset, filters, term }: Route): Promise<View> {
   const { kind, id } = target
   const { catalog, discovery, lists } = viewer
   if (kind === 'item' || kind === 'show' || kind === 'season') return details(catalog, target, offset)
@@ -55,7 +55,7 @@ async function browse(viewer: Viewer, target: Target, { offset, filters }: Route
       poster: group.image_url, caption: String(group.item_count) }))) }
   }
   const page = kind === 'playlist' ? await lists.items(id, offset)
-    : kind === 'library' ? await discovery.library(id, offset, filters)
+    : kind === 'library' ? await discovery.library(id, offset, term, filters)
       : await catalog.list(kind, id, offset)
   return { total: page.total, rows: grid(page.items.map(entryCard)) }
 }
@@ -76,10 +76,7 @@ export async function loadPage(viewer: Viewer, route: Route): Promise<View> {
     case 'collections': return saved(viewer)
     case 'libraries': {
       const libraries = await catalog.libraries()
-      return { rows: grid(libraries.map(group => ({
-        kind: 'library', id: group.id, title: group.name,
-        caption: `${group.type === 'movie' ? s.films : group.type === 'tv' ? s.series : s.music} · ${String(group.item_count)}`,
-      })), 4) }
+      return { rows: grid(libraries.map(libraryCard), 4) }
     }
   }
 }

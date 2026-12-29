@@ -1,7 +1,7 @@
 import { videoHome } from '../../../packages/home/index.ts'
 import type { Feed } from '../api/catalog.ts'
 import { strings as s } from '../strings.ts'
-import { entryCard, itemCard, type Card, type View } from './cards.ts'
+import { entryCard, itemCard, libraryCard, type Card, type View } from './cards.ts'
 
 function recent({ library, recently_added }: Feed['recently_added'][number]) {
   const cards: Card[] = recently_added.map(entryCard)
@@ -21,9 +21,10 @@ export function homeView(feed: Feed): View {
   })
   const view: View = {
     rows: [
-      { id: 'continue', title: s.continuing, cards },
-      { id: 'next', title: s.next, cards: upNext.map(itemCard) },
+      { id: 'continue', title: s.continuing, cards, wide: true },
+      { id: 'next', title: s.next, cards: upNext.map(itemCard), wide: true },
       { id: 'featured', title: s.featured, cards: feed.featured.map(entryCard) },
+      { id: 'libraries', title: s.myLibraries, cards: feed.libraries.map(libraryCard) },
       ...feed.recently_added.map(recent),
       { id: 'favorites', title: s.favorites, cards: feed.favorites.map(itemCard) },
     ].filter(row => row.cards.length),

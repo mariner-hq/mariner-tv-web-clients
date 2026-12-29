@@ -71,8 +71,8 @@ export function discovery({ read }: ReturnType<typeof transport>) {
 
   return {
     search,
-    library: (id: string, offset: number, filters: Filters = {}) => Object.keys(filters).length
-      ? browse(filters, offset, '', id) : read(entries, api.library, { id, query: paging(offset) }),
+    library: (id: string, offset: number, term: string, filters: Filters = {}) => term || Object.keys(filters).length
+      ? browse(filters, offset, term, id) : read(entries, api.library, { id, query: paging(offset) }),
     filterGenres: () => read(v.array(choice), api.genres),
   }
 }
