@@ -39,3 +39,11 @@ loads the decoder. A custom loader sends playlists and segments through
 the transport, restricted to the active server and session. A video URL
 cannot carry a bearer header; never put the viewer token in a URL. Release
 each reader by its own client ID, including sessions returned after Back.
+
+Resize artwork in a single viewer-owned worker on engines with OffscreenCanvas.
+The build embeds the worker's local source in the measured startup bundle;
+packaged file origins can reject sibling worker URLs. Allow blob workers
+only through `worker-src`. Send the worker image bytes and a target width,
+never a URL or credentials. Keep a main-thread fallback for older engines.
+`scripts/browser/home-art.test.mjs` exercises both paths and checks that
+backtracking reuses reduced posters. Measure frame delivery separately on TV.

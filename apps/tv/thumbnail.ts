@@ -1,9 +1,7 @@
 // Older servers send full-size originals. Keep small, reusable blobs in the
 // viewer cache so scrolling back doesn't decode those originals again.
-export async function thumbnail(blob: Blob, path: string, cancelled: () => boolean) {
-  if (cancelled() || !/^image\/(jpeg|webp|png)$/.test(blob.type)) return blob
-  const width = path.endsWith('/backdrop') ? 1280 : path.endsWith('/still') ? 640 : 360
-  if (typeof createImageBitmap !== 'function') return blob
+export async function thumbnail(blob: Blob, width: number, cancelled: () => boolean) {
+  if (cancelled() || typeof createImageBitmap !== 'function') return blob
   const bitmap = await createImageBitmap(blob)
   try {
     if (cancelled() || bitmap.width <= width && bitmap.height <= 900) return blob

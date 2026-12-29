@@ -1,10 +1,10 @@
-.rail { display: flex; padding: .5rem; margin: 0 -.5rem; overflow: hidden }
+.rail { display: flex; padding: .5rem; margin: 0 -.5rem; overflow: hidden; contain: layout paint }
 .hero + section h2 { margin-top: .75rem }
 .rail::after { content: ""; flex: 0 0 .5rem }
 .tile {
   display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch;
   flex: 0 0 15.55%; text-align: left; padding: 0; overflow: hidden; border: 0; border-radius: .58rem;
-  position: relative; box-shadow: 0 .18rem .35rem rgba(0,0,0,.32);
+  position: relative;
 }
 .tile + .tile { margin-left: 1.33% }
 .cover { position: relative; width: 100%; background: linear-gradient(145deg,#245259,#101c2a 85%) }
@@ -51,8 +51,8 @@ progress::-webkit-progress-value { background: var(--accent) }
 .tile:focus progress::-webkit-progress-bar { background: #566578 }
 .browse .tile:focus { box-shadow: 0 0 0 .12rem #071223, 0 0 0 .36rem var(--accent) }
 @media (prefers-reduced-motion: no-preference) {
-  .tile { transition: transform 110ms ease-out }
-  .tile:focus { transform: translateY(-.1rem) }
+  [data-platform=browser] .tile { transition: transform 110ms ease-out }
+  [data-platform=browser] .tile:focus { transform: translateY(-.1rem) }
 }
 .heart {
   position: absolute; top: .45rem; right: .45rem; color: var(--accent); background: #0b1220;

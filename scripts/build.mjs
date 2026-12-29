@@ -5,6 +5,7 @@ import { screens, startup } from './screens.mjs'
 
 // esbuild's spread helper captures this ES2017 built-in before app startup.
 const legacy = await readFile('platforms/legacy.js', 'utf8')
+const worker = await build({ entryPoints: ['apps/tv/posterWorker.ts'], write: false, minify: true, target: 'chrome53' })
 const { version } = JSON.parse(await readFile('platforms/webos/appinfo.json', 'utf8'))
 const manifest = await readFile('platforms/tizen/config.xml', 'utf8')
 if (!/^\d+\.\d+\.\d+$/.test(version) || !manifest.includes(`version="${version}"`)) {
@@ -31,7 +32,7 @@ for (const platform of ['browser', 'webos', 'tizen']) {
 <html lang="en" data-platform="${platform}" data-version="${version}">
 <head><meta charset="utf-8"><title>Mariner</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http: https:; media-src blob:; img-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http: https:; worker-src blob:; media-src blob:; img-src 'self' blob:; object-src 'none'; base-uri 'none'">
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
 <script defer src="main.js"></script></head><body></body></html>`)
   const options = {
@@ -41,7 +42,7 @@ for (const platform of ['browser', 'webos', 'tizen']) {
     inject: ['scripts/preact.mjs'],
   }
   await build({ ...options, globalName: 'MarinerShell', banner: { js: legacy },
-    stdin: startup, entryNames: 'main' })
+    define: { POSTER_WORKER: JSON.stringify(worker.outputFiles[0].text) }, stdin: startup, entryNames: 'main' })
   await build({ ...options, entryPoints: ['apps/tv/style.css'] })
   await screens(options)
   const { size } = await stat(`${dir}/main.js`)

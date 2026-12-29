@@ -70,8 +70,10 @@ function fallback(listeners: Map<Element, (visible: boolean) => void>) {
 }
 
 export function artwork(load: Parameters<typeof imageQueue>[0], catalog: Catalog) {
-  const cache = artworkCache(imageQueue(load), url => { URL.revokeObjectURL(url) })
-  return { ...cache, parent: parents(catalog), observe: visibility() }
+  const queue = imageQueue(load)
+  const cache = artworkCache(queue.enqueue, url => { URL.revokeObjectURL(url) })
+  const clear = () => { cache.clear(); queue.close() }
+  return { ...cache, clear, parent: parents(catalog), observe: visibility() }
 }
 
 export function display(cache: ReturnType<typeof artwork>, image: HTMLImageElement, art: Art, wide: boolean) {

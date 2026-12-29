@@ -3,8 +3,13 @@ import { test } from 'node:test'
 import { screen, server, withSession } from './fixtures.mjs'
 import { home, films, movie, respond } from './catalog.mjs'
 
-await test('deep Home rows retain small posters and avoid repeat downloads on reversal', async t => {
+for (const worker of [true, false]) {
+await test(`deep Home rows reuse small posters on reversal (worker: ${worker})`, async t => {
   const page = await screen(t)
+  await page.addInitScript(enabled => {
+    if (!enabled) globalThis.Worker = undefined
+    else globalThis.createImageBitmap = () => { throw Error('UI thread decode') }
+  }, worker)
   const jpg = await page.evaluate(() => {
     const canvas = globalThis.document.createElement('canvas')
     canvas.width = 1200
@@ -37,3 +42,4 @@ await test('deep Home rows retain small posters and avoid repeat downloads on re
   assert.equal(reads.filter(url => url.includes('/a4_0/')).length, 1)
   assert.ok(reads.every(url => url.endsWith('/images/poster')))
 })
+}
