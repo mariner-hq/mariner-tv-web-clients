@@ -1,6 +1,21 @@
 type Platform = Window & {
   webOS?: { platformBack(): void }
-  tizen?: { application: { getCurrentApplication(): { exit(): void } } }
+  tizen?: {
+    application: { getCurrentApplication(): { exit(): void } }
+    tvinputdevice?: { registerKey(name: string): void; unregisterKey(name: string): void }
+  }
+}
+
+export function mediaKeys(platform: Platform) {
+  const device = platform.tizen?.tvinputdevice
+  const keys = ['MediaPlay', 'MediaPause', 'MediaPlayPause', 'MediaStop', 'MediaRewind', 'MediaFastForward']
+  function change(action: 'registerKey' | 'unregisterKey') {
+    for (const key of keys) {
+      try { device?.[action](key) } catch { /* Optional key unavailable on this remote. */ }
+    }
+  }
+  change('registerKey')
+  return () => { change('unregisterKey') }
 }
 
 function platformBack(platform: Platform) {
@@ -47,7 +62,7 @@ function move(code: number) {
 }
 
 // Both vendors deliver their custom Back button as a numeric code.
-function remoteCode({ keyCode }: { keyCode: number }) {
+export function remoteCode({ keyCode }: { keyCode: number }) {
   return keyCode
 }
 

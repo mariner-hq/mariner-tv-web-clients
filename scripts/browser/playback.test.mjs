@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { player } from './playback.mjs'
+import { server } from './fixtures.mjs'
+import { respond } from './catalog.mjs'
+
+await test('next episode releases the first stream and loads the next viewer position', async t => {
+  const { page, item, log } = await player(t)
+  await respond(page, 'items/n/playback-state', { position_seconds: 12, duration_seconds: 120, completed: false })
+  await respond(page, 'items/n/markers', { markers: [] })
+  await respond(page, 'items/n/subtitles', [])
+  await page.route(`${server}/api/v1/items/n/next-up`, route => route.fulfill({ status: 204 }))
+  await page.route(`${server}/api/v1/items/n/hls?*`, route => route.fulfill({ json: {
+    session_id: 'episode', start_seconds: 12, duration_seconds: 120,
+    master_playlist_url: '/api/v1/hls/episode/master.m3u8',
+  } }))
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).waitFor()
+  const started = page.waitForRequest(request => request.url().includes('/items/n/hls?'))
+  await page.getByText('Next episode').click()
+  assert.match((await started).url(), /start_seconds=12$/)
+  await page.getByText('Pause', { exact: true }).waitFor()
+  assert.deepEqual(log.stops, [log.starts[0].reader])
+  assert.equal(await page.locator('h1').innerText(), 'Night Sky')
+  const restored = page.waitForResponse(response => response.url() === `${item}/playback-state`)
+  await page.keyboard.press('Escape')
+  await restored
+})
+
+await test('remote scrubbing previews without starting another stream until Select', async t => {
+  const { page, log } = await player(t)
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).waitFor()
+  await page.keyboard.press('ArrowUp')
+  await page.locator('input[type=range]:focus').waitFor()
+  await page.keyboard.press('Home')
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await page.getByRole('slider').inputValue(), '1')
+  assert.equal(log.starts.length, 1)
+  const seek = page.waitForRequest(request => request.url().endsWith('start_seconds=1'))
+  await page.keyboard.press('Enter')
+  await seek
+  await page.keyboard.press('Escape')
+})
+
+await test('leaving before startup still detaches a late HLS reader', async t => {
+  const { page, item, log } = await player(t)
+  const { promise, resolve } = Promise.withResolvers()
+  await page.route(`${item}/hls?*`, resolve)
+  await page.keyboard.press('Enter')
+  const late = await promise
+  await page.keyboard.press('Escape')
+  await page.getByText('Resume', { exact: true }).waitFor()
+  const closed = page.waitForResponse(response => response.request().method() === 'DELETE')
+  await late.fulfill({ json: { session_id: 'late', start_seconds: 45, duration_seconds: 120,
+    master_playlist_url: '/api/v1/hls/late/master.m3u8' } })
+  await closed
+  assert.equal(log.stops.length, 1)
+  assert.equal(log.saves.length, 0)
+  assert.equal(await page.locator('video').count(), 0)
+})
+
+await test('resume decodes HLS, offsets captions, saves on Back and releases only this reader', async t => {
+  const { page, log } = await player(t)
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() => globalThis.document.querySelector('video')?.currentTime > 0.4)
+  assert.equal(await page.locator('video').evaluate(video => video.videoWidth), 160)
+  await page.getByText('Subtitles: Off').click()
+  await page.waitForFunction(() => globalThis.document.querySelector('video').textTracks[0]?.activeCues?.[0]?.text === 'Hello')
+  assert.equal(log.starts[0].start_seconds, 45)
+  await page.keyboard.press('Escape')
+  await page.locator('[data-key=play]:focus').waitFor()
+  assert.ok(log.saves.at(-1).position_seconds > 45)
+  assert.equal(log.saves.at(-1).duration_seconds, 120)
+  assert.ok(log.starts[0].reader)
+  assert.deepEqual(log.stops, [log.starts[0].reader])
+})
+
+await test('pause, skip intro and restart use the full timeline', async t => {
+  const { page, log } = await player(t)
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).waitFor()
+  await page.keyboard.press('Space')
+  await page.getByText('Play', { exact: true }).waitFor()
+  await page.getByText('Skip intro').click()
+  await page.getByText('Pause', { exact: true }).waitFor()
+  assert.deepEqual(log.starts.map(entry => entry.start_seconds), [45, 60])
+  await page.keyboard.press('Escape')
+  await page.getByText('Start over').click()
+  await page.getByText('Pause', { exact: true }).waitFor()
+  assert.equal(log.starts.at(-1).start_seconds, 0)
+  await page.getByText('Stop').click()
+  await page.locator('[data-key=restart]:focus').waitFor()
+})
+
+await test('an external playlist cannot receive a token; retry waits for the server to warm up', async t => {
+  const { page, log, item } = await player(t)
+  const outside = []
+  page.on('request', request => { if (request.url().includes('other.example')) outside.push(request.url()) })
+  await page.route(`${item}/hls?*`, route => route.fulfill({ json: {
+    session_id: 'bad', start_seconds: 45, duration_seconds: 120,
+    master_playlist_url: 'https://other.example/api/v1/hls/bad/master.m3u8',
+  } }), { times: 1 })
+  await page.route(`${server}/api/v1/hls/session-1/master.m3u8`, route => route.fulfill({ status: 404 }), { times: 1 })
+  await page.keyboard.press('Enter')
+  await page.getByText('Try again', { exact: true }).click()
+  await page.getByText('Pause', { exact: true }).waitFor()
+  assert.equal(log.stops.length, 1)
+  assert.deepEqual(outside, [])
+  await page.keyboard.press('Escape')
+})

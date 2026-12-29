@@ -2,6 +2,14 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { violations } from './architecture.mjs'
 
+test('only the playback adapter can import HLS types; startup cannot bundle the engine', () => {
+  const files = new Map([
+    ['apps/tv/player/hls.ts', `import type Hls from 'hls.js'; import 'hls.js'`],
+    ['apps/tv/main.tsx', `import type Hls from 'hls.js'`],
+  ])
+  assert.equal([...violations(files)].length, 2)
+})
+
 test('API modules do not import the shell or UI toolkit', () => {
   const files = new Map([['apps/tv/api/session.ts', `import 'preact'; import '../SignIn.tsx'`]])
   assert.equal([...violations(files)].length, 2)

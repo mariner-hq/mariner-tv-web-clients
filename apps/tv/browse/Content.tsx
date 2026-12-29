@@ -8,6 +8,9 @@ interface Props {
   view: View
   open: (target: Target) => void
   api: Catalog
+  onPlay?: ((target: Target) => void) | undefined
+  onRestart?: ((target: Target) => void) | undefined
+  resumeSeconds?: number | undefined
 }
 
 function Favorite({ api, id, initial }: { api: Catalog; id: string; initial: boolean }) {
@@ -39,9 +42,25 @@ function Progress({ card }: { card: Card }) {
   return card.fraction ? <progress value={card.fraction} max={1} /> : null
 }
 
-function Hero({ view, open, api, card }: Props & { card: Card }) {
+type HeroProps = Props & { card: Card }
+
+function Playback({ card, onPlay, onRestart, resumeSeconds = 0 }: HeroProps) {
+  if (!onPlay || card.kind !== 'item' || card.unavailable) return null
+  const resume = Number.isFinite(resumeSeconds) && resumeSeconds > 0
+  return <>
+    <button class="play" data-key="play" onClick={() => { onPlay(card) }}>
+      {resume ? s.resume : s.play}
+    </button>
+    {resume && onRestart && <button data-key="restart" onClick={() => { onRestart(card) }}>
+      {s.restart}
+    </button>}
+  </>
+}
+
+function Hero(props: HeroProps) {
+  const { view, open, api, card } = props
   const isSpotlight = !!view.label && card.kind !== 'season'
-  return <section class="hero">
+  return <section class={isSpotlight ? 'hero' : 'hero detail'}>
     <Artwork path={card.backdrop ?? card.poster} class="backdrop" />
     <div class="summary">
       {view.label && <span class="eyebrow">{view.label}</span>}
@@ -51,6 +70,7 @@ function Hero({ view, open, api, card }: Props & { card: Card }) {
       {view.credits && <small>{view.credits}</small>}
       <Progress card={card} />
       <div data-row="spotlight">
+        <Playback {...props} />
         {isSpotlight && <button data-key={cardId(card)} onClick={() => { open(card) }}>{s.details}</button>}
         {view.favorite !== undefined && <Favorite api={api} id={card.id} initial={view.favorite} />}
       </div>

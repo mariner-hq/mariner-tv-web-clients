@@ -2,6 +2,8 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { FocusTarget } from '../../../packages/navigation/index.ts'
 import { ArtworkProvider } from '../Artwork.tsx'
 import { catalog } from '../api/catalog.ts'
+import { playback } from '../api/playback.ts'
+import { Player, type Selection } from '../player/Player.tsx'
 import type { Session } from '../api/session.ts'
 import { transport } from '../api/transport.ts'
 import { focusControl, listenRemote } from '../remote.ts'
@@ -30,10 +32,12 @@ function frame(kind: Tab): Frame {
 function useNavigation() {
   const [stack, setStack] = useState<Frame[]>([frame('home')])
   const [account, setAccount] = useState(false)
+  const [playing, play] = useState<Selection>()
   const current = stack[stack.length - 1] ?? frame('home')
   const parents = stack.slice(0, -1)
   function back() {
-    if (account) {
+    if (playing) play(undefined)
+    else if (account) {
       setAccount(false)
       focusControl(document.querySelector<HTMLElement>('#viewer'))
     } else if (parents.length) setStack(parents)
@@ -56,7 +60,11 @@ function useNavigation() {
     setStack([frame(kind)])
   }
   const replace = (route: Route) => { setStack([...parents, { route }]) }
-  return { current, tab: stack[0]?.route.destination.kind, back, open, select, replace,
+  const launch = (selection: Selection) => {
+    setStack([...parents, { ...current, focus: currentFocus() }])
+    play(selection)
+  }
+  return { current, tab: stack[0]?.route.destination.kind, back, open, select, replace, playing, launch, play,
     nested: !!parents.length, account, setAccount }
 }
 
@@ -67,17 +75,19 @@ function useViewerClient({ session, expire }: Props) {
     const client = transport(session.origin, session.token, () => {
       if (active.current) expire()
     })
-    return { api: catalog(client), image: client.image }
+    return { api: catalog(client), image: client.image, media: playback(client) }
   }, [session])
 }
 
 export function Browser(props: Props) {
   const { session, message, signOut } = props
-  const { api, image } = useViewerClient(props)
+  const { api, image, media } = useViewerClient(props)
   const nav = useNavigation()
   const [contrast, setContrast] = useState(session.user.profile.theme_id === 'high-contrast')
   const { route, focus } = nav.current
   return <ArtworkProvider load={image}>
+    {nav.playing ? <Player key={nav.playing.id} selection={nav.playing} api={media} close={nav.back}
+      next={nav.play} contrast={contrast} /> :
     <main class={contrast ? 'browse contrast' : 'browse'}>
       <nav data-row="nav">
         <img src="logo.svg" alt="Mariner" />
@@ -94,7 +104,8 @@ export function Browser(props: Props) {
         <button onClick={signOut}>{s.signOut}</button>
         <small>{session.origin}</small>
       </div>}
-      <Page key={JSON.stringify(route)} route={route} previous={focus} api={api} open={nav.open} replace={nav.replace} />
-    </main>
+      <Page key={JSON.stringify(route)} route={route} previous={focus} api={api} open={nav.open}
+        media={media} launch={nav.launch} replace={nav.replace} />
+    </main>}
   </ArtworkProvider>
 }

@@ -27,6 +27,11 @@ changes, failure recovery, empty pages and artwork disposal. A successful
 test against a packaged directory verifies desktop execution of its scripts.
 It cannot establish vendor signing, network access or hardware compatibility.
 
+Playback tests decode a silent five-second H.264 transport stream, generated
+with `ffmpeg -f lavfi -i color=c=teal:s=160x90:r=5:d=5 -c:v libx264 -pix_fmt yuv420p -f mpegts scripts/browser/teal.bin`.
+The fixture represents one segment of a longer title. Check that the player
+uses the full duration and anchor returned by the server, including for cues.
+
 ## Live server check
 
 Use a disposable server and a test account with access to a movie and a
@@ -37,7 +42,11 @@ series. Start the browser client with `MARINER_SERVER` as in the README.
    and remove it again. Search by title and check that the change persists.
 3. Open a show, a season and an episode. Press Escape at each level and
    check the selected card. Try pointer selection as well as arrow keys.
-4. Sign out from the viewer menu and reload. Check that the signed-out
+4. Play a video past 5% of its duration, press Back, then Resume. Verify
+   the saved position and the new session's start time. Try a buffered
+   seek and a distant seek. Verify each HLS reader is released on exit.
+   This changes viewing history. Use disposable media and an isolated account.
+5. Sign out from the viewer menu and reload. Check that the signed-out
    screen has no previous library content.
 
 For hardware validation, follow [developer installation](platforms.md#developer-installs)

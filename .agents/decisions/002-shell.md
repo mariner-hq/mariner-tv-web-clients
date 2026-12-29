@@ -26,3 +26,10 @@ network requests. The API layer owns response validation and cannot import
 presentation. Verify the operation catalog with `node scripts/contracts.mjs`
 against a sibling server checkout or set `MARINER_SPEC` to its OpenAPI file.
 CI checks methods and paths. Browser journeys check representative payloads.
+
+Load the local hls.js light build on demand. Only the player adapter imports
+its types. The architecture guard rejects runtime imports so browsing never
+loads the decoder. A custom loader sends playlists and segments through
+the transport, restricted to the active server and session. A video URL
+cannot carry a bearer header; never put the viewer token in a URL. Release
+each reader by its own client ID, including sessions returned after Back.

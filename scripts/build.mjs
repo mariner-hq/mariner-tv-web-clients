@@ -11,12 +11,14 @@ for (const platform of ['browser', 'webos', 'tizen']) {
   await mkdir(dir, { recursive: true })
   if (platform !== 'browser') await cp(`platforms/${platform}`, dir, { recursive: true })
   await cp('apps/tv/fonts', `${dir}/fonts`, { recursive: true })
+  await cp('node_modules/hls.js/dist/hls.light.min.js', `${dir}/hls.js`)
+  await cp('node_modules/hls.js/LICENSE', `${dir}/hls-license.txt`)
   await cp('.github/assets/logo.svg', `${dir}/logo.svg`)
   await writeFile(`${dir}/index.html`, `<!doctype html>
 <html lang="en" data-platform="${platform}">
 <head><meta charset="utf-8"><title>Mariner</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http: https:; img-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http: https:; media-src blob:; img-src 'self' blob:; object-src 'none'; base-uri 'none'">
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
 <script defer src="main.js"></script></head><body></body></html>`)
   await build({

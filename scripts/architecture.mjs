@@ -6,9 +6,12 @@ const edges = new Map([
   ['artwork', []],
   ['home', []],
   ['navigation', []],
+  ['playback', []],
 ])
 
-function checkImport(file, specifier) {
+function checkImport(file, node) {
+  const specifier = node.moduleSpecifier.text
+  if (specifier === 'hls.js') return checkEngine(file, node)
   const test = file.endsWith('.test.ts')
   if (file.startsWith('apps/tv/')) return checkShellImport(file, specifier)
   if (test && ['node:test', 'node:assert/strict'].includes(specifier)) return
@@ -16,6 +19,10 @@ function checkImport(file, specifier) {
   const target = path.join(path.dirname(file), specifier)
   if (!target.startsWith('packages/') || target.endsWith('.test.ts')) return 'invalid import target'
   return checkEdge(file.split('/')[1], test, target)
+}
+
+function checkEngine(file, node) {
+  if (file !== 'apps/tv/player/hls.ts' || !node.importClause?.isTypeOnly) return 'HLS types only in the player adapter'
 }
 
 function checkShellImport(file, specifier) {
@@ -89,7 +96,7 @@ function* checkNodes(file, source, bodies) {
   for (const node of descendants(source)) {
     if (forbiddenNetwork(file, node)) yield `${file}: network outside transport`
     if (node.moduleSpecifier) {
-      const error = checkImport(file, node.moduleSpecifier.text)
+      const error = checkImport(file, node)
       if (error) yield `${file}: ${error}: ${node.moduleSpecifier.text}`
     }
     if (isLocalTestFunction(file, node)) {

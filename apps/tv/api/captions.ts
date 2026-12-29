@@ -1,0 +1,22 @@
+import * as v from 'valibot'
+import { endpoints } from './endpoints.ts'
+import type { transport } from './transport.ts'
+
+const label = v.exactOptional(v.nullable(v.string()))
+const schema = v.array(v.object({
+  id: v.string(), servable: v.boolean(), language: label, title: label, format: v.string(),
+}))
+
+type Client = ReturnType<typeof transport>
+
+export async function captionTracks(client: Client, id: string) {
+  const tracks = await client.read(schema, endpoints.tracks, { id })
+  return tracks.filter(track => track.servable)
+}
+
+export async function captionBlob(client: Client, id: string, trackId: string) {
+  const response = await client.request(endpoints.track, { id, child: trackId })
+  const blob = await client.timed(response.blob())
+  if (blob.type.split(';')[0] !== 'text/vtt') throw Error('Expected WebVTT')
+  return blob
+}

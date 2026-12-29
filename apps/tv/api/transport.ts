@@ -18,7 +18,7 @@ export function serverOrigin(address: string) {
 
 export const proxyOrigin = document.querySelector<HTMLMetaElement>('meta[name="server"]')?.content
 
-export function transport(origin: string, token?: string, expired?: () => void) {
+function sender(origin: string, token?: string, expired?: () => void) {
   const base = origin === proxyOrigin ? location.origin : serverOrigin(origin)
   async function send(path: string, method: string, body?: unknown) {
     const url = new URL(path, base)
@@ -36,6 +36,11 @@ export function transport(origin: string, token?: string, expired?: () => void) 
     return response
   }
 
+  return { send, base }
+}
+
+export function transport(origin: string, token?: string, expired?: () => void) {
+  const { send, base } = sender(origin, token, expired)
   async function timed<T>(operation: Promise<T>) {
     let timer: number | undefined
     try {
@@ -47,8 +52,8 @@ export function transport(origin: string, token?: string, expired?: () => void) 
     }
   }
 
-  function request(endpoint: Endpoint, options: { id?: string; query?: string; body?: unknown } = {}) {
-    const { method, path } = resolveEndpoint(endpoint, options.id, options.query)
+  function request(endpoint: Endpoint, options: { id?: string; child?: string; query?: string; body?: unknown } = {}) {
+    const { method, path } = resolveEndpoint(endpoint, options.id, options.query, options.child)
     return timed(send(path, method, options.body))
   }
 
@@ -69,5 +74,13 @@ export function transport(origin: string, token?: string, expired?: () => void) 
     if (!result.success) throw new RequestError(502)
     return result.output
   }
-  return { request, read, image }
+  function asset(session: string, address: string) {
+    const url = new URL(address, base)
+    if (url.origin !== base || !url.pathname.startsWith(`/api/v1/hls/${session}/`) ||
+      !/^\/api\/v1\/hls\/[\w-]+\/(?:[\w-]+\/)*[\w.-]+\.(m3u8|ts|m4s|mp4)$/.test(url.pathname)) {
+      throw new RequestError(400)
+    }
+    return timed(send(url.pathname, 'GET'))
+  }
+  return { request, read, image, asset, base, timed }
 }

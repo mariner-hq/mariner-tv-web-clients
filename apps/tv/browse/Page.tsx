@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
 import type { FocusTarget } from '../../../packages/navigation/index.ts'
 import { pageSize, type Catalog } from '../api/catalog.ts'
+import type { Playback } from '../api/playback.ts'
+import type { Selection } from '../player/Player.tsx'
+import { resumePoint } from '../../../packages/playback/index.ts'
 import { strings as s } from '../strings.ts'
 import type { Target, View } from './cards.ts'
 import { Content } from './Content.tsx'
@@ -8,6 +11,8 @@ import { focusPage } from './focus.ts'
 import { loadPage, type Route } from './pages.ts'
 
 interface Props {
+  media: Playback
+  launch: (selection: Selection) => void
   route: Route
   previous: FocusTarget | undefined
   api: Catalog
@@ -62,11 +67,29 @@ function Paging({ route, replace, total }: Pick<Props, 'route' | 'replace'> & { 
 }
 
 function Results({ view, props }: { view: View; props: Props }) {
-  const { route, open, replace, api } = props
+  const { route, open, replace, api, media, launch } = props
+  const [position, setPosition] = useState(0)
+  const hero = view.hero
+  useEffect(() => {
+    if (hero?.kind !== 'item' || hero.unavailable) return
+    let active = true
+    void media.state(hero.id).then(state => {
+      if (!active) return
+      setPosition(resumePoint(state))
+    }).catch(() => undefined)
+    return () => { active = false }
+  }, [media, hero])
+  useLayoutEffect(() => {
+    if (position && props.previous?.item === 'restart' && document.activeElement?.getAttribute('data-key') === 'play') {
+      focusPage(props.previous)
+    }
+  }, [position, props.previous])
   const searching = route.destination.kind === 'search'
   const empty = !view.hero && !view.rows.length && (!searching || route.term)
   return <>
-    <Content view={view} open={open} api={api} />
+    <Content view={view} open={open} api={api} resumeSeconds={position}
+      onPlay={({ id, title }) => { launch({ id, title, restart: false }) }}
+      onRestart={({ id, title }) => { launch({ id, title, restart: true }) }} />
     {empty && <p>{searching ? s.noResults : s.empty}</p>}
     {view.total !== undefined && <Paging route={route} replace={replace} total={view.total} />}
   </>

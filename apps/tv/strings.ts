@@ -1,4 +1,9 @@
 const en = {
+  seek: 'Seek · Press OK to jump',
+  play: 'Play', resume: 'Resume', restart: 'Start over', pause: 'Pause', stop: 'Stop',
+  streamFailed: 'Playback failed. Check your connection and try again.', preparing: 'Preparing video…',
+  saveFailed: 'Could not save your position.', captions: 'Subtitles', off: 'Off', finished: 'Finished',
+  skip: 'Skip intro', nextEpisode: 'Next episode', captionFailed: 'Subtitles unavailable.',
   home: 'Home', libraries: 'Libraries', collections: 'Collections', favorites: 'Favorites', search: 'Search',
   empty: 'Nothing here yet.', noResults: 'No matches. Try a different title.', loading: 'Loading…',
   continuing: 'Continue Watching', next: 'Up Next', featured: 'Featured', details: 'Details',
@@ -22,6 +27,11 @@ const en = {
 }
 
 const es: typeof en = {
+  seek: 'Buscar posición · Pulsa OK para saltar',
+  play: 'Reproducir', resume: 'Continuar', restart: 'Desde el inicio', pause: 'Pausar', stop: 'Detener',
+  streamFailed: 'No se pudo reproducir. Comprueba la conexión e inténtalo de nuevo.', preparing: 'Preparando vídeo…',
+  saveFailed: 'No se pudo guardar tu posición.', captions: 'Subtítulos', off: 'Desactivados', finished: 'Fin',
+  skip: 'Saltar intro', nextEpisode: 'Siguiente episodio', captionFailed: 'Subtítulos no disponibles.',
   home: 'Inicio', libraries: 'Bibliotecas', collections: 'Colecciones', favorites: 'Favoritos', search: 'Buscar',
   empty: 'Aún no hay contenido.', noResults: 'Sin resultados. Prueba otro título.', loading: 'Cargando…',
   continuing: 'Seguir viendo', next: 'A continuación', featured: 'Destacado', details: 'Detalles',

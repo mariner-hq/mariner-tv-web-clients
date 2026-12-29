@@ -1,0 +1,94 @@
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { clampSeek, resumePoint } from '../../../packages/playback/index.ts'
+import type { Playback, Stream } from '../api/playback.ts'
+import { attach } from './hls.ts'
+
+export interface Selection { id: string; title: string; restart: boolean }
+
+function buffered(video: HTMLVideoElement, time: number) {
+  const ranges = video.buffered
+  for (let i = 0; i < ranges.length; i++) {
+    if (ranges.start(i) <= time && time < ranges.end(i)) return true
+  }
+  return false
+}
+
+function useStream(api: Playback, selection: Selection, video: HTMLVideoElement | null) {
+  const [request, start] = useState<{ at?: number }>({})
+  const [stream, setStream] = useState<Stream>()
+  const [failed, fail] = useState(false)
+  useLayoutEffect(() => {
+    if (!video || failed) return
+    let active = true
+    let stop: (() => void) | undefined
+    const { id, restart } = selection
+    async function connect(element: HTMLVideoElement) {
+      const position = request.at ?? (restart ? 0 : resumePoint(await api.state(id)))
+      if (active) stop = attach(api, element, id, position, setStream, () => { fail(true) })
+    }
+    void connect(video).catch(() => { if (active) fail(true) })
+    return () => {
+      active = false
+      stop?.()
+      setStream(undefined)
+    }
+  }, [api, selection, video, request, failed])
+  function reload(at?: number) {
+    fail(false)
+    start(at === undefined ? {} : { at })
+  }
+  return { stream, failed, reload }
+}
+
+function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, stream?: Stream) {
+  const [warning, warn] = useState(false)
+  const [position, update] = useState(0)
+  const played = useRef(false)
+  useLayoutEffect(() => {
+    if (!video || !stream) return
+    const { start_seconds: anchor, duration_seconds: duration } = stream
+    let last = anchor
+    let current = anchor
+    let running = false
+    update(anchor)
+    const playing = () => { running = played.current = true }
+    const save = () => {
+      if (!running || !duration) return
+      const now = video.ended ? duration : clampSeek(current, duration)
+      if (now === last) return
+      last = now
+      void api.save(id, now, duration).then(() => { warn(false) }, () => { warn(true) })
+    }
+    const tick = () => {
+      if (!running) return
+      if (!video.readyState) return
+      current = video.currentTime + anchor
+      update(current)
+      if (Math.abs(current - last) >= 10) save()
+    }
+    const events: [string, () => void][] = [['playing', playing], ['timeupdate', tick], ['pause', save], ['ended', save]]
+    for (const [type, fn] of events) video.addEventListener(type, fn)
+    window.addEventListener('pagehide', save)
+    return () => {
+      save()
+      for (const [type, fn] of events) video.removeEventListener(type, fn)
+      window.removeEventListener('pagehide', save)
+    }
+  }, [api, id, video, stream])
+  return { position, warning, played }
+}
+
+export function useSession(api: Playback, selection: Selection, video: HTMLVideoElement | null) {
+  const { stream, reload, failed } = useStream(api, selection, video)
+  const { position, warning, played } = useProgress(api, selection.id, video, stream)
+  const duration = stream?.duration_seconds ?? 0
+  const seek = (seconds: number) => {
+    if (!video || !stream || !duration) return
+    const target = clampSeek(seconds, duration - 0.1)
+    const time = target - stream.start_seconds
+    if (buffered(video, time)) video.currentTime = time
+    else reload(target)
+  }
+  const retry = () => { reload(played.current ? position : undefined) }
+  return { stream, position, duration, warning, failed, seek, retry, restart: () => { reload(0) } }
+}

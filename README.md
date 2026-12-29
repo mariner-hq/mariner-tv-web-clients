@@ -28,7 +28,14 @@ Home features a title from Continue Watching or Up Next, then falls back
 to a daily selection of featured movies and shows. The highlighted title
 stays in its original row.
 
-Playback is planned. Neither app is available in stores.
+Play or resume video through Mariner's HLS service. Press Up from the
+player controls to scrub, Left or Right to preview a position, and Select
+to jump. Back stops playback. Text subtitles, Skip intro and Next episode
+appear when available. Playback requires Media Source Extensions and a
+server capable of starting HLS sessions. Direct play, alternate audio and
+bitmap subtitles are still pending.
+
+Neither app is available in stores.
 The builds have been tested in a desktop browser. Physical TV compatibility
 is unverified.
 

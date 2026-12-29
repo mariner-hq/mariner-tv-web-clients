@@ -14,6 +14,7 @@ export interface Card extends Target {
   overview?: string | null | undefined
   caption?: string
   fraction?: number
+  unavailable?: boolean
 }
 
 export interface Row {
@@ -44,9 +45,9 @@ export function titleCard(kind: 'item' | 'show', media: VideoItem | Show): Card 
   const show = 'show_title' in media ? media.show_title : null
   const unavailable = 'missing_since' in media && media.missing_since != null
   return {
-    kind, id: media.id, title: media.title || number || s.untitled,
+    kind, id: media.id, title: media.title || number || s.untitled, unavailable,
     backdrop: media.backdrop_url, poster: media.poster_url, overview: media.overview,
-    caption: [show, context, media.title ? number : '', media.year, unavailable ? s.unavailable : '']
+    caption: [unavailable ? s.unavailable : '', show, context, media.title ? number : '', media.year]
       .filter(Boolean).join(' · '),
   }
 }
