@@ -70,14 +70,18 @@ Open **TV guide** in your profile for remote shortcuts. **Easy reading**
 enlarges titles, descriptions and profile text on this TV. The setting
 applies to everyone using the TV and stays local.
 
-Choose **Watch Together** in the top navigation to join a party or
-find a movie or episode to watch together. You can also start a party
-from the title's details. The directory checks for new rooms every
-15 seconds while visible. Mark yourself ready in the lobby.
+Choose **Watch Together** in the top navigation. Select **Create party**
+to pick from Home, browse movies and series, or search for a title.
+You can also create a party from a movie or episode’s details.
+
+Ask friends on the same server to open **Watch Together** and select
+**Join** on your room. The directory checks for new rooms every 15 seconds
+while visible. The lobby shows who’s connected. Each viewer selects **Ready**.
 Once at least two viewers are present and everyone is ready, select **Start**.
 Play, pause and seeking affect the group. Text subtitles are local to your TV.
-Open **Chat** during playback to send a message or reaction. Press Back
-from the controls to leave.
+Open **Chat** during playback to send a message or reaction. Back closes
+chat and keeps an unsent draft. When controls are hidden, press an arrow
+to reveal them or Select to pause. Press Back from the controls to leave.
 
 Playback requires Media Source Extensions and a
 server capable of starting HLS sessions. In solo playback, **Audio**
