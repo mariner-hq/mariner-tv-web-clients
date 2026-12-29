@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "types": [] },
-  "exclude": ["**/*.test.ts", "packages/testing"]
+  "compilerOptions": { "types": [], "lib": ["ES2015", "ES2016.Array.Include"] },
+  "exclude": ["apps", "**/*.test.ts", "packages/testing"]
 }

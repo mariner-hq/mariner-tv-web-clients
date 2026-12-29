@@ -18,5 +18,6 @@ Samsung Tizen and LG webOS.
 5. Run `bash scripts/verify.sh` after changes. Fix violations at their
    source. Do not silence checks, widen budgets or add exception lists to
    land a change. Record decisions and update the matching check together.
+   Run browser journeys with Playwright against the packaged browser build.
 6. Report device evidence separately from Node and browser results.
    Update `../mariner-docs` when user-visible behaviour ships.

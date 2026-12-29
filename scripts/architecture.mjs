@@ -9,11 +9,21 @@ const edges = new Map([
 
 function checkImport(file, specifier) {
   const test = file.endsWith('.test.ts')
+  if (file.startsWith('apps/tv/')) return checkShellImport(file, specifier)
   if (test && ['node:test', 'node:assert/strict'].includes(specifier)) return
   if (!specifier.startsWith('.') || !specifier.endsWith('.ts')) return 'unapproved dependency'
   const target = path.join(path.dirname(file), specifier)
   if (!target.startsWith('packages/') || target.endsWith('.test.ts')) return 'invalid import target'
   return checkEdge(file.split('/')[1], test, target)
+}
+
+function checkShellImport(file, specifier) {
+  if (['preact', 'preact/hooks'].includes(specifier)) return
+  if (!specifier.startsWith('.')) return 'unapproved shell dependency'
+  const target = path.join(path.dirname(file), specifier)
+  if (/^apps\/tv\/.*\.tsx?$/.test(target)) return
+  if (/^packages\/[^/]+\/index\.ts$/.test(target) && edges.has(target.split('/')[1])) return
+  return 'shell must use the public index'
 }
 
 function checkEdge(owner, test, target) {
@@ -84,15 +94,20 @@ export function* violations(files) {
   const bodies = new Map()
   for (const [file, text] of files) {
     const [root, owner] = file.split('/')
-    if (root !== 'packages' || (!edges.has(owner) && owner !== 'testing') ||
-        !file.endsWith('.ts') || file.endsWith('.d.ts')) {
+    const shell = /^apps\/tv\/.*\.tsx?$/.test(file)
+    if (!shell && !registered(root, owner, file)) {
       yield `${file}: unregistered source`
       continue
     }
     if (/(^|\/)(utils|helpers|common|misc)(\/|\.)/i.test(file)) yield `${file}: name the responsibility`
     const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest)
-    yield* checkFile(file, source, files)
+    if (!shell) yield* checkFile(file, source, files)
 
     yield* checkNodes(file, source, bodies)
   }
+}
+
+function registered(root, owner, file) {
+  return root === 'packages' && (edges.has(owner) || owner === 'testing')
+    && file.endsWith('.ts') && !file.endsWith('.d.ts')
 }

@@ -1,0 +1,26 @@
+import { cp, mkdir, rm, stat, writeFile } from 'node:fs/promises'
+import { build } from 'esbuild'
+import console from 'node:console'
+
+for (const platform of ['browser', 'webos', 'tizen']) {
+  const dir = `dist/${platform}`
+  await rm(dir, { recursive: true, force: true })
+  await mkdir(dir, { recursive: true })
+  if (platform !== 'browser') await cp(`platforms/${platform}`, dir, { recursive: true })
+  await cp('apps/tv/fonts', `${dir}/fonts`, { recursive: true })
+  await cp('.github/assets/logo.svg', `${dir}/logo.svg`)
+  await writeFile(`${dir}/index.html`, `<!doctype html>
+<html lang="en" data-platform="${platform}">
+<head><meta charset="utf-8"><title>Mariner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http: https:; img-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+<script defer src="main.js"></script></head><body></body></html>`)
+  await build({
+    entryPoints: ['apps/tv/main.tsx', 'apps/tv/style.css'], bundle: true, outdir: dir,
+    minify: true, target: 'chrome53', external: ['./fonts/*', './logo.svg'],
+  })
+  const { size } = await stat(`${dir}/main.js`)
+  if (size > 100 * 1024) throw Error(`${platform}: review the 100 KiB startup budget`)
+  console.log(`${platform}: ${size} bytes of JavaScript`)
+}

@@ -1,0 +1,112 @@
+# TV platform targets
+
+Mariner targets Samsung Tizen and LG webOS TVs from 2018 onward. These are
+development targets. The table describes the vendors’ original platform
+releases; it records no successful Mariner installs or playback tests.
+
+| Year | [Samsung Tizen][s-engine] | Chromium | [LG webOS TV][l-engine] | Chromium |
+|---|---|---:|---|---:|
+| 2018 | 4.0 | 56 | 4.x | 53 |
+| 2019 | 5.0 | 63 | 4.x | 53 |
+| 2020 | 5.5 | 69 | 5.x | 68 |
+| 2021 | 6.0 | 76 | 6.x | 79 |
+| 2022 | 6.5 | 85 | 22 | 87 |
+| 2023 | 7.0 | 94 | 23 | 94 |
+| 2024 | 8.0 | 108 | 24 | 108 |
+| 2025 | 9.0 | 120 | 25 | 120 |
+| 2026 | 10.0 | 130 | 26 | 132 |
+
+Eligible 2023 and 2024 LG TVs can receive four OS upgrades over five years
+through [webOS Re:New](https://www.lg.com/nz/webos-smart-tv/webos/).
+Timing varies by model and region. Check **Settings → General → TV Information**
+or `getSystemInfo().sdkVersion` and record the app’s user agent alongside the
+installed OS. For example, [webOS 25 uses Chromium 120][l-engine] even when
+the TV originally shipped with webOS 24.
+
+## Remote input
+
+Both platforms use key codes 37–40 for Left, Up, Right and Down, and 13 for
+Select. Keep every action reachable with those keys and Back.
+
+- [Samsung](https://developer.samsung.com/smarttv/develop/guides/user-interaction/remote-control.html):
+  directions, Enter and Back (10009) arrive without registration. For extra
+  keys such as Play, declare `http://tizen.org/privilege/tv.inputdevice`
+  and register supported keys through `tizen.tvinputdevice`.
+- [LG Magic Remote](https://webostv.developer.lge.com/develop/guides/magic-remote):
+  test both pointer and directional navigation. [Back](https://webostv.developer.lge.com/develop/guides/back-button)
+  uses browser history by default. To handle key code 461 directly, set
+  `disableBackHistoryAPI` to `true` in `appinfo.json` and call
+  `webOS.platformBack()` when there is no further in-app history.
+
+## Connecting to a server
+
+Test from the installed package against an address reachable from the TV.
+Check the request’s actual `Origin`, any `OPTIONS` preflight and the server’s
+response. A local `file:` document can have an [opaque origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Origin)
+that serializes to `null`. Never treat `null` as proof of the app’s identity.
+
+- [Samsung network access](https://developer.samsung.com/smarttv/develop/faq/networking-and-connectivity.html):
+  declare `http://tizen.org/privilege/internet` and allow the server origin
+  with `access` in `config.xml`. Check that the policy covers the actual
+  server and media URLs.
+- [LG packaged apps][l-engine] run from `file:` and cannot use cookies.
+  [LG enforces CORS](https://webostv.developer.lge.com/faq/how-to-solve-the-problem-if-cors-occurs);
+  the server must permit the request. For HTTPS, check the TV’s
+  [TLS and root certificate support](https://webostv.developer.lge.com/develop/specifications/tls).
+
+## Developer installs
+
+These are vendor CLI examples for prepared app directories. Replace the
+uppercase placeholders with local paths, profile names, targets and IDs.
+
+### Samsung Tizen
+
+1. Install Tizen Studio, the TV Extension and Samsung Certificate Extension.
+   On the [TV](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html),
+   open Apps settings, enter `12345`, enable Developer Mode, enter the
+   development computer’s IP and restart. Connect through Device Manager
+   on the same network.
+2. With a Samsung developer account, create a [Samsung TV certificate profile](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html)
+   with an author certificate and a distributor certificate covering the TV’s
+   DUID. Back up the author certificate for updates. In Device Manager,
+   choose **Permit to install applications** for the connected TV.
+3. Use the [Tizen CLI](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/command-line-interface.html)
+   to build the project containing `config.xml`, sign the widget, install it
+   and launch by application ID:
+
+   - `tizen build-web -- PROJECT`
+   - `tizen package -t wgt -s PROFILE -- PROJECT/.buildResult`
+   - `tizen install -t TARGET --name APP.wgt -- WGT_DIRECTORY`
+   - `tizen run -t TARGET -p APPLICATION_ID`
+
+### LG webOS TV
+
+1. [Install webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation)
+   with `npm install -g @webos-tools/cli` and select `ares-config --profile tv`.
+   On the same network, sign in to the TV’s [Developer Mode app](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app)
+   with an LG Developer account, enable Dev Mode and reboot.
+2. Run `ares-setup-device` and add the TV as `tv` using its IP, port `9922`
+   and SSH user `prisoner`. Enable **Key Server** on the TV, run
+   `ares-novacom --device tv --getkey` and enter the displayed passphrase.
+   This key authenticates the connection. LG’s developer install procedure
+   requires no separate package-signing step.
+3. Use the [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-dev-guide)
+   to package the directory containing `appinfo.json`, install the IPK and
+   launch by the manifest’s `id`:
+
+   - `ares-package APP_DIRECTORY`
+   - `ares-install --device tv APP.ipk`
+   - `ares-launch --device tv APPLICATION_ID`
+
+Extend the LG Developer Mode session before it expires. Disabling Developer
+Mode removes development apps.
+
+## Recording test results
+
+Report Node, browser, simulator or emulator, and physical TV results separately.
+Follow the [TV review checklist](tv-ux.md) on hardware, including cold launch,
+remote navigation, server access, playback and suspend/resume. Record the
+model, installed OS, engine, server version, input device and outcome.
+
+[s-engine]: https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html
+[l-engine]: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine

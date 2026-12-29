@@ -2,6 +2,16 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { violations } from './architecture.mjs'
 
+test('TV presentation imports public modules and cannot bundle test factories or private files', () => {
+  const files = new Map([['apps/tv/main.tsx', `
+    import 'preact'
+    import '../../packages/home/index.ts'
+    import '../../packages/testing/home.ts'
+    import '../../packages/home/video-home.ts'
+  `]])
+  assert.equal([...violations(files)].length, 2)
+})
+
 const cases = [
   ['navigation/index.ts', 'export const x = 1', /only re-exports/],
   ['navigation/index.ts', "export * from '../testing/navigation.ts'", /factory in production/],

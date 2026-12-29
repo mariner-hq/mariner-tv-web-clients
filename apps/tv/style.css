@@ -1,0 +1,43 @@
+@font-face {
+  font-family: Inter;
+  src: url('./fonts/inter-latin.woff2') format('woff2');
+}
+:root {
+  --surface: #131314;
+  --card: #201f21;
+  --ink: #e5e2e3;
+  --muted: #c6c6cc;
+  --accent: #37d2bc;
+  --edge: #45474c;
+  font: 1.48vw/1.45 Inter, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+}
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+h1 { font-size: 2.6rem; line-height: 1.13; letter-spacing: -.04em }
+p { color: var(--muted); margin: .65rem 0 1.4rem }
+button, input {
+  border: .09rem solid var(--edge);
+  border-radius: .55rem;
+  padding: .68rem 1.15rem;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+button { cursor: pointer; font-weight: 600 }
+button + button { margin-left: .6rem }
+button:focus, input:focus {
+  outline: none;
+  box-shadow: 0 0 0 .11rem var(--surface), 0 0 0 .27rem var(--accent);
+}
+button:focus { background: var(--accent); color: #0b1220 }
+.welcome {
+  display: flex;
+  align-items: center;
+  padding: 6vh 8vw;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 87% 2%, #104647, #0b1828 48%, #101113 90%);
+}
+.welcome section { width: 32rem; max-width: 90% }
+.mark { width: 4.5rem }

@@ -1,0 +1,12 @@
+{
+  "id": "blue.mariner.tv",
+  "version": "0.1.0",
+  "vendor": "Mariner",
+  "type": "web",
+  "main": "index.html",
+  "title": "Mariner",
+  "icon": "icon.png",
+  "resolution": "1920x1080",
+  "requiredACG": [],
+  "disableBackHistoryAPI": true
+}

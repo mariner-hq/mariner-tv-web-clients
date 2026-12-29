@@ -30,16 +30,21 @@ the spotlight stays in its original row.
 
 ## Development
 
-Use Node.js 24 LTS (24.14 or later) and the pnpm version pinned in `package.json`.
+Use Node.js 24 LTS (24.14 or later), Google Chrome and the pnpm version pinned in `package.json`.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm verify
+pnpm dev
 ```
 
-Run `pnpm guards`, `pnpm typecheck`, `pnpm lint` or `pnpm test` for a single check.
+Open `http://127.0.0.1:7798/`. Use the arrow keys, Enter and Escape to
+simulate a remote. Restart `pnpm dev` after editing source files.
+`pnpm build` creates browser, webOS and Tizen directories under `dist/`.
+With the corresponding SDK installed, use `pnpm package:webos` or
+`pnpm package:tizen` (active signing profile required).
 
-[Decisions](.agents/decisions/README.md) · [TV review checklist](docs/tv-ux.md)
+[Platform targets and installation](docs/platforms.md) · [Decisions](.agents/decisions/README.md) · [TV review checklist](docs/tv-ux.md)
 
 ## Contributing
 

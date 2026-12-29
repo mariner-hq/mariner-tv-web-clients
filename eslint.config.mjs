@@ -2,10 +2,11 @@ import js from '@eslint/js'
 import ts from 'typescript-eslint'
 
 export default ts.config(
-  { ignores: ['dist/**', 'coverage/**'], linterOptions: { noInlineConfig: true } },
+  { ignores: ['dist/**', 'coverage/**'] },
+  { linterOptions: { noInlineConfig: true } },
   js.configs.recommended,
   {
-    files: ['scripts/*.mjs', '**/*.ts'],
+    files: ['scripts/**/*.mjs', '**/*.{ts,tsx}'],
     rules: {
       'complexity': ['error', 10],
       'max-depth': ['error', 3],
@@ -14,7 +15,7 @@ export default ts.config(
     },
   },
   {
-    files: ['**/*.ts'],
+    files: ['**/*.{ts,tsx}'],
     extends: [ts.configs.strictTypeChecked],
     languageOptions: { parserOptions: { projectService: true } },
     rules: {
