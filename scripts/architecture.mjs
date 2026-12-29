@@ -3,6 +3,7 @@ import ts from 'typescript'
 
 // Each new production module must declare its permitted dependencies here.
 const edges = new Map([
+  ['home', []],
   ['navigation', []],
 ])
 

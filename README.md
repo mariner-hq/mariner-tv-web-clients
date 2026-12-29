@@ -24,6 +24,10 @@ Neither app is available to install yet. The shared navigation code remembers
 which title you selected when you opened its details, even if the order of
 titles changes before you return.
 
+The Home feed logic chooses a video for the spotlight from Continue Watching,
+then Up Next, then a daily rotation of featured movies and shows. A title in
+the spotlight stays in its original row.
+
 ## Development
 
 Use Node.js 24 LTS (24.14 or later) and the pnpm version pinned in `package.json`.
