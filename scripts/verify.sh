@@ -2,8 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 pnpm run guards
-if [[ -f ../mariner-server/openapi/spec.json || -n ${MARINER_SPEC:-} ]]; then
+if [[ -n ${MARINER_SPEC:-} || -f ../mariner-server/openapi/spec.json ]]; then
   node scripts/contracts.mjs
+else
+  echo 'OpenAPI comparison skipped: set MARINER_SPEC to a server specification.' >&2
 fi
 pnpm run typecheck
 pnpm run lint

@@ -6,7 +6,7 @@ share `scripts/verify.sh`.
 | Check | What it exercises |
 |---|---|
 | `pnpm guards` | Invalid dependency examples, source graph, duplication and size |
-| `node scripts/contracts.mjs` | HTTP methods and paths against the server OpenAPI file |
+| `node scripts/contracts.mjs` | [API compatibility](contracts.md): parameters, request bodies, status codes and consumed schemas |
 | `pnpm typecheck` | Shared modules without host types, shell without Node, all tests |
 | `pnpm lint` | Complexity, size, typed lint and promise handling |
 | `pnpm test` | Focus, video selection and artwork cache with Node coverage |
@@ -16,8 +16,9 @@ share `scripts/verify.sh`.
 
 Set `MARINER_SPEC` to an OpenAPI JSON file when the server checkout is not
 beside this repository. Local verification skips the contract check if
-neither is available. The operation check does not validate field shapes.
-The runtime decoders check consumed payloads and tolerate additive fields.
+neither is available. CI checks the pinned public baseline and current
+public specification. Set `MARINER_CONTRACT=baseline` for servers without
+device pairing or audio selection. The default requires both capabilities.
 
 ## Browser journeys
 

@@ -39,7 +39,10 @@ The TV compiler excludes Node globals. Only `api/transport.ts` issues
 network requests. The API layer owns response validation and cannot import
 presentation. Verify the operation catalog with `node scripts/contracts.mjs`
 against a sibling server checkout or set `MARINER_SPEC` to its OpenAPI file.
-CI checks methods and paths. Browser journeys check representative payloads.
+CI checks [consumed schemas](../../docs/contracts.md) on the public baseline
+and current server. Run full checks against a specification advertising
+both device pairing and audio selection before releasing those capabilities.
+Browser journeys check representative payloads.
 
 Package the player and list editors as local classic scripts for engines
 without module support. `scripts/screens.mjs` generates both sides of the

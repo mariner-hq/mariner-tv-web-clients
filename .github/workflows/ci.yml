@@ -7,18 +7,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
-      - uses: pnpm/action-setup@v6
+          package-manager-cache: false
+      - uses: pnpm/action-setup@f53f5227a9e83886ab598c617f3c170fab62f0d3 # v6
       - run: pnpm install --frozen-lockfile
-      - uses: actions/checkout@v7
+      - run: pnpm audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: mariner-hq/mariner
+          ref: 934b3d062cf4deaf2722f49e55f412ed24086793
           path: contract
-          sparse-checkout: openapi
+          sparse-checkout: /openapi/spec.json
+          sparse-checkout-cone-mode: false
           persist-credentials: false
       - run: bash scripts/verify.sh
         env:
           MARINER_SPEC: contract/openapi/spec.json
+          MARINER_CONTRACT: baseline
+      - name: Check the current public server for drift
+        run: |
+          curl --fail --silent --show-error --retry 3 https://raw.githubusercontent.com/mariner-hq/mariner/main/openapi/spec.json -o contract/latest.json
+          node scripts/contracts.mjs
+        env:
+          MARINER_SPEC: contract/latest.json
+          MARINER_CONTRACT: baseline

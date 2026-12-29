@@ -1,0 +1,61 @@
+# TV API compatibility
+
+Run `node scripts/contracts.mjs` with the server OpenAPI file at
+`../mariner-server/openapi/spec.json`, or point `MARINER_SPEC` at a saved
+OpenAPI JSON file. `bash scripts/verify.sh` runs this check when the default
+file exists or `MARINER_SPEC` is set. Use an explicit file in CI so a
+missing checkout cannot silently skip validation.
+
+```sh
+MARINER_SPEC=/path/to/current.json node scripts/contracts.mjs
+MARINER_CONTRACT=baseline MARINER_SPEC=/path/to/older.json node scripts/contracts.mjs
+```
+
+The default (`full`) requires every TV operation and both feature groups.
+Use `baseline` only for older releases. It permits each group to be absent
+independently:
+
+- **Device pairing:** both device start and poll paths may be absent.
+  Either path triggers checks for both POST operations, the challenge,
+  polling body, pending (202), slow-down (429) and approved (200) responses.
+- **HLS audio selection:** both `hls_audio_selection` on technical info and
+  `audio_track_index` on HLS start may be absent. Either signal requires
+  both declarations and a required integer `track_index` on audio tracks.
+  A nullable capability flag is valid; the TV only enables selection on true.
+
+## What the check compares
+
+The operation list comes from `apps/tv/api/endpoints.ts`. The request and
+response shapes in `scripts/contracts/` describe the TV adapters. Update
+them alongside changes to request builders, decoders or status handling.
+Every endpoint needs a response expectation, including an explicit `null`
+when the client does not decode a structured body.
+
+- Requests check path and query parameters, JSON bodies, nested fields,
+  array elements and sent variants. An input may become required if the TV
+  always supplies it. A newly required input the TV may omit fails.
+- Responses check declared numeric success statuses, content types for
+  JSON, SSE, JPEG and WebVTT, plus selected statuses that change TV
+  behaviour (for example 204 for next-up and 409 for sync). Required
+  decoder fields must be guaranteed. Optional fields the TV uses must
+  remain documented, even when individual responses can omit them.
+  Additional response fields and optional server inputs are allowed.
+- Local references, nullable types, tagged `oneOf` branches and enum
+  values are checked structurally. New server control actions are fine;
+  unknown library entry variants fail the TV decoder. Sync outcomes are
+  pinned for review because they govern retries and progress writes.
+
+## Limits
+
+This checks a subset of OpenAPI 3.1 used by the TV. It does not derive
+expectations automatically from TypeScript or exercise a running server.
+The schema cannot establish handler behaviour, authentication, URL safety,
+numeric bounds, formats, timing, media bytes or SSE payloads. Dynamic
+artwork URLs outside the endpoint registry are excluded. Plain strings
+cannot prove supported values. Untyped JSON such as filters, rules,
+preference values, activity data and trickplay frames only has field-level
+coverage. Unsupported schema compositions may need manual review.
+
+`pnpm guards` runs synthetic compatibility regressions without a server.
+Run the full and baseline comparisons separately with the intended saved
+specs, then use browser and device journeys for runtime evidence.
