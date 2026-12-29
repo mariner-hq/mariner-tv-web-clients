@@ -3,6 +3,12 @@ import { localized } from '../language.ts'
 import { strings as s } from '../strings.ts'
 
 export const labels = localized('account', {
+  avatar: 'Avatar', initials: 'Usar iniciales', theme: 'Tema', regular: 'Estándar', kid: 'Infantil', grandparent: 'Mayores',
+  themeHint: 'El tema se guarda en tu perfil. Este televisor admite el tema oscuro y el de alto contraste.',
+  password: 'Cambiar contraseña', currentPassword: 'Contraseña actual', newPassword: 'Nueva contraseña',
+  confirm: 'Repetir contraseña', mismatch: 'Las contraseñas no coinciden.', short: 'Usa al menos 8 caracteres.',
+  incorrect: 'Comprueba la contraseña actual.', later: 'Demasiados intentos. Inténtalo más tarde.',
+  revoke: 'Al guardar se cerrarán todas las demás sesiones.',
   activity: 'Actividad', started: 'Reproducción iniciada', devices: 'Dispositivos', active: 'Sesiones activas',
   rename: 'Renombrar', merge: 'Fusionar', keep: 'Conservar', remove: 'Desvincular',
   removeNote: 'Se cerrarán todas las sesiones de este dispositivo y se eliminará de la lista.',
@@ -20,6 +26,12 @@ export const labels = localized('account', {
   stay: 'Quedarme aquí', home: 'Inicio', details: 'Detalles', yes: 'Sí', no: 'No',
   note: 'Estos ajustes se aplican a tu perfil en todos los dispositivos.',
 }, {
+  avatar: 'Avatar', initials: 'Use initials', theme: 'Theme', regular: 'Standard', kid: 'Child', grandparent: 'Grandparent',
+  themeHint: 'Themes are saved to your profile. This TV supports dark and high contrast.',
+  password: 'Change password', currentPassword: 'Current password', newPassword: 'New password',
+  confirm: 'Repeat password', mismatch: 'Passwords do not match.', short: 'Use at least 8 characters.',
+  incorrect: 'Check your current password.', later: 'Too many attempts. Try again later.',
+  revoke: 'Saving signs you out of all other sessions.',
   activity: 'Activity', started: 'Playback started', devices: 'Devices', active: 'Active sessions',
   rename: 'Rename', merge: 'Merge', keep: 'Keep', remove: 'Unlink',
   removeNote: 'This will sign out all sessions on this device and remove it from the list.',

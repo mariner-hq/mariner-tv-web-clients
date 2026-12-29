@@ -83,6 +83,7 @@ export function display(cache: ReturnType<typeof artwork>, image: HTMLImageEleme
     if (!active || !path || tried.has(path)) return false
     tried.add(path)
     request?.release()
+    image.dataset.art = path
     request = cache.acquire(path)
     const url = await request.ready
     if (stopped() || !url) return false
@@ -107,6 +108,7 @@ export function display(cache: ReturnType<typeof artwork>, image: HTMLImageEleme
   void resolve(art)
   return () => {
     active = false
+    delete image.dataset.art
     image.onload = image.onerror = null
     image.classList.remove('vertical', 'missing')
     image.src = 'logo.svg'

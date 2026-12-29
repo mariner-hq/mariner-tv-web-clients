@@ -8,6 +8,9 @@ import { Identity, type IdentityProps } from './Identity.tsx'
 import { Sessions } from './Sessions.tsx'
 import { Activity } from './Activity.tsx'
 import { Devices } from './Devices.tsx'
+import { Appearance, Portrait } from './Appearance.tsx'
+import { Password } from './Password.tsx'
+import { useStatistics } from './Statistics.tsx'
 
 interface Props extends IdentityProps {
   origin: string
@@ -104,7 +107,8 @@ function reveal(panel: HTMLElement, target: EventTarget | null) {
   if (popup) {
     const box = target.getBoundingClientRect()
     const bounds = popup.getBoundingClientRect()
-    if (box.bottom > bounds.bottom || box.top < bounds.top) target.scrollIntoView({ block: 'center' })
+    const top = popup.querySelector('[data-row=appearance]')?.getBoundingClientRect().bottom ?? bounds.top
+    if (box.bottom > bounds.bottom || box.top < top) target.scrollIntoView({ block: 'center' })
     return
   }
   const section = target.closest('section')
@@ -121,6 +125,7 @@ function reveal(panel: HTMLElement, target: EventTarget | null) {
 export function Account(props: Props) {
   const { nav, origin, toggle, contrast, signOut } = props
   const keyboard = useRef(false)
+  const stats = useStatistics(props.viewer)
   const [editing, edit] = useState(false)
   return <div class="account" role="dialog" aria-modal="true" aria-label={l.title}
     onKeyDown={event => {
@@ -135,26 +140,35 @@ export function Account(props: Props) {
     onFocusIn={event => { if (keyboard.current) reveal(event.currentTarget, event.target) }}>
     <div class="panel">
       <header class="persona">
-        <b aria-hidden="true">{initials(props.profile.display_name)}</b>
+        <Portrait profile={props.profile} />
         <div><h2>{l.title} · {props.profile.display_name}</h2>
+          <small>{kind(props.profile.kind)}</small>
           <small>Mariner {document.documentElement.dataset.version} · {origin}</small>
         </div>
       </header>
+      <div data-row="personal">
+        <Appearance {...props} />
+        <button data-key="identity" aria-expanded={editing} onClick={() => { if (!nav.busy.current) edit(!editing) }}>{l.name}</button>
+        <Password {...props} />
+        {stats.reload}
+      </div>
       <div data-row="account">
         <button onClick={nav.back}>{s.back}</button>
         <button onClick={toggle}>{contrast ? s.dark : s.contrast}</button>
-        <button data-key="identity" aria-expanded={editing} onClick={() => { if (!nav.busy.current) edit(!editing) }}>{l.name}</button>
         <Sessions viewer={props.viewer} />
         <Devices viewer={props.viewer} />
         <Activity {...props} />
         <button onClick={() => { if (!nav.busy.current) signOut() }}>{s.signOut}</button>
       </div>
       <Identity {...props} editing={editing} close={() => { edit(false) }} />
+      {stats.summary}
       <ProfileSettings {...props} />
     </div>
   </div>
 }
 
-function initials(name: string) {
-  return name.trim().split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase() || 'M'
+function kind(value?: string | null) {
+  if (value === 'kid') return l.kid
+  if (value === 'grandparent') return l.grandparent
+  return value === 'standard' ? l.regular : value
 }

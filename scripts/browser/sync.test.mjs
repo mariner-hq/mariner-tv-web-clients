@@ -1,7 +1,53 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { player } from './playback.mjs'
+import { server } from './fixtures.mjs'
 import { movie, respond } from './catalog.mjs'
+
+await test('Back retries a failed paused save with the same revision and mutation', async t => {
+  const { page, item } = await player(t)
+  const writes = []
+  const snapshot = { viewer_id: 'viewer', version: 1, transport_read_only: true, revision: 3, outcome: 'current',
+    state: { position_seconds: 45, duration_seconds: 120, completed: false } }
+  await page.route(`${item}/playback-sync`, route => {
+    const request = route.request()
+    if (request.method() === 'GET') return route.fulfill({ json: snapshot })
+    if (request.method() === 'POST') return route.fulfill({ json: { ...snapshot, launch_id: 'first' } })
+    writes.push(request.postDataJSON())
+    if (writes.length === 1) return route.fulfill({ status: 503 })
+    return route.fulfill({ json: { ...snapshot, revision: 4, outcome: 'duplicate' } })
+  })
+  await page.reload()
+  await page.getByText('Resume', { exact: true }).click()
+  await page.waitForFunction(() => globalThis.document.querySelector('video')?.currentTime > .5)
+  await page.keyboard.press('Space')
+  await page.getByText('Could not save your position.').waitFor()
+  await page.keyboard.press('Escape')
+  await page.locator('[data-key=play]:focus').waitFor()
+  assert.equal(writes.length, 2)
+  assert.deepEqual(writes[1], writes[0])
+})
+
+await test('a first title returning 404 does not disable sync for the next episode', async t => {
+  const { page, log } = await player(t)
+  const next = `${server}/api/v1/items/n`
+  const methods = []
+  await page.route(`${next}/playback-sync`, route => {
+    methods.push(route.request().method())
+    return route.fulfill({ json: { viewer_id: 'viewer', version: 1, transport_read_only: true,
+      revision: 6, outcome: 'current', launch_id: 'episode', state: {
+        position_seconds: 12, duration_seconds: 120, completed: false,
+      } } })
+  })
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).waitFor()
+  const started = page.waitForRequest(request => request.url().startsWith(`${next}/hls?`))
+  await page.getByText('Next episode').click()
+  const stream = await started
+  assert.equal(log.starts[0].start_seconds, 45)
+  assert.deepEqual(methods, ['GET', 'POST'])
+  assert.match(stream.url(), /start_seconds=12&playback_sync=true/)
+})
 
 await test('clearing progress confirms with Cancel focused and fences the observed viewer and revision', async t => {
   const { page, item } = await player(t)

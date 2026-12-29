@@ -1,10 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
 import type { Playback } from '../api/playback.ts'
 import type { FinishTarget } from '../api/preferences.ts'
 import { strings as s } from '../strings.ts'
 import { Icon } from '../Icon.tsx'
 import { Timeline, Transport } from './Transport.tsx'
-import { mediaKeys, remoteCode } from '../remote.ts'
+import { useControls } from './controls.ts'
 import { Captions } from './Captions.tsx'
 import { Audio, audioLabel, useAudio } from './Audio.tsx'
 import { Finish } from './Finish.tsx'
@@ -22,83 +22,6 @@ interface Props {
   finish: (target: FinishTarget) => void
   next: (selection: Selection) => void
   contrast: boolean
-}
-
-function useSuspend(video: HTMLVideoElement | null) {
-  useLayoutEffect(() => {
-    const pause = () => { video?.pause() }
-    const background = () => { if (document.hidden) pause() }
-    document.addEventListener('visibilitychange', background)
-    video?.addEventListener('playing', background)
-    window.addEventListener('pagehide', pause)
-    return () => {
-      document.removeEventListener('visibilitychange', background)
-      video?.removeEventListener('playing', background)
-      window.removeEventListener('pagehide', pause)
-    }
-  }, [video])
-}
-
-function quietActions(actions: Map<number, () => void>, seek: (delta: number) => void, toggle: () => void,
-  focus: { current: HTMLElement | null }) {
-  actions.set(38, () => { focus.current = document.querySelector('.timeline input') })
-  actions.set(40, () => { focus.current = document.querySelector('.hud button') })
-  actions.set(37, () => { seek(-10) })
-  actions.set(39, () => { seek(10) })
-  actions.set(13, () => {
-    const skip = document.querySelector<HTMLButtonElement>('.quiet .intro')
-    if (skip) skip.click()
-    else toggle()
-  })
-}
-
-function useControls(video: HTMLVideoElement | null, close: Props['close'], session: ReturnType<typeof useSession>, waiting: boolean) {
-  useSuspend(video)
-  const { stream, warning, ended, failed } = session
-  const current = useRef(session)
-  current.current = session
-  const [drawer, pin] = useState(false)
-  const pinned = waiting || !stream || warning || ended || failed || drawer
-  const [hidden, hide] = useState(false)
-  const focus = useRef<HTMLElement | null>(null)
-  const [activity, wake] = useState(0)
-  const [paused, pause] = useState(true)
-  const [scrubbing, scrub] = useState(false)
-  useLayoutEffect(() => mediaKeys(window), [])
-  const reveal = () => { hide(false); wake(Date.now()) }
-  const play = () => { void video?.play().catch(() => { pause(true) }) }
-  const toggle = () => { if (video?.paused) play(); else video?.pause() }
-  useEffect(() => {
-    if (paused || scrubbing || pinned) {
-      hide(false)
-      return
-    }
-    const timer = window.setTimeout(() => { hide(true) }, 3000)
-    return () => { window.clearTimeout(timer) }
-  }, [paused, activity, scrubbing, pinned])
-  const quiet = hidden && !paused && !pinned
-  useLayoutEffect(() => {
-    const seek = (delta: number) => { current.current.seek(current.current.position + delta) }
-    const actions = new Map<number, () => void>([
-      [415, play], [19, () => { video?.pause() }], [413, close], [10252, toggle], [32, toggle],
-      [412, () => { seek(-10) }], [417, () => { seek(10) }],
-    ])
-    if (quiet) quietActions(actions, seek, toggle, focus)
-    const key = (event: KeyboardEvent) => {
-      reveal()
-      const code = remoteCode(event)
-      if ((ended || failed) && code !== 413) return
-      if (drawer && code === 32) return
-      const action = actions.get(code)
-      if (!action) return
-      event.preventDefault()
-      event.stopImmediatePropagation()
-      if (!event.repeat) action()
-    }
-    document.addEventListener('keydown', key, true)
-    return () => { document.removeEventListener('keydown', key, true) }
-  }, [quiet, ended, failed, drawer, video, close])
-  return { reveal, pause, toggle, paused, scrub, hidden: quiet, pin, focus }
 }
 
 interface ButtonsProps {

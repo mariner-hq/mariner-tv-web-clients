@@ -1,5 +1,6 @@
 {
   "main": {
+    "logoutFailed": "Falha ao terminar a sessão. A TV poderá voltar a entrar. Revogue a sessão noutro dispositivo.",
     "connect": "Conectar dispositivo", "instructions": "Escaneie o código QR ou abra este endereço no celular ou computador. Entre na sua conta e digite o código.",
     "unsupportedPair": "Este servidor não aceita códigos de dispositivo. Volte e entre com sua senha.",
     "codeExpired": "Este código não é mais válido. Tente novamente para receber outro.",
@@ -204,6 +205,12 @@
     "hint": "Com filtros ou ordenação, a busca considera apenas títulos. Use “Pessoa” para filtrar por elenco ou equipe."
   },
   "account": {
+    "avatar": "Avatar", "initials": "Usar iniciais", "theme": "Tema", "regular": "Padrão", "kid": "Criança", "grandparent": "Avós",
+    "themeHint": "O tema é salvo no perfil. Esta TV oferece modo escuro e alto contraste.",
+    "password": "Alterar senha", "currentPassword": "Senha atual", "newPassword": "Nova senha",
+    "confirm": "Repetir senha", "mismatch": "As senhas não coincidem.", "short": "Use pelo menos 8 caracteres.",
+    "incorrect": "Confira a senha atual.", "later": "Muitas tentativas. Tente novamente mais tarde.",
+    "revoke": "Salvar encerrará todas as outras sessões.",
     "activity": "Atividade", "started": "Reprodução iniciada", "devices": "Dispositivos", "active": "Sessões ativas",
     "rename": "Renomear", "merge": "Mesclar", "keep": "Manter", "remove": "Desvincular",
     "removeNote": "Todas as sessões deste dispositivo serão encerradas e ele será removido da lista.",

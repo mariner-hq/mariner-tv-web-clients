@@ -44,3 +44,24 @@
 .account [data-row=activity] strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .account section:focus-within { border-radius: .55rem; border-color: transparent }
 .account section:focus-within output { color: var(--accent); font-weight: 600 }
+.account [data-row=personal] { margin-bottom: .95rem }
+.account [data-row=personal] button { padding: .65rem .85rem; font-size: .9rem }
+.account .persona b { height: 3.6rem; overflow: hidden }
+.account .persona img, .account [data-row=avatars] img { display: block; width: 100%; height: 100%; object-fit: cover }
+.account [data-row=appearance] {
+  position: sticky; top: 0; background: var(--surface); padding: .65rem 0; z-index: 1;
+}
+.account [data-row=appearance] strong, .account .password strong { margin: 0 1rem }
+.account [data-row=avatars] { margin-top: 1rem; justify-content: center }
+.account [data-row=avatars] button {
+  width: 5.7rem; height: 5.7rem; border-radius: 50%; overflow: hidden; padding: .2rem; flex: none;
+}
+.account [data-row=avatars] img { border-radius: 50% }
+.account .sessions button[aria-pressed=true] { border-color: var(--accent); border-width: .22rem }
+.account [data-row=themes] { margin-top: 1rem }
+.account [data-row=themes] button[aria-pressed=true]::before { content: '✓ ' }
+.account .password label { margin-bottom: 1rem; justify-content: space-between }
+.account .password input { width: 54% }
+.account .months { display: flex; margin-top: .65rem; font-size: .84rem; color: var(--muted) }
+.account .months span { flex: 1; margin: 0 .45rem }
+.account .months i { display: block; margin-top: .35rem; height: .32rem; background: var(--accent); border-radius: .2rem }

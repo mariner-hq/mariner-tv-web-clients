@@ -96,16 +96,21 @@ button:disabled { opacity: .7 }
 .contrast button:not(:focus) { border-color: var(--edge) }
 nav, [data-row=account], [data-row=pages] { display: flex; align-items: center }
 nav { margin-bottom: .9rem; position: relative; z-index: 2; text-shadow: 0 .08rem .25rem #071223 }
-nav img { width: 2.45rem; margin-right: 1.65rem }
+nav img { width: 2.25rem; margin-right: .9rem }
 nav button {
-  background: transparent; padding: .54rem .68rem; font-size: .88rem; border-color: transparent;
+  background: transparent; padding: .54rem .52rem; font-size: .84rem; border-color: transparent;
   color: #e1e7ef; border-radius: 2rem; white-space: nowrap; flex-shrink: 0;
 }
 nav .icon, .summary .icon { margin-right: .48em }
 nav button + button { margin-left: .1rem }
 nav button[aria-current]:not(:focus) { color: var(--foam); background: rgba(20,184,166,.18) }
 nav button[aria-current]:not(:focus) .icon { color: var(--accent) }
+#watch-party:not(:focus) { color: var(--accent) }
+nav button .icon { margin-right: .32em }
+nav button:first-of-type:not([aria-current]) .icon { margin: 0 }
+html:lang(de) nav button, html:lang(fr) nav button, html:lang(pt) nav button { padding: .54rem .4rem; font-size: .8rem }
 #viewer { margin-left: auto; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1 }
+#viewer img { border-radius: 50%; width: 1.65em; height: 1.65em; vertical-align: middle }
 #viewer:not(:focus) { background: rgba(5,13,22,.55); border-color: rgba(255,255,255,.2) }
 [data-row=account] { padding-bottom: 1rem }
 [data-row=account] small, [data-row=search] button { margin-left: 1rem; min-width: 0 }

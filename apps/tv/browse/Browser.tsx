@@ -10,6 +10,8 @@ import { useNavigation } from './navigation.ts'
 import { Page } from './Page.tsx'
 import { tabs } from './pages.ts'
 import { viewer } from './viewer.ts'
+import { together } from '../party/title.ts'
+import { isAvatar } from '../account/avatar.ts'
 
 interface Props {
   language: string
@@ -45,7 +47,7 @@ export function Browser(props: Props) {
   const [contrast, setContrast] = useState(session.user.profile.theme_id === 'high-contrast')
   const style = contrast ? 'browse contrast' : 'browse'
   if (nav.party) return <Together media={client.media} viewer={session.id} close={nav.back}
-    item={nav.party.item} contrast={contrast} />
+    catalog={client.catalog} discovery={client.discovery} item={nav.party.item} contrast={contrast} />
   return <ArtworkProvider load={client.image} catalog={client.catalog}>
     {nav.playing ? <Video key={nav.playing.id} selection={nav.playing} api={client.media} close={nav.back}
       next={nav.next} finish={nav.finish} contrast={contrast} /> :
@@ -56,8 +58,10 @@ export function Browser(props: Props) {
           {nav.parent && <button onClick={nav.back}><Icon name="back" />{s.back}</button>}
           {tabs.map(tab => <button key={tab} onClick={() => { nav.select(tab) }}
             aria-current={nav.tab === tab ? 'page' : undefined}><Icon name={tab} />{s[tab]}</button>)}
+          <button id="watch-party" data-key="watch-party" onClick={() => { nav.together({}) }}><Icon name="party" />{together()}</button>
           <button id="viewer" aria-expanded={nav.account} onClick={() => { nav.setAccount(!nav.account) }}>
-            <Icon name="profile" />{profile.display_name || session.user.username}
+            {isAvatar(profile.avatar_key) ? <img class="icon" alt="" src={`avatars/${profile.avatar_key}.webp`} /> :
+              <Icon name="profile" />}{profile.display_name || session.user.username}
           </button>
         </nav>
         {message && <p role="alert">{message}</p>}

@@ -15,7 +15,8 @@ for (const platform of ['browser', 'webos', 'tizen']) {
   const dir = `dist/${platform}`
   await rm(dir, { recursive: true, force: true })
   await mkdir(dir, { recursive: true })
-  for (const code of ['fr', 'de', 'ar', 'pt']) {
+  await cp('apps/tv/account/avatars', `${dir}/avatars`, { recursive: true })
+  for (const code of ['es', 'fr', 'de', 'ar', 'pt']) {
     const pack = JSON.parse(await readFile(`apps/tv/locales/${code}.json`, 'utf8'))
     await writeFile(`${dir}/locale-${code}.js`, `window.MarinerLocales.${code}=${JSON.stringify(pack)};`)
   }

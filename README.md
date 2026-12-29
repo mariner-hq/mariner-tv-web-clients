@@ -61,14 +61,15 @@ Series and season pages offer the matching episode
 from Continue Watching or Up Next, falling back to the first available
 episode for a new series. When enabled in viewer preferences,
 autoplay offers a countdown at the end of an episode. Press Back to cancel.
-Open your profile to edit your display name, manage linked devices,
+Open your profile to change your avatar, display name, theme or password, manage linked devices,
 review your playback activity, see viewing statistics or
 change playback, subtitle and Home preferences. Choose English, Spanish,
 French, German, Portuguese or Arabic. Save each changed setting individually.
 Reset restores the server default for that setting across devices.
 
-Choose **Watch Together** on a movie or episode to create a party, or
-join one from **Search → Watch Together**. Mark yourself ready in the lobby.
+Choose **Watch Together** in the top navigation to join a party or
+find a movie or episode to watch together. You can also start a party
+from the title's details. Mark yourself ready in the lobby.
 Once at least two viewers are present and everyone is ready, select **Start**.
 Play, pause and seeking affect the group. Text subtitles are local to your TV.
 Open **Chat** during playback to send a message or reaction. Press Back

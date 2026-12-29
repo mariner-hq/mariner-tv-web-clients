@@ -1,5 +1,6 @@
 // Draw controls directly: TV system fonts can lack even common media symbols.
 const paths = {
+  party: 'M14 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M3 20a8 7 0 0 1 16 0M17 4a3 3 0 0 1 0 6m1 4q4 1 4 6',
   play: 'M6 4v16l14-8z',
   pause: 'M6 4h3v16H6zM15 4h3v16h-3z',
   stop: 'M5 5h14v14H5z',

@@ -69,7 +69,7 @@ function useRemote(props: Props, position: () => number, pinned: boolean) {
   const reveal = () => { hide(false); wake(Date.now()) }
   const { api, room, timeline, close } = props
   function send(body: Control) {
-    if (props.offline) return
+    if (props.offline || !timeline.session) return
     fail(false)
     void api.control(room.id, body).catch(() => { fail(true) })
   }
@@ -168,7 +168,7 @@ export function Live(props: Props) {
     <section class={controls.hidden ? 'hud quiet' : 'hud'}>
       {!controls.hidden && <Heading {...props} position={stream.position} seek={controls.jump} scrub={scrub} />}
       {offline && <p role="status">{l.reconnect}</p>}
-      {controls.failed && <p role="alert">{s.updateFailed}</p>}
+      {controls.failed && <p role="alert">{s.changeFailed}</p>}
       {stream.failed && <p role="alert">{s.streamFailed}</p>}
       <div data-row="controls">
         {stream.failed && <button onClick={stream.retry}>{s.retry}</button>}

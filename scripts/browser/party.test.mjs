@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { movie, respond } from './catalog.mjs'
+import { episode, filmEntry, listing, movie, respond, season, show } from './catalog.mjs'
 import { server } from './fixtures.mjs'
 import { player } from './playback.mjs'
 
@@ -47,7 +47,7 @@ async function setup(t) {
     if (route.request().method() === 'GET') return route.fulfill({ json: [
       { ...detail, seat_count: 1, created_by_name: 'Alex' },
     ] })
-    assert.deepEqual(route.request().postDataJSON(), { item_id: 'm' })
+    assert.deepEqual(route.request().postDataJSON(), { item_id: detail.item_id })
     return route.fulfill({ json: detail })
   })
   await page.route(`${root}/group/ready`, route => {
@@ -68,7 +68,7 @@ async function setup(t) {
 await test('create, ready, start, synchronize shared HLS and leave without ending it', async t => {
   const { page, log, detail } = await setup(t)
   await page.getByText('Details', { exact: true }).click()
-  await page.getByText('Watch Together').click()
+  await page.locator('article').getByText('Watch Together').click()
   await page.getByText('Create party').click()
   await page.getByRole('button', { name: 'Ready' }).click()
   await page.getByText('Sam · Ready', { exact: false }).waitFor()
@@ -106,9 +106,9 @@ await test('create, ready, start, synchronize shared HLS and leave without endin
 await test('join from Search, follow a remote start, send and receive chat, handle room end', async t => {
   const { page } = await setup(t)
   await page.getByText('Search', { exact: true }).click()
-  await page.getByText('Watch Together').click()
+  await page.locator('article').getByText('Watch Together').click()
   await page.getByRole('button', { name: /Join .*Alex/ }).click()
-  await page.getByText('Lobby', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Ready' }).waitFor()
   await page.evaluate(transport => globalThis.emit({ event: 'party.live', transport }), timeline(false))
   await page.getByRole('button', { name: 'Chat' }).click()
   const input = page.getByRole('textbox')
@@ -130,9 +130,9 @@ await test('join from Search, follow a remote start, send and receive chat, hand
 await test('an interrupted stream reconnects and restores the current party snapshot', async t => {
   const { page, detail } = await setup(t)
   await page.getByText('Search', { exact: true }).click()
-  await page.getByText('Watch Together').click()
+  await page.locator('article').getByText('Watch Together').click()
   await page.getByRole('button', { name: /Join .*Alex/ }).click()
-  await page.getByText('Lobby', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Ready' }).waitFor()
   await page.evaluate(() => globalThis.drop())
   await page.getByText('Reconnecting…').waitFor()
   detail.state = 'live'
@@ -150,7 +150,7 @@ await test('remote chat reads history, sends a reaction and retains an unsent dr
   detail.transport = timeline(false)
   detail.recent_chat = Array.from({ length: 50 }, (_, id) => ({ id, display_name: 'Sam', body: `Message ${id}` }))
   await page.getByText('Search', { exact: true }).click()
-  await page.getByText('Watch Together').click()
+  await page.locator('article').getByText('Watch Together').click()
   await page.getByRole('button', { name: /Join .*Alex/ }).click()
   const trigger = page.getByRole('button', { name: 'Chat', exact: true })
   await trigger.click()
@@ -181,7 +181,7 @@ await test('joining an already paused room seeks relative to its anchor and rout
   detail.state = 'live'
   detail.transport = timeline(false, 42)
   await page.getByText('Search', { exact: true }).click()
-  await page.getByText('Watch Together').click()
+  await page.locator('article').getByText('Watch Together').click()
   await page.getByRole('button', { name: /Join .*Alex/ }).click()
   await page.waitForFunction(() => {
     const video = globalThis.document.querySelector('video')
@@ -201,4 +201,42 @@ await test('joining an already paused room seeks relative to its anchor and rout
   assert.ok(await page.locator('video').evaluate(video => video.paused))
   await page.evaluate(transport => globalThis.emit({ event: 'party.transport', transport }), timeline(true, 42))
   await page.waitForFunction(() => !globalThis.document.querySelector('video').paused)
+})
+
+async function pick(page) {
+  await page.getByText('Search', { exact: true }).click()
+  await page.locator('article').getByText('Watch Together').click()
+  await page.getByText('Create party').click()
+  await page.locator('input:focus').fill('harbour')
+  await page.keyboard.press('Enter')
+}
+
+await test('directory picker skips missing titles and music, and creates a movie room', async t => {
+  const { page } = await setup(t)
+  await respond(page, 'search?*', listing([
+    { kind: 'music', item: movie({ id: 'song' }) },
+    { kind: 'movie', item: movie({ missing_since: 1 }) }, filmEntry(),
+  ]))
+  await pick(page)
+  await page.locator('[data-row=join] button:focus').waitFor()
+  assert.equal(await page.locator('[data-row=join]').count(), 1)
+  await page.keyboard.press('Enter')
+  await page.getByText('Lobby', { exact: true }).waitFor()
+})
+
+await test('directory picker drills into series, restores focus on Back and creates an episode room', async t => {
+  const { page, detail } = await setup(t)
+  detail.item_id = 'e1'
+  await respond(page, 'search?*', listing([filmEntry(), { kind: 'tv', show: show() }]))
+  await respond(page, 'shows/tv', { show: show(), seasons: [season()] })
+  await respond(page, 'seasons/s1/items?*', listing([episode()]))
+  await pick(page)
+  await page.getByText('Harbour').click()
+  await page.getByText('Season 1').waitFor()
+  await page.keyboard.press('Escape')
+  for (const id of ['tv', 's1', 'e1']) {
+    await page.locator(`[data-id=${id}]:focus`).waitFor()
+    await page.keyboard.press('Enter')
+  }
+  await page.getByText('Lobby', { exact: true }).waitFor()
 })

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
-        id="https://mariner.blue/tv" version="0.1.5" viewmodes="maximized">
+        id="https://mariner.blue/tv" version="0.1.6" viewmodes="maximized">
   <tizen:application id="MarinerTv1.Mariner" package="MarinerTv1" required_version="4.0"/>
   <content src="index.html"/>
   <icon src="icon.png"/>

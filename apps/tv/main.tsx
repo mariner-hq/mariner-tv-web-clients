@@ -27,12 +27,12 @@ function App() {
     setMessage(notice)
     setBusy(false)
   }
-  function clear(notice = '') {
+  function clear(notice = '', remoteFailed = false) {
     switchLanguage('')
-    remember()
+    const removed = remember()
     setSaved(undefined)
     setSession(undefined)
-    setMessage(notice)
+    setMessage(!removed && remoteFailed ? s.logoutFailed : notice)
     setBusy(false)
   }
   useEffect(() => {
@@ -49,7 +49,7 @@ function App() {
     setSaved(undefined)
     setSession(undefined)
     setBusy(true)
-    void logout(session).then(() => { clear() }, () => { clear(s.localOnly) })
+    void logout(session).then(() => { clear() }, () => { clear(s.localOnly, true) })
   }
   if (busy) return <main class="welcome" role="status">{s.working}</main>
   if (session) return <Browser language={language} session={session} message={message} signOut={signOut} expire={() => { clear(s.expired) }} />

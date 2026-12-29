@@ -1,5 +1,8 @@
 // Method and path are checked against the server's published specification.
 export const endpoints = {
+  themes: 'GET /api/v1/themes',
+  theme: 'PUT /api/v1/me/theme',
+  password: 'PUT /api/v1/me/password',
   parties: 'GET /api/v1/parties',
   createParty: 'POST /api/v1/parties',
   party: 'GET /api/v1/parties/{id}',

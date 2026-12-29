@@ -1,5 +1,6 @@
 {
   "main": {
+    "logoutFailed": "Échec de la déconnexion. Ce téléviseur peut se reconnecter. Révoquez cette session depuis un autre appareil.",
     "connect": "Connecter un appareil", "instructions": "Scannez le QR code ou ouvrez cette adresse sur votre téléphone ou ordinateur. Connectez-vous et saisissez le code.",
     "unsupportedPair": "Ce serveur ne prend pas en charge les codes. Revenez en arrière pour utiliser votre mot de passe.",
     "codeExpired": "Ce code n’est plus valide. Réessayez pour en obtenir un nouveau.",
@@ -204,6 +205,12 @@
     "hint": "Avec un filtre ou un tri, la recherche porte sur les titres. Utilisez « Personne » pour filtrer par acteur ou membre de l’équipe."
   },
   "account": {
+    "avatar": "Avatar", "initials": "Utiliser les initiales", "theme": "Thème", "regular": "Standard", "kid": "Enfant", "grandparent": "Grand-parent",
+    "themeHint": "Le thème est enregistré dans votre profil. Ce téléviseur prend en charge les modes sombre et contraste élevé.",
+    "password": "Changer le mot de passe", "currentPassword": "Mot de passe actuel", "newPassword": "Nouveau mot de passe",
+    "confirm": "Répéter le mot de passe", "mismatch": "Les mots de passe diffèrent.", "short": "Utilisez au moins 8 caractères.",
+    "incorrect": "Vérifiez votre mot de passe actuel.", "later": "Trop de tentatives. Réessayez plus tard.",
+    "revoke": "Enregistrer fermera toutes les autres sessions.",
     "activity": "Activité", "started": "Lecture lancée", "devices": "Appareils", "active": "Sessions actives",
     "rename": "Renommer", "merge": "Fusionner", "keep": "Conserver", "remove": "Dissocier",
     "removeNote": "Toutes les sessions de cet appareil seront fermées et il sera retiré de la liste.",

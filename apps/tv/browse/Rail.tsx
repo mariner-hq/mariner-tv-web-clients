@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Artwork } from '../Artwork.tsx'
 import { Icon } from '../Icon.tsx'
-import { focusControl } from '../remote.ts'
+import { focusControl, remoteCode } from '../remote.ts'
 import { strings as s } from '../strings.ts'
 import { cardId, type Card, type Row } from './cards.ts'
 import type { Navigation } from './navigation.ts'
@@ -28,6 +28,18 @@ function start(row: Row, nav: Navigation) {
 
 interface Props { row: Row; nav: Navigation; preview?: ((id: string) => void) | undefined }
 
+function crossPage(event: KeyboardEvent) {
+  const tile = event.target
+  const code = remoteCode(event)
+  if (!(tile instanceof HTMLButtonElement) || (code !== 37 && code !== 39)) return
+  const forward = (code === 39) !== (document.documentElement.dir === 'rtl')
+  const next = forward ? tile.nextElementSibling : tile.previousElementSibling
+  if (next instanceof HTMLButtonElement && next.classList.contains('step')) {
+    event.preventDefault()
+    next.click()
+  }
+}
+
 export function Rail({ row, nav, preview }: Props) {
   const [offset, setOffset] = useState(() => start(row, nav))
   const first = offset < row.cards.length ? offset : 0
@@ -43,9 +55,10 @@ export function Rail({ row, nav, preview }: Props) {
     moving.current = delta
     setOffset(first + delta)
   }
+  const cast = row.id === 'cast' && row.cards.length > limit
   return <section>
-    {row.title && <h2>{row.title}</h2>}
-    <div ref={rail} class={row.wide ? 'rail wide' : 'rail'} data-row={row.id}>
+    {row.title && <h2>{row.title}{cast && [' · ', first + 1, '–', Math.min(first + limit, row.cards.length), ' / ', row.cards.length]}</h2>}
+    <div ref={rail} class={row.wide ? 'rail wide' : 'rail'} data-row={row.id} onKeyDown={cast ? crossPage : undefined}>
       {first > 0 && <button class="step" onClick={() => { move(-limit) }}>{s.earlier}</button>}
       {row.cards.slice(first, first + limit).map(card =>
         <button class="tile" data-key={cardId(card)} key={cardId(card)} data-kind={card.kind}

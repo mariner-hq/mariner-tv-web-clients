@@ -2,6 +2,9 @@
   margin: .55rem 0 1.65rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .party [data-row=manage] { margin: 1.4rem 0 }
+.party .party-notice {
+  position: sticky; top: 4.5vh; z-index: 1; background: var(--card); padding: .65rem 1rem;
+}
 .party [data-row=join] button, .party .seat {
   display: flex; align-items: center; width: 100%; text-align: start; padding: .85rem 1.2rem;
   margin: .8rem 0; border-radius: .95rem;

@@ -10,7 +10,7 @@ let requested = 0
 // Keep references held by deferred screens live across profile changes.
 export function localized<T extends object>(scope: string, es: T, en: T): T {
   const labels = { ...en }
-  const update = () => Object.assign(labels, en, current === 'es' ? es : packs[current]?.[scope])
+  const update = () => Object.assign(labels, en, packs[current]?.[scope] ?? (current === 'es' ? es : undefined))
   updates.push(update)
   return update()
 }
@@ -27,8 +27,8 @@ export function switchLanguage(value: string) {
   const id = ++requested
   const code = value || device
   if (code === current) return
-  if (!['fr', 'de', 'pt', 'ar'].includes(code) || packs[code]) {
-    activate(code === 'es' || packs[code] ? code : 'en')
+  if (!['es', 'fr', 'de', 'pt', 'ar'].includes(code) || packs[code]) {
+    activate(packs[code] ? code : 'en')
     return
   }
   const script = document.createElement('script')

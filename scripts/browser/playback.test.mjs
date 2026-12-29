@@ -4,6 +4,38 @@ import { finish, player } from './playback.mjs'
 import { server } from './fixtures.mjs'
 import { respond } from './catalog.mjs'
 
+await test('without AbortController a late playlist cannot restart playback after Back', async t => {
+  const { page, log } = await player(t)
+  await page.evaluate(() => { globalThis.AbortController = undefined })
+  const pending = Promise.withResolvers()
+  await page.route(`${server}/api/v1/hls/session-1/master.m3u8`, pending.resolve)
+  await page.keyboard.press('Enter')
+  const route = await pending.promise
+  await page.keyboard.press('Escape')
+  await page.locator('[data-key=play]:focus').waitFor()
+  await route.fallback()
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).waitFor()
+  assert.deepEqual(log.stops, [log.starts[0].reader])
+  assert.equal(log.starts.length, 2)
+})
+
+for (const asset of ['master.m3u8', 'low/playlist.m3u8', 'low/clip.ts']) {
+  await test(`Back cancels an outstanding ${asset} download`, async t => {
+    const { page, log } = await player(t)
+    const url = `${server}/api/v1/hls/session-1/${asset}`
+    const pending = page.waitForRequest(url)
+    await page.route(url, () => undefined)
+    await page.keyboard.press('Enter')
+    const download = await pending
+    const canceled = page.waitForEvent('requestfailed', request => request === download)
+    await page.keyboard.press('Escape')
+    await canceled
+    await page.locator('[data-key=play]:focus').waitFor()
+    assert.deepEqual(log.stops, [log.starts[0].reader])
+  })
+}
+
 async function nextEpisode(page) {
   await respond(page, 'items/n/playback-state', { position_seconds: 12, duration_seconds: 120, completed: false })
   await respond(page, 'items/n/markers', { markers: [] })

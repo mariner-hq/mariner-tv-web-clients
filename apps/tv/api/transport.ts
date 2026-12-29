@@ -34,12 +34,18 @@ function sender(origin: string, token?: string, expired?: () => void) {
       method, headers: requestHeaders(body), body: body ? JSON.stringify(body) : null,
       redirect: 'error', credentials: 'omit', cache: 'no-store', signal: signal ?? null,
     })
-    if (response.status === 401 || (response.status === 409 && path.endsWith('/playback-sync'))) expired?.()
+    if (expiredResponse(response.status, path)) expired?.()
     if (!response.ok) throw new RequestError(response.status)
     return response
   }
 
   return { send, base }
+}
+
+function expiredResponse(status: number, path: string) {
+  // Password changes also return 401 for a wrong current password.
+  return (status === 401 && path !== resolveEndpoint(endpoints.password).path) ||
+    (status === 409 && path.endsWith('/playback-sync'))
 }
 
 export function transport(origin: string, token?: string, expired?: () => void) {
@@ -56,11 +62,14 @@ export function transport(origin: string, token?: string, expired?: () => void) 
     }
   }
 
-  function request(endpoint: Endpoint, options: { id?: string; child?: string; query?: string; body?: unknown } = {}) {
+  async function request(endpoint: Endpoint, options: { id?: string; child?: string; query?: string; body?: unknown } = {}) {
     const { method, path } = resolveEndpoint(endpoint, options.id, options.query, options.child)
-    if (method === 'PUT' || method === 'DELETE' || endpoint === endpoints.start ||
-        (method === 'POST' && endpoint !== endpoints.browse && endpoint !== endpoints.browseFavorites)) revision++
-    return timed(send(path, method, options.body))
+    const changes = method !== 'GET' && endpoint !== endpoints.browse && endpoint !== endpoints.browseFavorites
+    // Discard both existing pages and reads that race the write.
+    if (changes || endpoint === endpoints.start) revision++
+    const response = await timed(send(path, method, options.body))
+    if (changes) revision++
+    return response
   }
 
   async function image(path: string, signal?: AbortSignal) {
@@ -81,13 +90,13 @@ export function transport(origin: string, token?: string, expired?: () => void) 
     if (!result.success) throw new RequestError(502)
     return result.output
   }
-  function asset(session: string, address: string) {
+  function asset(session: string, address: string, signal?: AbortSignal) {
     const url = new URL(address, base)
     if (url.origin !== base || !url.pathname.startsWith(`/api/v1/hls/${session}/`) ||
       !/^\/api\/v1\/hls\/[\w-]+\/(?:[\w-]+\/)*[\w.-]+\.(m3u8|ts|m4s|mp4)$/.test(url.pathname)) {
       throw new RequestError(400)
     }
-    return timed(send(url.pathname, 'GET'))
+    return timed(send(url.pathname, 'GET', undefined, signal))
   }
   return { request, read, image, asset, base, timed, revision: () => revision }
 }

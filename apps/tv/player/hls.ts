@@ -2,6 +2,7 @@ import type Hls from 'hls.js'
 import type { LoaderCallbacks, LoaderConfiguration, LoaderContext, LoaderStats } from 'hls.js'
 import type { Playback, Stream } from '../api/playback.ts'
 import { RequestError } from '../api/transport.ts'
+import { cancellation, downloads, playlist } from './downloads.ts'
 
 type Host = Window & { Hls?: typeof Hls }
 
@@ -22,21 +23,24 @@ async function library(host: Host) {
 }
 
 function mediaLoader(client: Playback['client'], stream: Stream, manifest: string) {
-  let initial = true
-  const master = new URL(stream.master_playlist_url, client.base).href
+  const download = downloads(client, stream, manifest)
   return class {
+    private controller = cancellation()
     context: LoaderContext | null = null
     stats: LoaderStats = {
       aborted: false, loaded: 0, retry: 0, total: 0, chunkCount: 0, bwEstimate: 0,
       loading: { start: 0, first: 0, end: 0 }, parsing: { start: 0, end: 0 }, buffering: { start: 0, first: 0, end: 0 },
     }
     destroy() { this.abort() }
-    abort() { this.stats.aborted = true }
+    abort() {
+      this.stats.aborted = true
+      this.controller?.abort()
+    }
     load(context: LoaderContext, _: LoaderConfiguration, callbacks: LoaderCallbacks<LoaderContext>) {
       this.context = context
       const { stats } = this
       stats.loading.start = performance.now()
-      void this.download(context).then(data => {
+      void download(context.url, context.responseType === 'arraybuffer', stats.loading, this.controller?.signal).then(data => {
         if (stats.aborted) return
         stats.loading.end = performance.now()
         stats.total = stats.loaded = typeof data === 'string' ? data.length : data.byteLength
@@ -47,31 +51,7 @@ function mediaLoader(client: Playback['client'], stream: Stream, manifest: strin
         callbacks.onError({ code, text: 'Stream unavailable' }, context, null, stats)
       })
     }
-    async download(context: LoaderContext) {
-      if (initial && context.url === master) {
-        initial = false
-        this.stats.loading.first = performance.now()
-        return manifest
-      }
-      const response = await client.asset(stream.session_id, context.url)
-      this.stats.loading.first = performance.now()
-      return context.responseType === 'arraybuffer' ? client.timed(response.arrayBuffer()) : client.timed(response.text())
-    }
   }
-}
-
-async function ready(api: Playback, stream: Stream, active: () => boolean) {
-  const deadline = Date.now() + 120000
-  while (active()) {
-    try {
-      const response = await api.client.asset(stream.session_id, stream.master_playlist_url)
-      return await api.client.timed(response.text())
-    } catch (error) {
-      if (!(error instanceof RequestError) || error.status !== 404 || Date.now() >= deadline) throw error
-      await new Promise(resolve => window.setTimeout(resolve, 350))
-    }
-  }
-  return undefined
 }
 
 interface QualityEvents {
@@ -123,12 +103,13 @@ function renditions(engine: Hls, Engine: typeof Hls, { preferred, update }: Qual
 function decode(api: Playback, video: HTMLVideoElement, prepare: (active: () => boolean) => Promise<Stream | undefined>,
   started: (stream: Stream) => void, failed: () => void, quality?: QualityEvents, offset = 0) {
   let active = true
+  const controller = cancellation()
   let engine: Hls | undefined
   const current = () => active
   async function source() {
     const stream = await prepare(current)
     if (!stream || !active) return
-    const manifest = await ready(api, stream, current)
+    const manifest = await playlist(api.client, stream, current, controller?.signal)
     return { stream, manifest }
   }
   async function connect() {
@@ -149,6 +130,7 @@ function decode(api: Playback, video: HTMLVideoElement, prepare: (active: () => 
   void connect().catch(() => { if (active) failed() })
   return () => {
     active = false
+    controller?.abort()
     engine?.destroy()
   }
 }

@@ -95,7 +95,7 @@ await test('leaving a poster grid cancels obsolete downloads and Back reuses the
   await page.getByText('Film 0', { exact: true }).click()
   await page.locator('.detail').waitFor()
   await cancelled
-  assert.ok(active.length > 0 && active.length <= 4)
+  assert.ok(active.length > 0 && active.length <= 2)
   await page.keyboard.press('Escape')
   await page.locator('.tile:focus').waitFor()
   assert.equal(loads, 1)

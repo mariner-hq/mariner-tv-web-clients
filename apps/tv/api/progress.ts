@@ -25,10 +25,17 @@ function writer(client: Client, id: string, initial: Snapshot) {
   let latest = initial
   let lost = false
   let replay = !!initial.state?.completed
+  let retry: (Sample & { mutation_id: string }) | undefined
+  function mutation(sample: Sample) {
+    if (retry?.position_seconds !== sample.position_seconds || retry.duration_seconds !== sample.duration_seconds) {
+      retry = { ...sample, mutation_id: mutationId() }
+    }
+    return { ...retry, expected_viewer, launch_id, base_revision: latest.revision,
+      intent: replay ? 'replay' : 'progress' }
+  }
   return async (sample: Sample) => {
     if (lost || !launch_id) throw Error('Playback superseded')
-    const body = { ...sample, expected_viewer, launch_id, base_revision: latest.revision,
-      intent: replay ? 'replay' : 'progress', mutation_id: mutationId() }
+    const body = mutation(sample)
     const result = await client.read(snapshot, api.sync, { id, body }).catch((error: unknown) => {
       if (error instanceof RequestError && error.status === 409) lost = true
       throw error
@@ -38,6 +45,7 @@ function writer(client: Client, id: string, initial: Snapshot) {
       lost = true
       throw Error('Playback changed')
     }
+    retry = undefined
     latest = result
     if (result.outcome !== 'below_floor') replay = false
   }
@@ -59,7 +67,7 @@ export function progress(client: Client, viewer: string) {
     return data
   }
   async function discover(id: string) {
-    if (version === 0) return undefined
+    // A 404 may describe this item alone. Only cache positive capability.
     const data = await optional(client.read(snapshot, api.snapshot, { id }))
     if (!data && version) throw Error('Missing media')
     if (data) validate(data)
@@ -81,7 +89,7 @@ export function progress(client: Client, viewer: string) {
   }
   async function launch(id: string) {
     await pending
-    if (version === undefined) await discover(id)
+    if (!version) await discover(id)
     if (version === 0) return undefined
     if (version !== 1) return { state: await stateFor(id), write: undefined }
     const data = validate(await client.read(snapshot, api.launch, { id }))

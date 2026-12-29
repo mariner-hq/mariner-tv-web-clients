@@ -1,0 +1,51 @@
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { resumePoint } from '../../../packages/playback/index.ts'
+import type { Playback, Stream } from '../api/playback.ts'
+import { attach, type Quality } from './hls.ts'
+
+export interface Selection { id: string; title: string; restart: boolean; resume?: number }
+
+// Changing tracks or seeking may replace the reader, but keeps the same launch.
+function useLaunch(api: Playback, selection: Selection) {
+  const launch = useRef<ReturnType<Playback['launch']>>()
+  const write = useRef<Parameters<Playback['save']>[3]>()
+  async function position(at?: number) {
+    launch.current ??= api.launch(selection.id).catch((error: unknown) => {
+      launch.current = undefined
+      throw error
+    })
+    const result = await launch.current
+    write.current = result?.write
+    if (at !== undefined) return at
+    if (selection.restart) return 0
+    if (result) return resumePoint(result.state)
+    return selection.resume ?? resumePoint(await api.state(selection.id))
+  }
+  return { position, write, replay: () => { launch.current = undefined } }
+}
+
+export function useStream(api: Playback, selection: Selection, video: HTMLVideoElement | null) {
+  const [request, start] = useState<{ at?: number }>({})
+  const [stream, setStream] = useState<Stream>()
+  const [failed, fail] = useState(false)
+  const [quality, update] = useState<Quality>()
+  const [bitmap, burn] = useState<string>()
+  const [audio, select] = useState<number>()
+  const launch = useLaunch(api, selection)
+  const preferred = useRef<string | undefined>(undefined)
+  useLayoutEffect(() => {
+    if (!video || failed) return
+    const stop = attach(api, video, selection.id, launch.position(request.at), bitmap, audio, setStream,
+      () => { fail(true) }, { preferred, update })
+    return () => {
+      stop()
+      update(undefined)
+      setStream(undefined)
+    }
+  }, [api, selection, video, request, failed, bitmap, audio])
+  function reload(at?: number) {
+    fail(false)
+    start(at === undefined ? {} : { at })
+  }
+  return { stream, failed, reload, fail, requested: request.at, quality, bitmap, burn, launch, audio, select }
+}

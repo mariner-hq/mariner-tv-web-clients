@@ -2,6 +2,13 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { roomUpdate, type Parties, type Room } from '../api/party.ts'
 import { RequestError } from '../api/transport.ts'
 
+function stream(response: Response) {
+  const reader = response.body?.getReader()
+  if (response.headers.get('Content-Type')?.startsWith('text/event-stream')) return reader
+  void reader?.cancel().catch(() => undefined)
+  return undefined
+}
+
 async function consume(reader: ReadableStreamDefaultReader<Uint8Array>, receive: (line: string) => void) {
   const decoder = new TextDecoder()
   let buffer = ''
@@ -21,7 +28,7 @@ async function consume(reader: ReadableStreamDefaultReader<Uint8Array>, receive:
 }
 
 function subscribe(api: Parties, id: string, viewer: string, current: { current: Room | undefined },
-  set: (value: Room | undefined) => void, disconnect: (value: boolean) => void) {
+  set: (value: Room | undefined) => void, disconnect: (value: boolean) => void, unavailable: () => void) {
   let active = true
   const stopped = () => !active
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
@@ -37,8 +44,13 @@ function subscribe(api: Parties, id: string, viewer: string, current: { current:
   async function connect() {
     try {
       const response = await api.events(id)
-      reader = response.body?.getReader()
-      if (!reader || !active) return
+      reader = stream(response)
+      if (!active) return
+      if (!reader) {
+        active = false
+        unavailable()
+        return
+      }
       // Subscribe first so changes during the snapshot are queued.
       const snapshot = await api.get(id)
       if (stopped()) return
@@ -48,7 +60,7 @@ function subscribe(api: Parties, id: string, viewer: string, current: { current:
         if (current.current) accept(roomUpdate(line)(current.current))
       })
     } catch (error) {
-      if (error instanceof RequestError && [403, 404].includes(error.status)) accept()
+      if (error instanceof RequestError && [403, 404, 410].includes(error.status)) accept()
     } finally {
       void reader?.cancel().catch(() => undefined)
       if (active) {
@@ -72,11 +84,12 @@ export function useRoom(api: Parties, initial: Room, viewer: string) {
     current.current = value
     render(value)
   }
-  const [offline, disconnect] = useState(false)
-  useLayoutEffect(() => subscribe(api, initial.id, viewer, current, set, disconnect), [api, initial, viewer])
+  const [offline, disconnect] = useState(true)
+  const [unavailable, block] = useState(false)
+  useLayoutEffect(() => subscribe(api, initial.id, viewer, current, set, disconnect, () => { block(true) }), [api, initial, viewer])
   // A delayed lobby response must never rewind a live or ended room.
   function applyLobby(next: Room) {
     if (current.current?.state === 'lobby') set(next)
   }
-  return { room, set: applyLobby, offline }
+  return { room, set: applyLobby, offline, unavailable }
 }

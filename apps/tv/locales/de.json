@@ -1,5 +1,6 @@
 {
   "main": {
+    "logoutFailed": "Abmelden fehlgeschlagen. Dieser Fernseher kann sich erneut anmelden. Beende die Sitzung auf einem anderen Gerät.",
     "connect": "Gerät verbinden", "instructions": "Scanne den QR-Code oder öffne diese Adresse auf dem Handy oder Computer. Melde dich an und gib den Code ein.",
     "unsupportedPair": "Dieser Server unterstützt keine Gerätecodes. Gehe zurück und melde dich mit deinem Passwort an.",
     "codeExpired": "Dieser Code ist ungültig. Versuche es erneut, um einen neuen Code zu erhalten.",
@@ -204,6 +205,12 @@
     "hint": "Bei aktiven Filtern oder aktiver Sortierung wird im Titel gesucht. Mit „Person“ filterst du nach Besetzung oder Filmteam."
   },
   "account": {
+    "avatar": "Avatar", "initials": "Initialen verwenden", "theme": "Design", "regular": "Standard", "kid": "Kind", "grandparent": "Großeltern",
+    "themeHint": "Das Design wird im Profil gespeichert. Dieser Fernseher unterstützt Dunkel und Hohen Kontrast.",
+    "password": "Passwort ändern", "currentPassword": "Aktuelles Passwort", "newPassword": "Neues Passwort",
+    "confirm": "Passwort wiederholen", "mismatch": "Die Passwörter stimmen nicht überein.", "short": "Mindestens 8 Zeichen verwenden.",
+    "incorrect": "Überprüfe dein aktuelles Passwort.", "later": "Zu viele Versuche. Versuche es später erneut.",
+    "revoke": "Beim Speichern werden alle anderen Sitzungen beendet.",
     "activity": "Aktivität", "started": "Wiedergabe gestartet", "devices": "Geräte", "active": "Aktive Sitzungen",
     "rename": "Umbenennen", "merge": "Zusammenführen", "keep": "Behalten", "remove": "Trennen",
     "removeNote": "Alle Sitzungen auf diesem Gerät werden beendet und das Gerät wird aus der Liste entfernt.",

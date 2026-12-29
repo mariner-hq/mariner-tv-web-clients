@@ -27,6 +27,14 @@ export function currentFocus(): FocusTarget | undefined {
 export function focusPage(previous?: FocusTarget) {
   const root = surface()
   if (!root?.matches('main') || document.activeElement instanceof HTMLInputElement) return
+  if (previous?.row === 'nav' && previous.item === 'watch-party') {
+    focusControl(document.getElementById('watch-party'))
+    return
+  }
+  restoreArticle(root, previous)
+}
+
+function restoreArticle(root: Element, previous?: FocusTarget) {
   const rows = Array.from(root.querySelectorAll<HTMLElement>('article [data-row]'))
     .map(row => {
       const buttons = Array.from(row.querySelectorAll<HTMLElement>('[data-key]:enabled'))

@@ -88,7 +88,7 @@ function Composer({ api, room, offline, draft }: Props & { draft: { current: str
       </div>)}
     </div>
     {offline && <p role="status">{l.reconnect}</p>}
-    {failed && <p role="alert">{s.updateFailed}</p>}
+    {failed && <p role="alert">{s.changeFailed}</p>}
   </>
 }
 
