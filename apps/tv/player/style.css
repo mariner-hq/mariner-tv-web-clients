@@ -1,3 +1,4 @@
+@import '../party/style.css';
 .player, .player video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: black }
 .player video:focus { outline: none }
 .player video::cue { font-size: 1.4rem; color: white; background: rgba(0,0,0,.8) }
@@ -70,6 +71,11 @@
   line-height: 1;
 }
 .player .transport span { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; overflow: hidden }
+.player .transport strong { display: none }
+.player .transport:focus strong {
+  display: block; position: absolute; top: 50%; left: 125%; transform: translateY(-50%);
+  font-size: 1rem; color: var(--foam); max-width: 24vw; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
+}
 .player .hud [data-row=settings] { margin-top: .85rem; font-size: .94rem }
 .player .hud [data-row=settings] > button {
   max-width: 36vw;
@@ -77,12 +83,22 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background: transparent;
+  background: rgba(3,8,14,.62);
+  border-color: var(--edge);
   color: var(--ink);
 }
 .player .hud [data-row=settings] > span { position: absolute; bottom: 1vh; margin: 0 }
 
 .player .hud .seek-hint { text-align: center; color: var(--foam) }
+.player .seek-frame {
+  position: absolute; bottom: 88%; left: 50%; transform: translateX(-50%); max-height: 21vh;
+  border-radius: .6rem; box-shadow: 0 0 0 .11rem var(--foam), 0 .5rem 1rem #000; background-repeat: no-repeat;
+}
+.player .seek-preview {
+  text-align: center; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: var(--accent); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.player .timeline i { position: absolute; top: 0; height: 100%; width: .12rem; background: #03070b }
 .player .timeline { margin: .48rem 0; min-height: 2.3rem; font-variant-numeric: tabular-nums; font-weight: 600 }
 .player .timeline > div {
   position: relative;
@@ -155,33 +171,27 @@
 .player .choices h2 { margin: 0 .45rem .95rem; font-size: 1.45rem }
 .player .choices h2 .icon { color: var(--accent) }
 .player .chapters .choices { width: 30rem }
-.player .party-log { max-height: 35vh; overflow-y: auto; word-break: break-word }
-.party h1 { margin: .55rem 0 1.65rem }
-.party [data-row=manage] { margin: 1.4rem 0 }
-.party [data-row=join] button, .party .seat {
-  display: block; width: 100%; text-align: start; padding: 1rem 1.35rem; margin: .85rem 0; border-radius: .95rem;
-}
-.party .seat { background: var(--card); color: var(--foam) }
-.party .seat::before {
-  content: ""; display: inline-block; margin: 0 .85rem; width: .62rem; height: .62rem;
-  border: .09rem solid var(--muted); border-radius: 50%;
-}
-.party .seat[data-online=true]::before { background: var(--accent); border-color: var(--accent) }
-.player [data-row=message] input { width: 100%; margin-top: .75rem }
 .player .chapter-time { display: inline-block; min-width: 4.7em; margin-right: .55em; font-variant-numeric: tabular-nums }
 .player .choices [data-row] + [data-row] { margin-top: .48rem }
 .player .hud .choices button {
   width: 100%;
   padding: .53rem .8rem;
-  text-align: left;
+  text-align: start;
   border-radius: .55rem;
   background: transparent;
   word-break: break-word;
 }
 .player .hud .choices button[aria-pressed=true]:not(:focus) { color: var(--accent); background: var(--card) }
+.player .speed .choices button, .player .quality .choices button { font-variant-numeric: tabular-nums }
+.player .hud .speed [data-row=choice] button:not(:focus), .player .hud .quality [data-row=choice] button:not(:focus) {
+  background: var(--card); border-radius: .8rem; padding: .62rem 1rem;
+}
+.player .hud .choices [data-row=choice] button[aria-pressed=true]:not(:focus) { border-color: var(--accent) }
 .player .hud .choices [aria-pressed] .icon { margin: .08em 0 0 .45em; float: right }
 .player .hud .choices [data-row=dismiss] { padding-top: .75rem; border-top: .08rem solid var(--edge) }
 .player .hud .finish p { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600 }
+.player .finish { padding: 1.55rem 1.85rem; border: .08rem solid var(--edge); border-radius: 1.25rem; background: var(--surface) }
+.player .hud .finish h1 { white-space: normal; word-break: break-word; max-height: 4.8em }
 .player .hud .finish [data-row=controls] { margin-top: 1.6rem }
 .player .hud .finish button { max-width: 29vw; font-size: .96rem }
 .player.contrast .hud button:not(:focus) { border-color: var(--edge) }

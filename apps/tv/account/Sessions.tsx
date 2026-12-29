@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { activeSessions, revoke, type Login } from '../api/sessions.ts'
 import type { Viewer } from '../browse/viewer.ts'
 import { strings as s } from '../strings.ts'
-import { remoteCode } from '../remote.ts'
+import { localTime, Popup } from './Popup.tsx'
 import { labels as l } from './options.ts'
 
 type Client = Viewer['media']['client']
@@ -26,7 +26,7 @@ function useLogins(client: Client) {
 }
 
 function LoginRow({ login, confirm }: { login: Login; confirm: () => void }) {
-  const date = new Date(login.last_seen_at * 1000).toLocaleString(document.documentElement.lang)
+  const date = localTime(login.last_seen_at)
   return <section data-row="login">
     <strong>{description(login)}<small>{l.seen} · {date}</small></strong>
     {login.is_current ? <span>{l.current}</span> : <button onClick={confirm}>{s.signOut}</button>}
@@ -51,14 +51,6 @@ function List({ client, close }: { client: Client; close: () => void }) {
   }
   useLayoutEffect(() => {
     back.current?.focus()
-    const handle = (event: KeyboardEvent) => {
-      if (![27, 461, 10009].includes(remoteCode(event))) return
-      event.preventDefault()
-      event.stopImmediatePropagation()
-      if (!event.repeat) dismiss()
-    }
-    document.addEventListener('keydown', handle, true)
-    return () => { document.removeEventListener('keydown', handle, true) }
   }, [target, busy, failed])
   async function signOut() {
     if (busy || !target) return
@@ -74,7 +66,7 @@ function List({ client, close }: { client: Client; close: () => void }) {
   return <div class="panel">
     <h2>{target ? `${s.signOut} · ${description(target)}?` : l.sessions}</h2>
     <div data-row="sessions">
-      <button ref={back} onClick={dismiss}>{target ? s.cancel : s.back}</button>
+      <button data-dismiss ref={back} onClick={dismiss}>{target ? s.cancel : s.back}</button>
       {target && <button aria-busy={busy} onClick={() => { void signOut() }}>{busy ? s.working : s.signOut}</button>}
       {failed && <button onClick={reload}>{s.retry}</button>}
     </div>
@@ -84,24 +76,5 @@ function List({ client, close }: { client: Client; close: () => void }) {
 }
 
 export function Sessions({ viewer }: { viewer: Viewer }) {
-  const [open, show] = useState(false)
-  const trigger = useRef<HTMLButtonElement>(null)
-  const popup = useRef<HTMLDialogElement>(null)
-  useLayoutEffect(() => {
-    if (open) {
-      popup.current?.showModal()
-      popup.current?.querySelector<HTMLButtonElement>('button')?.focus()
-    }
-  }, [open])
-  function close() {
-    popup.current?.close()
-    show(false)
-    trigger.current?.focus()
-  }
-  return <>
-    <button ref={trigger} aria-haspopup="dialog" onClick={() => { show(true) }}>{l.sessions}</button>
-    {open && <dialog class="sessions" aria-label={l.sessions} ref={popup} onCancel={close}>
-      <List client={viewer.media.client} close={close} />
-    </dialog>}
-  </>
+  return <Popup label={l.sessions}>{close => <List client={viewer.media.client} close={close} />}</Popup>
 }

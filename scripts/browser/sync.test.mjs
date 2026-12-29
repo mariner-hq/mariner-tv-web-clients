@@ -1,6 +1,34 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { player } from './playback.mjs'
+import { movie, respond } from './catalog.mjs'
+
+await test('clearing progress confirms with Cancel focused and fences the observed viewer and revision', async t => {
+  const { page, item } = await player(t)
+  await respond(page, 'items/m', movie({ position_seconds: 45, duration_seconds: 120 }))
+  const writes = []
+  const snapshot = { viewer_id: 'viewer', version: 1, transport_read_only: true, revision: 3, outcome: 'current',
+    state: { position_seconds: 45, duration_seconds: 120, completed: false } }
+  await page.route(`${item}/playback-sync`, route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: snapshot })
+    writes.push(route.request().postDataJSON())
+    return route.fulfill({ json: { ...snapshot, revision: 4, outcome: 'applied', state: null } })
+  })
+  await page.reload()
+  await page.getByText('Details', { exact: true }).click()
+  await page.locator('[data-key=clear]').click()
+  await page.locator('dialog button:focus').filter({ hasText: 'Cancel' }).waitFor()
+  await page.keyboard.press('Escape')
+  await page.locator('[data-key=clear]:focus').waitFor()
+  assert.equal(writes.length, 0)
+  for (const key of ['Enter', 'ArrowRight', 'Enter']) await page.keyboard.press(key)
+  await page.locator('[data-key=play]:focus').filter({ hasText: 'Play' }).waitFor()
+  assert.equal(await page.locator('.detail progress').count(), 0)
+  assert.equal(writes.length, 1)
+  assert.equal(writes[0].intent, 'reset')
+  assert.equal(writes[0].base_revision, 3)
+  assert.equal(writes[0].expected_viewer, 'viewer')
+})
 
 await test('one sync launch spans seeks, advances revisions and stops saving on conflict', async t => {
   const { page, item } = await player(t)

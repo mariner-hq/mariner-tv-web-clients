@@ -4,6 +4,47 @@ import { home, movie, listing, respond } from './catalog.mjs'
 import { screen, server, withSession } from './fixtures.mjs'
 import { player } from './playback.mjs'
 
+await test('a library starts one next-page read near the end and shares it with Page Down', async t => {
+  const page = await screen(t)
+  await respond(page, 'home', home())
+  const cards = Array.from({ length: 24 }, (_, i) => ({ kind: 'movie', item: movie({ id: `m${i}` }) }))
+  await respond(page, 'libraries/films/items?offset=0&limit=24', listing(cards, 0, 25))
+  const pending = Promise.withResolvers()
+  let requests = 0
+  await page.route(`${server}/api/v1/libraries/films/items?offset=24&limit=24`, route => {
+    requests++
+    pending.resolve(route)
+  })
+  await withSession(page)
+  await page.locator('[data-row=libraries] button').click()
+  await page.locator('.tile:focus').waitFor()
+  assert.equal(requests, 0)
+  await page.locator('.tile').last().focus()
+  const request = await pending.promise
+  await page.keyboard.press('PageDown')
+  await request.fulfill({ json: listing([{ kind: 'movie', item: movie() }], 24, 25) })
+  await page.locator('[data-key="item:m"]:focus').waitFor()
+  assert.equal(requests, 1)
+})
+
+await test('Home restores immediately while revalidating and a late response respects navigation focus', async t => {
+  const page = await screen(t)
+  await respond(page, 'home', home())
+  await respond(page, 'items/m', movie())
+  await withSession(page)
+  await page.getByText('Details', { exact: true }).click()
+  await page.locator('.detail').waitFor()
+  const pending = Promise.withResolvers()
+  await page.route(`${server}/api/v1/home`, route => { pending.resolve(route) })
+  await page.keyboard.press('Escape')
+  const request = await pending.promise
+  await page.locator('[data-row=spotlight] :focus').waitFor()
+  await page.getByRole('button', { name: 'Search', exact: true }).focus()
+  await request.fulfill({ json: home({ continue_watching: [movie({ title: 'Updated', position_seconds: 24, duration_seconds: 100 })] }) })
+  await page.getByRole('heading', { name: 'Updated' }).first().waitFor()
+  await page.locator('nav button:focus').filter({ hasText: 'Search' }).waitFor()
+})
+
 await test('a late restart preference keeps explicit Resume available', async t => {
   const { page, log } = await player(t)
   const pending = Promise.withResolvers()

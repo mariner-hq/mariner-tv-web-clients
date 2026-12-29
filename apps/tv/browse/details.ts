@@ -54,10 +54,10 @@ function metadata(data: Details | Show, runtime: number | null | undefined, cred
     ...credits.genres.map(genre => genre.name)].filter(Boolean).join(' · ')
 }
 
-function movieGenre(item: Awaited<ReturnType<Catalog['item']>>) {
-  if (item.season_id || item.episode_number != null || item.season_number != null ||
+function recommendations(item: Awaited<ReturnType<Catalog['item']>>) {
+  if (item.missing_since != null || item.season_id || item.episode_number != null || item.season_number != null ||
     item.album_id || item.track_number != null) return
-  return item.genres.find(genre => genre.id)?.id
+  return { id: item.id, genre: item.genres.find(genre => genre.id)?.id ?? undefined }
 }
 
 export async function details(api: Catalog, { id, kind }: Target, offset: number): Promise<View> {
@@ -65,8 +65,8 @@ export async function details(api: Catalog, { id, kind }: Target, offset: number
     const item = await api.item(id)
     const view: View = { hero: itemCard(item), rows: related(item), favorite: item.favorited,
       credits: metadata(item, item.runtime, item) }
-    const genre = movieGenre(item)
-    if (genre) view.relatedGenre = genre
+    const seed = recommendations(item)
+    if (seed) view.related = seed
     if (item.season_id) view.parent = { kind: 'season', id: item.season_id, title: item.show_title || s.season }
     return view
   }

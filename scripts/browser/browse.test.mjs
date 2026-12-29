@@ -16,7 +16,7 @@ await test('Back finds a reordered card, even when it also occupies the spotligh
   await page.getByText('Add to favorites').waitFor()
   await respond(page, 'home', home({ continue_watching: home().continue_watching.reverse() }))
   await page.keyboard.press('Escape')
-  await page.locator('.tile:focus').waitFor()
+  await page.locator('.tile').nth(1).and(page.locator('[data-key="item:m"]:focus')).waitFor()
   assert.equal(await page.locator('.tile').nth(1).getAttribute('data-key'), 'item:m')
   assert.equal(await page.locator(':focus').getAttribute('data-key'), 'item:m')
 })

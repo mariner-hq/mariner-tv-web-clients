@@ -37,23 +37,24 @@ function useStream(api: Playback, selection: Selection, video: HTMLVideoElement 
   const [failed, fail] = useState(false)
   const [quality, update] = useState<Quality>()
   const [bitmap, burn] = useState<string>()
+  const [audio, select] = useState<number>()
   const launch = useLaunch(api, selection)
   const preferred = useRef<string | undefined>(undefined)
   useLayoutEffect(() => {
     if (!video || failed) return
-    const stop = attach(api, video, selection.id, launch.position(request.at), bitmap, setStream,
+    const stop = attach(api, video, selection.id, launch.position(request.at), bitmap, audio, setStream,
       () => { fail(true) }, { preferred, update })
     return () => {
       stop()
       update(undefined)
       setStream(undefined)
     }
-  }, [api, selection, video, request, failed, bitmap])
+  }, [api, selection, video, request, failed, bitmap, audio])
   function reload(at?: number) {
     fail(false)
     start(at === undefined ? {} : { at })
   }
-  return { stream, failed, reload, fail, requested: request.at, quality, bitmap, burn, launch }
+  return { stream, failed, reload, fail, requested: request.at, quality, bitmap, burn, launch, audio, select }
 }
 
 function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, source: ReturnType<typeof useStream>) {
@@ -131,6 +132,12 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
     source.burn(track)
     reload(stream ? position : source.requested)
   }
+  function selectAudio(index?: number) {
+    if (source.audio === index) return
+    source.select(index)
+    reload(stream ? position : source.requested)
+  }
   return { stream, position, duration, warning, failed, ended, seek, retry, restart, quality: source.quality,
+    audio: source.audio, selectAudio,
     bitmap: source.bitmap, subtitles }
 }

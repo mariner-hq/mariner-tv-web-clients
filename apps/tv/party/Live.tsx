@@ -1,9 +1,8 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { clock } from '../../../packages/playback/index.ts'
+import { useLayoutEffect, useMemo, useState } from 'preact/hooks'
 import type { Control, Parties, Room, Timeline } from '../api/party.ts'
 import type { Playback } from '../api/playback.ts'
-import { Drawer } from '../player/Drawer.tsx'
-import { Transport } from '../player/Transport.tsx'
+import { Chat } from './Chat.tsx'
+import { Timeline as Scrubber, Transport } from '../player/Transport.tsx'
 import { Captions } from '../player/Captions.tsx'
 import { labels as controlsText } from '../player/strings.ts'
 import { attachParty } from '../player/hls.ts'
@@ -70,6 +69,7 @@ function useRemote(props: Props, position: () => number, pinned: boolean) {
   const reveal = () => { hide(false); wake(Date.now()) }
   const { api, room, timeline, close } = props
   function send(body: Control) {
+    if (props.offline) return
     fail(false)
     void api.control(room.id, body).catch(() => { fail(true) })
   }
@@ -79,13 +79,13 @@ function useRemote(props: Props, position: () => number, pinned: boolean) {
   }
   useLayoutEffect(() => mediaKeys(window), [])
   useLayoutEffect(() => {
-    if (pinned || failed || !timeline.playing) {
+    if (pinned || props.offline || failed || !timeline.playing) {
       hide(false)
       return
     }
     const timer = window.setTimeout(() => { hide(true) }, 3500)
     return () => { window.clearTimeout(timer) }
-  }, [pinned, failed, activity, timeline.playing])
+  }, [pinned, props.offline, failed, activity, timeline.playing])
   useLayoutEffect(() => {
     const actions = new Map<number, () => void>([
       [415, () => { send({ action: 'play' }) }], [19, () => { send({ action: 'pause' }) }],
@@ -94,50 +94,23 @@ function useRemote(props: Props, position: () => number, pinned: boolean) {
     if (hidden) actions.set(13, toggle)
     function key(event: KeyboardEvent) {
       reveal()
-      if (event.target instanceof HTMLInputElement) return
+      if (event.target instanceof HTMLInputElement || (event.target instanceof Element && event.target.closest('dialog'))) return
       const action = actions.get(remoteCode(event))
       if (!action) return
       event.preventDefault()
+      event.stopImmediatePropagation()
       if (!event.repeat) action()
     }
     document.addEventListener('keydown', key, true)
     return () => { document.removeEventListener('keydown', key, true) }
   })
-  return { hidden, reveal, toggle, seek, failed }
+  const jump = (position: number) => { send({ action: 'seek', position }) }
+  return { hidden, reveal, toggle, seek, jump, failed }
 }
 
-function Chat({ api, room, pin }: Props & { pin: (value: boolean) => void }) {
-  const [text, edit] = useState('')
-  const [failed, fail] = useState(false)
-  const [busy, wait] = useState(false)
-  const log = useRef<HTMLDivElement>(null)
-  const l = labels()
-  async function send() {
-    if (!text.trim() || busy) return
-    wait(true)
-    fail(false)
-    try {
-      await api.chat(room.id, text.trim())
-      edit('')
-    } catch { fail(true) } finally { wait(false) }
-  }
-  useLayoutEffect(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight
-  })
-  return <Drawer icon="playlist" title={l.chat} label={l.chat} pin={pin}>{() => <>
-    <div role="log" class="party-log" ref={log}>
-      {room.recent_chat.map(entry => <p key={entry.id}><b>{entry.display_name}</b>: {entry.body}</p>)}
-    </div>
-    <form onSubmit={event => { event.preventDefault(); void send() }}>
-      <div data-row="message"><input aria-label={l.chat} value={text} readOnly={busy}
-        onInput={event => { edit(event.currentTarget.value) }} /></div>
-      <div data-row="send"><button>{busy ? s.working : l.send}</button></div>
-    </form>
-    {failed && <p role="alert">{s.updateFailed}</p>}
-  </>}</Drawer>
-}
-
-function Heading({ room, timeline, position }: Props & { position: () => number }) {
+function Heading({ room, media, timeline, position, seek, scrub }: Props & {
+  position: () => number; seek: (time: number) => void; scrub: (value: boolean) => void
+}) {
   const [, tick] = useState(0)
   useLayoutEffect(() => {
     if (!timeline.playing) return
@@ -148,10 +121,7 @@ function Heading({ room, timeline, position }: Props & { position: () => number 
   const time = Math.min(duration, position())
   return <>
     <h1>{room.item_title}</h1>
-    <div class="timeline" data-row="time">{clock(time)}
-      <div><div class="played" style={{ width: `${String(duration ? time * 100 / duration : 0)}%` }} /></div>
-      {clock(duration)}
-    </div>
+    <Scrubber api={media} id={room.item_id} position={time} duration={duration} chapters={[]} seek={seek} scrub={scrub} />
     {timeline.paused_by && <p>{s.pause} · {timeline.paused_by.display_name}</p>}
   </>
 }
@@ -185,9 +155,10 @@ function PlaybackButtons({ playing, controls }: { playing: boolean; controls: Re
 
 export function Live(props: Props) {
   const { timeline, contrast, offline } = props
-  const [chat, pin] = useState(false)
+  const [drawer, pin] = useState(false)
+  const [scrubbing, scrub] = useState(false)
   const stream = useStream(props)
-  const controls = useRemote(props, stream.position, chat || stream.failed || offline)
+  const controls = useRemote(props, stream.position, drawer || scrubbing || stream.failed)
   const l = labels()
   useLayoutEffect(() => {
     if (!controls.hidden) document.querySelector<HTMLButtonElement>('.hud button')?.focus()
@@ -195,7 +166,7 @@ export function Live(props: Props) {
   return <main class={contrast ? 'player contrast' : 'player'} onMouseMove={controls.reveal}>
     <video ref={stream.bind} playsInline onClick={controls.toggle} />
     <section class={controls.hidden ? 'hud quiet' : 'hud'}>
-      <Heading {...props} position={stream.position} />
+      {!controls.hidden && <Heading {...props} position={stream.position} seek={controls.jump} scrub={scrub} />}
       {offline && <p role="status">{l.reconnect}</p>}
       {controls.failed && <p role="alert">{s.updateFailed}</p>}
       {stream.failed && <p role="alert">{s.streamFailed}</p>}

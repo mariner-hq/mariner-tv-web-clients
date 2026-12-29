@@ -1,13 +1,14 @@
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { resumePoint } from '../../../packages/playback/index.ts'
 import { pageSize } from '../api/catalog.ts'
 import { strings as s } from '../strings.ts'
 import { Icon } from '../Icon.tsx'
 import { cardId, type View } from './cards.ts'
 import { Content } from './Content.tsx'
-import { focusPage, turnPage } from './focus.ts'
+import { currentFocus, focusPage, turnPage } from './focus.ts'
 import type { Navigation } from './navigation.ts'
 import { loadPage, type Route } from './pages.ts'
+import { useNextPage } from './useNextPage.ts'
 import { Paging, Toolbar } from './Toolbar.tsx'
 import { PersonHeader, RelatedTitles } from './People.tsx'
 import type { Viewer } from './viewer.ts'
@@ -18,18 +19,16 @@ function usePage(viewer: Viewer, nav: Navigation) {
   const { route } = nav.current
   const [view, setView] = useState(() => viewer.pages.get(route))
   const [failed, setFailed] = useState(false)
-  const [loading, setLoading] = useState(!view)
-  useEffect(() => {
+  const [loading, setLoading] = useState(!view || route.destination.kind === 'home')
+  useLayoutEffect(() => {
     if (!loading) return
     let active = true
-    const revision = viewer.media.client.revision()
-    void loadPage(viewer, route).then(data => {
+    void viewer.pages.load(route, () => loadPage(viewer, route)).then(data => {
       if (!active) return
       if (route.offset && data.total !== undefined && route.offset >= data.total) {
         nav.replace({ ...route, offset: Math.max(0, Math.floor((data.total - 1) / pageSize) * pageSize) })
         return
       }
-      viewer.pages.remember(route, data, revision)
       setView(data)
       setLoading(false)
     }, () => {
@@ -58,7 +57,7 @@ function usePosition({ view, nav, viewer }: Props & { view: View }) {
   const { focus } = nav.current
   const [result, setState] = useState<{ state: Awaited<ReturnType<Viewer['media']['state']>>; time: number }>()
   const hero = view.hero
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (hero?.kind !== 'item' || hero.unavailable) return
     let active = true
     void viewer.media.state(hero.id).then(value => {
@@ -73,7 +72,11 @@ function usePosition({ view, nav, viewer }: Props & { view: View }) {
       focusPage(focus)
     }
   }, [position, focus])
-  return { resumeSeconds: position, duration: state?.duration_seconds, watched: !!state?.completed, checked: result?.time }
+  const reset = state && 'reset' in state ? async () => {
+    await state.reset()
+    setState({ state: undefined, time: Date.now() })
+  } : undefined
+  return { resumeSeconds: position, duration: state?.duration_seconds, watched: !!state?.completed, checked: result?.time, reset }
 }
 
 function Media(props: Props & { view: View }) {
@@ -101,7 +104,7 @@ function Results(props: Props & { view: View }) {
     </div>}
     {!!view.total && !view.hero && route.destination.kind !== 'person' && <small class="count">{view.total} {s.results}</small>}
     <Media {...props} />
-    {view.relatedGenre && <RelatedTitles api={viewer.catalog} view={view} nav={nav} />}
+    {view.related && <RelatedTitles api={viewer.catalog} view={view} nav={nav} />}
     {!view.hero && !view.rows.length && <p>{emptyMessage(route)}</p>}
     {view.total !== undefined && <Paging nav={nav} total={view.total} />}
   </>
@@ -114,17 +117,26 @@ function Heading({ nav, viewer, view }: Props & { view: View | undefined }) {
   return <h1>{'title' in destination ? destination.title : s[destination.kind]}</h1>
 }
 
+function place(previous: Navigation['current']['focus'], view: View | undefined, failed: boolean) {
+  if (failed) focusPage({ row: 'refresh', item: 'retry' })
+  else if (!previous && !view?.hero && view?.rows[0]?.cards.length) {
+    focusPage({ row: view.rows[0].id, item: '' })
+  } else focusPage(previous)
+}
+
 export function Page({ nav, viewer }: Props) {
   const { focus } = nav.current
   const { view, failed, loading, refresh } = usePage(viewer, nav)
+  const placed = useRef(false)
   useLayoutEffect(() => {
-    if (loading || nav.account) return
-    if (failed) focusPage({ row: 'refresh', item: 'retry' })
-    else if (!focus && !view?.hero && view?.rows[0]?.cards.length) {
-      focusPage({ row: view.rows[0].id, item: '' })
-    } else focusPage(focus)
+    if ((loading && !view) || nav.account) return
+    if (placed.current && document.activeElement?.closest('nav')) return
+    const previous = placed.current ? currentFocus() ?? focus : focus
+    placed.current = true
+    place(previous, view, failed)
   }, [view, focus, loading, failed])
-  return <article onFocusIn={nav.track} onKeyDown={event => { turnPage(nav, view, event) }}>
+  const warm = useNextPage(nav.current.route, view, viewer)
+  return <article onFocusIn={event => { nav.track(); warm(event.target) }} onKeyDown={event => { turnPage(nav, view, event) }}>
     <Heading nav={nav} viewer={viewer} view={view} />
     <Toolbar nav={nav} viewer={viewer} />
     {view && <Results key={view.hero?.id} view={view} nav={nav} viewer={viewer} />}

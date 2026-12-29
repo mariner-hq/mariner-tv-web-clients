@@ -34,7 +34,7 @@ export function libraryCard(group: Feed['libraries'][number]): Card {
 }
 
 export interface View {
-  relatedGenre?: string
+  related?: { id: string; genre: string | undefined }
   seasons?: string[]
   firstEpisode?: Card
   hero?: Card

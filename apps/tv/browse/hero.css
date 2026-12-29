@@ -1,0 +1,55 @@
+.hero { position: relative; height: 48vh; display: flex; align-items: center; margin-right: -5vw }
+.hero.detail { min-height: 57vh; height: auto }
+.backdrop {
+  position: absolute; right: 0; top: -8vh; width: 76vw; height: calc(100% + 20vh);
+  object-fit: cover; object-position: 50% 30%;
+}
+.backdrop[src="logo.svg"] { opacity: 0 }
+.backdrop.missing, .backdrop.vertical { object-fit: contain; padding: 9vh 7vw 12vh 37vw }
+.backdrop.missing { opacity: .24; background: radial-gradient(ellipse at center, #14b8a6, transparent 70%) content-box }
+.hero::after {
+  content: ""; position: absolute; top: -16vh; bottom: -12vh; left: -5vw; right: 0;
+  background:
+    linear-gradient(0deg, var(--surface) 1%, rgba(9,15,23,.85) 13%, transparent 42%),
+    linear-gradient(90deg, var(--surface) 24%, rgba(9,15,23,.87) 38%, rgba(9,15,23,.67) 52%, transparent 76%),
+    linear-gradient(var(--surface) 8vh, rgba(3,10,19,.75) 15vh, transparent 30vh);
+  pointer-events: none;
+}
+.contrast .hero::after {
+  background: linear-gradient(90deg, black 63%, transparent 84%), linear-gradient(black 19%, transparent 35%, transparent 65%, black 92%);
+}
+.summary { z-index: 1; position: relative; width: 57%; padding: .55rem 0; word-break: break-word; text-shadow: 0 .08rem .3rem #050a11 }
+.summary p, .summary small, .summary h1, .summary strong, .tile b, .tile small, .browse h2, .eyebrow {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.summary h1 { margin: .32rem 0 .45rem; font-size: 2.65rem; letter-spacing: -.025em; line-height: 1.12; text-align: left }
+.summary h1.long { font-size: 2.05rem }
+.summary p { margin: .55rem 0; font-size: .96rem; color: #eef2f6; max-width: 31rem; text-align: left }
+.summary strong, .summary small { font-size: .88rem; color: #cbd7e7; max-width: 32rem }
+.summary strong { font-weight: 600; line-height: 1.4 }
+.summary small { font-variant-numeric: tabular-nums }
+.detail .summary p { -webkit-line-clamp: 4; margin: .65rem 0 }
+.detail .summary h1, .detail .summary strong { -webkit-line-clamp: 3 }
+.detail .summary small { margin-top: .35rem }
+.summary [role=alert] { color: #ffccad }
+.contrast [role=alert] { color: white }
+.eyebrow { font-weight: 600; color: var(--accent); letter-spacing: .11em; font-size: .76rem; text-transform: uppercase }
+.eyebrow::before { content: ""; display: inline-block; vertical-align: middle; width: 1.35rem; height: .11rem; margin-right: .6rem; background: currentColor }
+[data-row=spotlight], [data-row=organize] { display: flex; flex-wrap: wrap }
+.summary button { margin: .88rem .74rem 0 0; padding: .64rem 1.05rem; font-size: .93rem; border-radius: 2rem; border-color: transparent }
+.summary button:not(.play):not(:focus) { background: rgba(43,56,73,.92); color: var(--foam); border-color: rgba(255,255,255,.13) }
+.summary [data-key=favorite][aria-pressed=true] .icon, .heart .icon { fill: currentColor }
+.summary [data-row=organize] button { font-size: .87rem; padding: .5rem .85rem }
+.summary [data-row=organize] button:not(:focus) { background: rgba(9,15,23,.72); color: #d5dfe9; border-color: #66717e }
+.contrast .summary button:not(:focus):not(.play) { border-color: white; background: black; color: white }
+.detail .summary { width: 61% }
+.hero:not(.detail) .summary p { margin: .5rem 0; max-width: 91% }
+.hero:not(.detail) .summary strong { -webkit-line-clamp: 1 }
+.summary progress { max-width: 24rem; height: .23rem; border-radius: .2rem; overflow: hidden }
+.hero + section { position: relative }
+.summary .play { background: var(--foam); color: #0b1220; font-weight: 700; min-width: 6.5rem }
+.summary .play:focus { background: var(--accent) }
+.synopsis { width: 65vw; background: var(--card); color: var(--ink); border: .08rem solid var(--edge); border-radius: 1rem; padding: 1.5rem 2rem }
+.synopsis::backdrop { background: rgba(0,0,0,.8) }
+.synopsis h2 { margin-top: 0 }
+.detail .synopsis p { display: block; max-width: none; max-height: 45vh; overflow-y: auto; line-height: 1.6; white-space: pre-wrap }

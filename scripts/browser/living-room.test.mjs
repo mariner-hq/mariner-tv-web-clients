@@ -29,8 +29,8 @@ await test('Home library shortcuts support title filtering and fast paging witho
   await page.keyboard.press('PageDown')
   await result(page, 2)
   await page.keyboard.press('PageUp')
-  await result(page, 3)
-  assert.deepEqual(requests.map(body => body.offset), [0, 24, 0])
+  await result(page, 1)
+  assert.deepEqual(requests.map(body => body.offset), [0, 24])
   for (const body of requests) {
     assert.deepEqual(body.scope, { kind: 'library', id: 'films' })
     assert.deepEqual(body.filter.children, [{ kind: 'clause', field: 'title', operator: 'contains',

@@ -35,7 +35,9 @@ within it. Page Up and Page Down move between result pages on keyboards.
 
 Search by title or person, browse genres, and follow cast and crew credits
 to other titles. Filter People by role or sort by name, credit count or
-latest credit. Movies can show related titles from a shared genre.
+latest credit. Movies show related titles ranked by the server, with a
+genre fallback on older servers. **Media info** shows the source format,
+resolution, audio tracks and subtitles when available.
 Filter libraries by year, watch status or favorites. Switching tabs
 keeps your place during the session. Select the current tab to return to
 its first screen.
@@ -47,7 +49,8 @@ cannot edit remain available to browse.
 
 Play or resume video through Mariner's HLS service. Press Up from the
 player controls to scrub, Left or Right to preview a position, and Select
-to jump. Press Down from the playback buttons to change speed or choose
+to jump. The timeline shows chapter names and preview images when available.
+Press Down from the playback buttons to change speed or choose
 from the stream's available quality levels. Auto lets the player adjust
 quality as bandwidth changes. Back closes an open menu or stops playback.
 Choose a text subtitle track and adjust size, color and timing for the
@@ -58,7 +61,8 @@ Series and season pages offer the matching episode
 from Continue Watching or Up Next, falling back to the first available
 episode for a new series. When enabled in viewer preferences,
 autoplay offers a countdown at the end of an episode. Press Back to cancel.
-Open your profile to edit your display name, see viewing statistics or
+Open your profile to edit your display name, manage linked devices,
+review your playback activity, see viewing statistics or
 change playback, subtitle and Home preferences. Choose English, Spanish,
 French, German, Portuguese or Arabic. Save each changed setting individually.
 Reset restores the server default for that setting across devices.
@@ -67,11 +71,16 @@ Choose **Watch Together** on a movie or episode to create a party, or
 join one from **Search → Watch Together**. Mark yourself ready in the lobby.
 Once at least two viewers are present and everyone is ready, select **Start**.
 Play, pause and seeking affect the group. Text subtitles are local to your TV.
-Open **Chat** during playback or press Back from the controls to leave.
+Open **Chat** during playback to send a message or reaction. Press Back
+from the controls to leave.
 
 Playback requires Media Source Extensions and a
-server capable of starting HLS sessions. Direct play and alternate audio
-are still pending. On servers with playback sync, an older player stops
+server capable of starting HLS sessions. In solo playback, **Audio**
+appears for titles with multiple tracks on servers that advertise HLS
+audio selection. Changing tracks restarts the stream at your current position.
+On servers with playback sync, **Clear viewing progress** removes a movie
+or episode's resume point and watched status while keeping lifetime statistics.
+Direct play is pending. On servers with playback sync, an older player stops
 saving progress when a newer session takes over.
 
 Neither app is available in stores.

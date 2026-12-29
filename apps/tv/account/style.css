@@ -10,7 +10,10 @@
 .account [data-row=name] input { margin: 0 .8rem; width: 20rem }
 .account [data-row] { display: flex; align-items: center }
 .account h2 { margin-top: .8rem }
-.account h3 { margin: 1.3rem 0 .45rem; color: var(--accent); font-size: 1.1rem }
+.account h3 {
+  margin: 1rem 0 0; padding: .5rem .65rem; color: var(--accent); font-size: 1.1rem;
+  position: sticky; top: 0; z-index: 1; background: var(--surface);
+}
 .account section { border-top: .08rem solid var(--edge); padding: .85rem .65rem }
 .account section:focus-within { background: var(--card) }
 .account section button { padding: .58rem .85rem; flex-shrink: 0 }
@@ -22,7 +25,22 @@
 .account [aria-disabled=true]:not(:focus) { color: var(--muted); background: transparent }
 .account [data-row=retry] button { margin-left: 1rem }
 .account [data-row=account] button:last-child { margin-left: auto }
-.account [data-row=account] > button { padding: .65rem .85rem; font-size: .92rem }
-.account .sessions { background: transparent; color: var(--ink); width: 65vw; max-height: 82vh; border: 0 }
+.account [data-row=account] > button { padding: .65rem .62rem; font-size: .9rem; min-width: 0; overflow-wrap: break-word }
+.account .sessions { background: transparent; color: var(--ink); width: 78vw; max-height: 82vh; border: 0 }
 .account .sessions::backdrop { background: rgba(3,8,15,.88) }
 .account .sessions [data-row=sessions] { margin-bottom: 1.1rem }
+.account .persona { display: flex; align-items: center; margin-bottom: 1.3rem }
+.account .persona h2 { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.account .persona div, .account strong { min-width: 0 }
+.account .persona b {
+  display: block; flex: none; width: 3.6rem; line-height: 3.6rem; border-radius: 50%; text-align: center;
+  margin: 0 1rem 0 0; color: var(--accent); background: var(--card); border: .09rem solid var(--accent); font-size: 1.35rem;
+}
+[dir=rtl] .account .persona b { margin: 0 0 0 1rem }
+.account .sessions h2 { margin: 0 0 1.2rem }
+.account .sessions strong { display: block; overflow-wrap: break-word }
+.account .sessions strong b { color: var(--accent) }
+.account .sessions input { min-width: 0 }
+.account [data-row=activity] strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.account section:focus-within { border-radius: .55rem; border-color: transparent }
+.account section:focus-within output { color: var(--accent); font-weight: 600 }

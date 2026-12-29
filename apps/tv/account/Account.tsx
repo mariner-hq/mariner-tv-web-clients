@@ -6,6 +6,8 @@ import { strings as s } from '../strings.ts'
 import { controls, labels as l, type Option } from './options.ts'
 import { Identity, type IdentityProps } from './Identity.tsx'
 import { Sessions } from './Sessions.tsx'
+import { Activity } from './Activity.tsx'
+import { Devices } from './Devices.tsx'
 
 interface Props extends IdentityProps {
   origin: string
@@ -79,21 +81,21 @@ function ProfileSettings({ viewer, nav }: Pick<Props, 'viewer' | 'nav'>) {
   if (!rows.length) return <p>{s.unavailable}</p>
   return <>
     <p>{l.note}</p>
-    {rows.map((row, i) => {
-      const heading = group(row.pref.key)
-      return <div key={row.pref.key}>
-        {heading && heading !== group(rows[i - 1]?.pref.key) && <h3>{heading}</h3>}
-        <Setting row={row} nav={nav} viewer={viewer} />
+    {['interface', 'playback', 'subtitles', 'home'].map(group => {
+      const settings = rows.filter(row => row.pref.key.startsWith(`${group}.`))
+      if (!settings.length) return null
+      return <div key={group} class="preferences">
+        {group !== 'interface' && <h3>{heading(group)}</h3>}
+        {settings.map(row => <Setting key={row.pref.key} row={row} nav={nav} viewer={viewer} />)}
       </div>
     })}
   </>
 }
 
-function group(key?: string) {
-  if (key?.startsWith('playback.')) return l.playback
-  if (key?.startsWith('subtitles.')) return s.captions
-  if (key?.startsWith('home.')) return s.home
-  return ''
+function heading(group: string) {
+  if (group === 'playback') return l.playback
+  if (group === 'subtitles') return s.captions
+  return s.home
 }
 
 function reveal(panel: HTMLElement, target: EventTarget | null) {
@@ -111,7 +113,7 @@ function reveal(panel: HTMLElement, target: EventTarget | null) {
     return
   }
   const box = section.getBoundingClientRect()
-  const margin = panel.clientHeight * .08
+  const margin = panel.clientHeight * .1
   if (box.top < margin) panel.scrollTop += box.top - margin
   else if (box.bottom > panel.clientHeight - margin) panel.scrollTop += box.bottom - panel.clientHeight + margin
 }
@@ -132,17 +134,27 @@ export function Account(props: Props) {
     onMouseDown={() => { keyboard.current = false }}
     onFocusIn={event => { if (keyboard.current) reveal(event.currentTarget, event.target) }}>
     <div class="panel">
+      <header class="persona">
+        <b aria-hidden="true">{initials(props.profile.display_name)}</b>
+        <div><h2>{l.title} · {props.profile.display_name}</h2>
+          <small>Mariner {document.documentElement.dataset.version} · {origin}</small>
+        </div>
+      </header>
       <div data-row="account">
         <button onClick={nav.back}>{s.back}</button>
         <button onClick={toggle}>{contrast ? s.dark : s.contrast}</button>
         <button data-key="identity" aria-expanded={editing} onClick={() => { if (!nav.busy.current) edit(!editing) }}>{l.name}</button>
         <Sessions viewer={props.viewer} />
+        <Devices viewer={props.viewer} />
+        <Activity {...props} />
         <button onClick={() => { if (!nav.busy.current) signOut() }}>{s.signOut}</button>
       </div>
-      <small>Mariner {document.documentElement.dataset.version} · {origin}</small>
-      <h2>{l.title}</h2>
       <Identity {...props} editing={editing} close={() => { edit(false) }} />
       <ProfileSettings {...props} />
     </div>
   </div>
+}
+
+function initials(name: string) {
+  return name.trim().split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase() || 'M'
 }

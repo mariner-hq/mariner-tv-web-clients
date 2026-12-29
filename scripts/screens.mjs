@@ -15,6 +15,7 @@ const shared = new Map([
   [resolve('apps/tv/api/transport.ts'), 'RequestError,transport'],
   [resolve('apps/tv/api/session.ts'), 'authentication,logout'],
   [resolve('apps/tv/api/captions.ts'), 'captionTracks,captionBlob,primaryAudio'],
+  [resolve('apps/tv/api/technical.ts'), 'technical'],
   [resolve('packages/playback/index.ts'), 'clock,clampSeek,resumePoint'],
 ])
 
@@ -41,7 +42,8 @@ const shell = {
 }
 
 export async function screens(options) {
-  const entries = { Pairing: 'apps/tv/Pairing.tsx', Player: 'apps/tv/player/Player.tsx', Editor: 'apps/tv/browse/Editor.tsx',
+  const entries = { Discover: 'apps/tv/discovery/Discover.tsx',
+    Pairing: 'apps/tv/Pairing.tsx', Player: 'apps/tv/player/Player.tsx', Editor: 'apps/tv/browse/Editor.tsx',
     Account: 'apps/tv/account/Account.tsx', Party: 'apps/tv/party/Party.tsx' }
   for (const [name, entry] of Object.entries(entries)) {
     const result = await build({ ...options, entryPoints: [entry], globalName: `Mariner${name}`,

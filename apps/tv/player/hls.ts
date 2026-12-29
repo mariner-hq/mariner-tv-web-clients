@@ -159,7 +159,7 @@ export function attachParty(api: Playback, video: HTMLVideoElement, stream: Stre
 }
 
 export function attach(api: Playback, video: HTMLVideoElement, id: string, position: Promise<number>,
-  bitmap: string | undefined,
+  bitmap: string | undefined, audio: number | undefined,
   started: (stream: Stream) => void, failed: () => void, quality: QualityEvents) {
   const reader = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
   let session: Stream | undefined
@@ -170,7 +170,7 @@ export function attach(api: Playback, video: HTMLVideoElement, id: string, posit
   async function prepare(current: () => boolean) {
     const at = await position
     if (!current()) return
-    const stream = await api.start(id, at, reader, bitmap)
+    const stream = await api.start(id, at, reader, bitmap, audio)
     session = stream
     if (!current()) {
       release()

@@ -6,6 +6,8 @@ import { strings as s } from '../strings.ts'
 import { Rail } from './Rail.tsx'
 import { EpisodeAction } from './EpisodeAction.tsx'
 import { Synopsis } from './Synopsis.tsx'
+import { MediaInfo } from './MediaInfo.tsx'
+import { ClearProgress } from './ClearProgress.tsx'
 import { together } from '../party/title.ts'
 import type { Viewer } from './viewer.ts'
 import { clock } from '../../../packages/playback/index.ts'
@@ -20,6 +22,7 @@ interface Props {
   duration: number | undefined
   watched: boolean
   checked?: number | undefined
+  reset?: (() => Promise<void>) | undefined
   preview?: ((id: string) => void) | undefined
 }
 
@@ -49,9 +52,9 @@ function Favorite({ api, id, initial }: { api: Catalog; id: string; initial: boo
   </>
 }
 
-function Progress({ card, resumeSeconds, duration, watched }: HeroProps) {
+function Progress({ card, resumeSeconds, duration, watched, checked }: HeroProps) {
   if (watched) return null
-  const fraction = duration ? resumeSeconds / duration : card.fraction
+  const fraction = duration ? resumeSeconds / duration : checked ? 0 : card.fraction
   return fraction ? <progress aria-label={s.resume} value={fraction} max={1} /> : null
 }
 
@@ -79,7 +82,7 @@ function PartyAction({ nav, card }: Pick<HeroProps, 'nav' | 'card'>) {
   return <button data-key="party" onClick={() => { nav.together({ item: card.id }) }}>{together()}</button>
 }
 
-function Organize({ nav, card, view }: HeroProps) {
+function Organize({ nav, card, view, viewer }: HeroProps) {
   const { kind, id, title } = card
   const { parent } = nav
   const target = { kind, id, title }
@@ -94,16 +97,16 @@ function Organize({ nav, card, view }: HeroProps) {
     </button>}
     {card.overview && card.overview.length > 150 && <Synopsis title={title} text={card.overview} />}
     <PartyAction nav={nav} card={card} />
+    {kind === 'item' && <MediaInfo viewer={viewer} id={id} />}
   </div>
 }
 
 function Summary({ card, view }: HeroProps) {
   return <>
     {view.label && <span class="eyebrow">{view.label}</span>}
-    <h1>{card.title}</h1>
-    {card.caption && <strong>{card.caption}</strong>}
-    {card.overview && <p>{card.overview}</p>}
-    {view.credits && <small>{view.credits}</small>}
+    <h1 class={card.title.length > 30 ? 'long' : undefined} dir="auto">{card.title}</h1>
+    {(card.caption || view.credits) && <strong>{[card.caption, view.credits].filter(Boolean).join(' · ')}</strong>}
+    {card.overview && <p dir="auto">{card.overview}</p>}
   </>
 }
 
@@ -123,6 +126,7 @@ function Hero(props: HeroProps) {
         {view.favorite !== undefined && <Favorite key={String(view.favorite)} api={viewer.catalog} id={card.id} initial={view.favorite} />}
       </div>
       {!isSpotlight && <Organize {...props} />}
+      {!isSpotlight && props.reset && <ClearProgress reset={props.reset} />}
     </div>
   </section>
 }
@@ -130,7 +134,7 @@ function Hero(props: HeroProps) {
 function PlaybackLabel({ watched, resumeSeconds, duration }: Props) {
   if (watched) return <small><Icon name="check" />{s.watched}</small>
   if (!resumeSeconds || !duration) return null
-  return <small>{clock(resumeSeconds)} / {clock(duration)} · {Math.ceil((duration - resumeSeconds) / 60)} {s.minutes}</small>
+  return <small><bdi dir="ltr">{clock(resumeSeconds)} / {clock(duration)}</bdi> · {Math.ceil((duration - resumeSeconds) / 60)} {s.minutes}</small>
 }
 
 export function Content(props: Props) {

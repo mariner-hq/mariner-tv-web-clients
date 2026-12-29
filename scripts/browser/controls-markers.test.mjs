@@ -10,6 +10,32 @@ async function pauseAtResume(page) {
   await page.getByText('Play', { exact: true }).waitFor()
 }
 
+await test('Back cancels the chapter preview; long drawers page by remote without seeking', async t => {
+  const { page, log } = await player(t)
+  await respond(page, 'items/m/markers', { markers: Array.from({ length: 60 }, (_, i) => ({
+    kind: 'chapter', start_seconds: i * 2, title: `Scene ${i}`,
+  })) })
+  await pauseAtResume(page)
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('Home')
+  await page.keyboard.press('ArrowRight')
+  await page.locator('.seek-preview').getByText(/0:01 · Scene 0/).waitFor()
+  await page.keyboard.press('Escape')
+  await page.locator('.transport:focus').waitFor()
+  assert.equal(await page.locator('.seek-preview').count(), 0)
+  await page.getByRole('button', { name: 'Chapters' }).click()
+  const focused = page.locator('dialog button:focus')
+  await page.keyboard.press('ArrowRight')
+  assert.ok(Number((await focused.innerText()).split('Scene ')[1]) > 23)
+  await page.keyboard.press('End')
+  assert.match(await focused.innerText(), /Scene 59/)
+  assert.ok(await focused.evaluate(node => node.getBoundingClientRect().bottom < globalThis.innerHeight * .95))
+  await page.keyboard.press('Escape')
+  assert.equal(log.starts.length, 1)
+  await page.getByRole('button', { name: 'Next episode' }).focus()
+  await page.getByText('Night Sky', { exact: true }).waitFor()
+})
+
 await test('chapter drawer highlights the resumed chapter, restores focus and seeks in source time', async t => {
   const { page, log } = await player(t)
   await respond(page, 'items/m/markers', { markers: [

@@ -46,12 +46,12 @@ export function PersonHeader({ api, target, view }: { api: Catalog; target: Targ
 export function RelatedTitles({ api, view, nav }: { api: Catalog; view: View; nav: Navigation }) {
   const [cards, setCards] = useState<Card[]>([])
   useEffect(() => {
-    if (!view.relatedGenre) return
+    if (!view.related) return
     let active = true
-    void api.list('genre', view.relatedGenre, 0).then(page => {
+    void api.related(view.related.id, view.related.genre).then(page => {
       if (!active) return
       setCards(page.items.filter(entry => entry.kind !== 'music').map(entryCard)
-        .filter(card => card.id !== view.hero?.id).slice(0, 12))
+        .filter(card => card.id !== view.hero?.id).slice(0, 20))
     }).catch(() => undefined)
     return () => { active = false }
   }, [api, view])

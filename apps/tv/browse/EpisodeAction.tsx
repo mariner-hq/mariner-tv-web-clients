@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
+import { useLayoutEffect, useState } from 'preact/hooks'
 import { episodeAction } from './episode.ts'
 import { strings as s } from '../strings.ts'
 import { Icon } from '../Icon.tsx'
@@ -15,7 +15,7 @@ export function EpisodeAction({ viewer, nav, view }: Props) {
   useLayoutEffect(() => {
     if (!episode && document.activeElement === document.body) focusControl(document.querySelector<HTMLElement>('[data-key=save]'))
   }, [episode])
-  useEffect(() => {
+  useLayoutEffect(() => {
     const seasons = view.seasons
     if (!seasons?.length) return
     let active = true

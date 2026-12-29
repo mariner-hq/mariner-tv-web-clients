@@ -144,6 +144,38 @@ await test('an interrupted stream reconnects and restores the current party snap
   await page.locator('[data-key=party]:focus').waitFor()
 })
 
+await test('remote chat reads history, sends a reaction and retains an unsent draft', async t => {
+  const { page, detail } = await setup(t)
+  detail.state = 'live'
+  detail.transport = timeline(false)
+  detail.recent_chat = Array.from({ length: 50 }, (_, id) => ({ id, display_name: 'Sam', body: `Message ${id}` }))
+  await page.getByText('Search', { exact: true }).click()
+  await page.getByText('Watch Together').click()
+  await page.getByRole('button', { name: /Join .*Alex/ }).click()
+  const trigger = page.getByRole('button', { name: 'Chat', exact: true })
+  await trigger.click()
+  await page.locator('dialog input:focus').fill('Still writing')
+  const log = page.getByRole('log')
+  const bottom = await log.evaluate(node => node.scrollTop)
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('ArrowUp')
+  assert.ok(await log.evaluate(node => node.scrollTop) < bottom)
+  await page.keyboard.press('Enter')
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowRight')
+  const sent = page.waitForRequest(`${root}/group/chat`)
+  await page.keyboard.press('Enter')
+  assert.deepEqual((await sent).postDataJSON(), { kind: 'reaction', body: '🔥' })
+  await page.evaluate(() => globalThis.emit({
+    event: 'party.chat', message: { id: 50, kind: 'reaction', body: '🔥', display_name: 'Sam' },
+  }))
+  await log.getByText('🔥').waitFor()
+  assert.equal(await log.locator('p').count(), 50)
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Enter')
+  assert.equal(await page.getByRole('textbox').inputValue(), 'Still writing')
+})
+
 await test('joining an already paused room seeks relative to its anchor and routes media keys to the room', async t => {
   const { page, detail } = await setup(t)
   detail.state = 'live'
@@ -155,6 +187,13 @@ await test('joining an already paused room seeks relative to its anchor and rout
     const video = globalThis.document.querySelector('video')
     return video?.paused && video.readyState >= 2 && Math.abs(video.currentTime - 2) < 0.1
   })
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await page.getByRole('slider').inputValue(), '43')
+  const seek = page.waitForRequest(`${root}/group/control`)
+  await page.keyboard.press('Enter')
+  assert.deepEqual((await seek).postDataJSON(), { action: 'seek', position: 43 })
+  assert.equal(await page.getByRole('slider').inputValue(), '42')
   const play = page.waitForRequest(`${root}/group/control`)
   await page.evaluate(() => globalThis.document.dispatchEvent(
     new globalThis.KeyboardEvent('keydown', { keyCode: 415 })))

@@ -1,8 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { remoteCode } from '../remote.ts'
 import { strings as s } from '../strings.ts'
+import type { ComponentChildren } from 'preact'
 
-export function Synopsis({ title, text }: { title: string; text: string }) {
+export function Synopsis({ title, text, label, children }: {
+  title: string; text?: string; label?: string; children?: ComponentChildren
+}) {
   const [open, show] = useState(false)
   const popup = useRef<HTMLDialogElement>(null)
   const body = useRef<HTMLParagraphElement>(null)
@@ -29,10 +32,10 @@ export function Synopsis({ title, text }: { title: string; text: string }) {
     return () => { document.removeEventListener('keydown', handle, true) }
   }, [open])
   return <>
-    <button ref={trigger} data-key="expand" aria-haspopup="dialog" onClick={() => { show(true) }}>{s.more}</button>
+    <button ref={trigger} data-key={label ? 'info' : 'expand'} aria-haspopup="dialog" onClick={() => { show(true) }}>{label ?? s.more}</button>
     {open && <dialog class="synopsis" ref={popup} aria-label={title} onCancel={close}>
       <h2>{title}</h2>
-      <p ref={body}>{text}</p>
+      <p ref={body} dir="auto">{text ?? children}</p>
       <button onClick={close}>{s.back}</button>
     </dialog>}
   </>

@@ -204,6 +204,10 @@
     "hint": "Bei aktiven Filtern oder aktiver Sortierung wird im Titel gesucht. Mit „Person“ filterst du nach Besetzung oder Filmteam."
   },
   "account": {
+    "activity": "Aktivität", "started": "Wiedergabe gestartet", "devices": "Geräte", "active": "Aktive Sitzungen",
+    "rename": "Umbenennen", "merge": "Zusammenführen", "keep": "Behalten", "remove": "Trennen",
+    "removeNote": "Alle Sitzungen auf diesem Gerät werden beendet und das Gerät wird aus der Liste entfernt.",
+    "mergeNote": "Wähle das Gerät, das alle Sitzungen übernimmt. Dieser Vorgang kann nicht rückgängig gemacht werden.",
     "sessions": "Sitzungen", "current": "Dieser Fernseher", "seen": "Zuletzt aktiv",
     "name": "Anzeigename", "limit": "Altersfreigabe", "hours": "Stunden angesehen", "plays": "Wiedergaben", "completed": "Abgeschlossen",
     "title": "Profileinstellungen",

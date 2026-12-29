@@ -8,6 +8,7 @@ const paths = {
   forward: 'M14 1l4 3-4 3m3-3a9 9 0 1 0 3.5 5',
   restart: 'M4 4v6h6M4 10a8.6 8.6 0 1 1 .8 6',
   speed: 'M3 18a10 10 0 1 1 18 0M12 14l5-6M5 13h1m1-5 1 1m4-4v1m6 7h1M11 15a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
+  audio: 'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',
   quality: 'M4 4h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M8 21h8M7 14v-3m5 3V9m5 5V7',
   captions: 'M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M6 11h2m4 0h6M6 15h7m3 0h2',
   check: 'M4 12l5 5L20 6',

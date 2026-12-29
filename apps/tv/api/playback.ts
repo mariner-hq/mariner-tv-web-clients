@@ -20,10 +20,11 @@ export function playback(client: ReturnType<typeof transport>, viewer: string) {
   return {
     client,
     ...history,
-    start(id: string, position: number, reader: string, bitmap?: string) {
+    start(id: string, position: number, reader: string, bitmap?: string, audio?: number) {
       const subtitle = bitmap ? `&subtitle_track_id=${encodeURIComponent(bitmap)}` : ''
       const sync = history.sync() ? '&playback_sync=true' : ''
-      const query = `?client_session_id=${reader}&start_seconds=${String(position)}${subtitle}${sync}`
+      const sound = audio === undefined ? '' : `&audio_track_index=${String(audio)}`
+      const query = `?client_session_id=${reader}&start_seconds=${String(position)}${subtitle}${sync}${sound}`
       return read(stream, api.start, { id, query })
     },
     stop: (id: string, reader: string) => request(api.stop, { id, query: `?client_session_id=${reader}` }),

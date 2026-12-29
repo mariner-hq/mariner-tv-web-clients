@@ -6,7 +6,7 @@ import { Choice, Drawer } from './Drawer.tsx'
 import { labels } from './strings.ts'
 
 type Response = Awaited<ReturnType<Playback['markers']>>
-type Marker = Response['markers'][number]
+export type Marker = Response['markers'][number]
 
 function useAnalysis(api: Playback, id: string) {
   const [response, update] = useState<Response>()
@@ -57,15 +57,24 @@ interface Props {
   pin: (open: boolean) => void
 }
 
+export function chapterAt(chapters: Marker[], position: number) {
+  const next = chapters.findIndex(m => m.start_seconds > position)
+  return (next < 0 ? chapters.length : next) - 1
+}
+
+export function chapterName(chapters: Marker[], index: number) {
+  if (index < 0) return ''
+  return chapters[index]?.title?.trim() || `${labels.chapter} ${String(index + 1)}`
+}
+
 export function Chapters({ chapters, position, seek, pin }: Props) {
   if (!chapters.length) return null
-  const next = chapters.findIndex(m => m.start_seconds > position)
-  const current = (next < 0 ? chapters.length : next) - 1
+  const current = chapterAt(chapters, position)
   return <Drawer icon="playlist" title={labels.chapters} label={labels.chapters} pin={pin}>
-    {dismiss => chapters.map(({ start_seconds, title }, index) => <div data-row="choice" key={index}>
+    {dismiss => chapters.map(({ start_seconds }, index) => <div data-row="choice" key={index}>
       <Choice selected={current === index} action={() => { dismiss(); seek(start_seconds) }}>
         <span class="chapter-time">{clock(start_seconds)}</span>
-        {title?.trim() || `${labels.chapter} ${String(index + 1)}`}
+        {chapterName(chapters, index)}
       </Choice>
     </div>)}
   </Drawer>

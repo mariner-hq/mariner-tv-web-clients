@@ -6,7 +6,7 @@ const state = pipe(string(), regex(/^(lobby|live)$/))
 const identity = { id: string(), item_id: string(), item_title: string(), state }
 const summaries = array(object({ ...identity, created_by_name: string(), seat_count: number() }))
 const seats = array(object({ user_id: string(), display_name: string(), ready: boolean(), connected: boolean() }))
-const message = object({ id: number(), display_name: string(), body: string() })
+const message = object({ id: number(), display_name: string(), body: string(), kind: nullish(string()) })
 const timeline = object({
   playing: boolean(), position_seconds: number(),
   paused_by: nullish(object({ display_name: string() })),
@@ -32,7 +32,7 @@ export function parties({ read, request }: ReturnType<typeof transport>) {
     start: (id: string) => read(detail, api.startParty, { id }),
     leave: (id: string) => request(api.leaveParty, { id }),
     control: (id: string, body: Control) => request(api.controlParty, { id, body }),
-    chat: (id: string, body: string) => request(api.chatParty, { id, body: { kind: 'text', body } }),
+    chat: (id: string, body: string, kind: 'text' | 'reaction' = 'text') => request(api.chatParty, { id, body: { kind, body } }),
     events: (id: string) => request(api.partyEvents, { id }),
   }
 }
@@ -53,7 +53,7 @@ export function roomUpdate(data: string): (room: Room) => Room | undefined {
     case 'party.chat': {
       const entry = parse(object({ message }), payload).message
       return room => room.recent_chat.some(row => row.id === entry.id) ? room
-        : { ...room, recent_chat: [...room.recent_chat.slice(-19), entry] }
+        : { ...room, recent_chat: [...room.recent_chat.slice(-49), entry] }
     }
     default: return room => room
   }

@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks'
 import { pageSize } from '../api/catalog.ts'
-import { Discover } from '../discovery/Discover.tsx'
+import { Discovery } from '../deferred.tsx'
 import { strings as s } from '../strings.ts'
 import type { Navigation } from './navigation.ts'
 import { PeopleControls } from './People.tsx'
@@ -23,6 +23,10 @@ function FavoriteSort({ nav }: { nav: Navigation }) {
   </div>
 }
 
+function initialSearch({ current: { route, focus } }: Navigation) {
+  return route.destination.kind === 'search' && !focus && !route.term && !route.filters
+}
+
 export function Toolbar({ nav, viewer }: { nav: Navigation; viewer: Viewer }) {
   const { route } = nav.current
   const { destination, term, filters } = route
@@ -31,7 +35,8 @@ export function Toolbar({ nav, viewer }: { nav: Navigation; viewer: Viewer }) {
   if (kind === 'people') return <PeopleControls nav={nav} />
   if (kind === 'search' || kind === 'library') {
     return <>
-      <Discover libraryId={kind === 'library' ? destination.id : undefined} api={viewer.discovery}
+      <Discovery libraryId={kind === 'library' ? destination.id : undefined} api={viewer.discovery}
+        initial={initialSearch(nav)}
         term={term} filters={filters} apply={(text, next) => { nav.replace({ destination, offset: 0, term: text, filters: next }) }} />
       {kind === 'search' && !term && !Object.keys(filters ?? {}).length && <div data-row="directories">
         {(['genres', 'people'] as const).map(key => <button data-key={key} key={key}

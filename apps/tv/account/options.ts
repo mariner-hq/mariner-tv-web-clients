@@ -3,6 +3,10 @@ import { localized } from '../language.ts'
 import { strings as s } from '../strings.ts'
 
 export const labels = localized('account', {
+  activity: 'Actividad', started: 'Reproducción iniciada', devices: 'Dispositivos', active: 'Sesiones activas',
+  rename: 'Renombrar', merge: 'Fusionar', keep: 'Conservar', remove: 'Desvincular',
+  removeNote: 'Se cerrarán todas las sesiones de este dispositivo y se eliminará de la lista.',
+  mergeNote: 'Elige el dispositivo que conservará todas las sesiones. No se puede deshacer.',
   sessions: 'Sesiones', current: 'Este televisor', seen: 'Última actividad',
   name: 'Nombre visible', limit: 'Clasificación máxima', hours: 'Horas vistas', plays: 'Reproducciones', completed: 'Finalizados',
   title: 'Ajustes del perfil', reset: 'Restablecer', standard: 'Predeterminado', save: 'Guardar',
@@ -16,6 +20,10 @@ export const labels = localized('account', {
   stay: 'Quedarme aquí', home: 'Inicio', details: 'Detalles', yes: 'Sí', no: 'No',
   note: 'Estos ajustes se aplican a tu perfil en todos los dispositivos.',
 }, {
+  activity: 'Activity', started: 'Playback started', devices: 'Devices', active: 'Active sessions',
+  rename: 'Rename', merge: 'Merge', keep: 'Keep', remove: 'Unlink',
+  removeNote: 'This will sign out all sessions on this device and remove it from the list.',
+  mergeNote: 'Choose the device to keep. It will inherit all sessions. This cannot be undone.',
   sessions: 'Sessions', current: 'This TV', seen: 'Last active',
   name: 'Display name', limit: 'Rating limit', hours: 'Hours watched', plays: 'Plays', completed: 'Completed',
   title: 'Profile settings', reset: 'Reset', standard: 'Default', save: 'Save',

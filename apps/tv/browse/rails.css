@@ -1,0 +1,70 @@
+.rail { display: flex; padding: .5rem; margin: 0 -.5rem; overflow: hidden }
+.hero + section h2 { margin-top: .75rem }
+.rail::after { content: ""; flex: 0 0 .5rem }
+.tile {
+  display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch;
+  flex: 0 0 15.55%; text-align: left; padding: 0; overflow: hidden; border: 0; border-radius: .58rem;
+  position: relative; box-shadow: 0 .18rem .35rem rgba(0,0,0,.32);
+}
+.tile + .tile { margin-left: 1.33% }
+.cover { position: relative; width: 100%; background: linear-gradient(145deg,#245259,#101c2a 85%) }
+.tile:nth-child(3n+2) .cover { background: linear-gradient(145deg,#444562,#131829 85%) }
+.tile:nth-child(3n) .cover { background: linear-gradient(145deg,#284565,#0c1620 85%) }
+.cover::before {
+  content: attr(data-initials); position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  font-size: 2.6rem; font-weight: 700; letter-spacing: -.05em; text-transform: uppercase; color: #dae3ef;
+}
+.wide .cover::before { top: 36%; font-size: 2rem }
+.poster { position: relative; width: 100%; height: 14.15rem; object-fit: cover; display: block }
+.poster[src="logo.svg"] { opacity: 0 }
+.poster.missing { object-fit: contain; padding: .8rem; object-position: right top; opacity: .13 }
+.tile b, .tile small { padding: 0 .65rem; line-height: 1.3 }
+.tile b { margin: .58rem 0; font-size: .92rem; font-weight: 600 }
+.tile small { font-weight: normal; font-size: .8rem; margin: -.35rem 0 .6rem; color: var(--muted) }
+.tile:focus small { color: inherit }
+.contrast .tile:not(:focus) { box-shadow: 0 0 0 .08rem white }
+progress { display: block; height: .27rem; width: 100%; border: 0; margin: .65rem 0 0; -webkit-appearance: none }
+progress::-webkit-progress-bar { background: var(--edge) }
+progress::-webkit-progress-value { background: var(--accent) }
+.wide .tile { flex-basis: 24% }
+.wide .poster { height: 8.25rem }
+.wide .poster.vertical { object-position: center 24% }
+.wide .tile::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+  background: linear-gradient(transparent 20%, rgba(3,8,16,.72) 61%, #060c15);
+  box-shadow: inset 0 0 0 .06rem rgba(255,255,255,.13); border-radius: inherit;
+}
+.wide .tile b, .wide .tile small {
+  -webkit-line-clamp: 1; position: absolute; left: 0; width: 100%; margin: 0; z-index: 1;
+  padding: 0 .8rem; color: white; text-shadow: 0 .06rem .32rem black;
+}
+.wide .tile b { bottom: 2.15rem; font-size: .98rem }
+.wide .tile b:last-child { bottom: 1.1rem }
+.wide .tile small { bottom: 1.02rem; color: #e6ecf3 }
+.wide .tile progress { position: absolute; z-index: 2; bottom: .5rem; left: .8rem; width: calc(100% - 1.6rem); height: .2rem; overflow: hidden; border-radius: .2rem }
+.tile progress { margin: -.27rem 0 0; position: relative }
+.tile[data-kind=person] .poster { height: 9.5rem; object-position: 50% 25% }
+.tile[data-kind=person] { text-align: center }
+.tile > .icon { width: 1.75rem; height: 1.75rem; margin: .5rem .55rem auto }
+.tile:not(:focus) > .icon { color: var(--accent) }
+.tile:focus progress::-webkit-progress-value { background: var(--foam) }
+.tile:focus progress::-webkit-progress-bar { background: #566578 }
+.browse .tile:focus { box-shadow: 0 0 0 .12rem #071223, 0 0 0 .36rem var(--accent) }
+@media (prefers-reduced-motion: no-preference) {
+  .tile { transition: transform 110ms ease-out }
+  .tile:focus { transform: translateY(-.1rem) }
+}
+.heart {
+  position: absolute; top: .45rem; right: .45rem; color: var(--accent); background: #0b1220;
+  width: 1.65rem; height: 1.65rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 1;
+}
+.heart .icon { width: .96rem }
+.tile[data-kind=library], .tile[data-kind=collection], .tile[data-kind=playlist] {
+  flex-basis: 23.8%; min-height: 7rem; justify-content: flex-end; padding: .55rem;
+}
+.tile[data-kind=library]:not(:focus), .tile[data-kind=playlist]:not(:focus), .tile[data-kind=collection]:not(:focus) {
+  background: linear-gradient(120deg, #123438, var(--card)); border: .08rem solid var(--edge);
+}
+.rail .step { flex: 0 0 8rem; align-self: center }
+[data-row=genres] .tile { flex-basis: auto; padding: .2rem .55rem }
+[data-row=genres] .tile small { margin-bottom: .2rem }

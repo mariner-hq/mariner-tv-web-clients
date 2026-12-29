@@ -3,6 +3,9 @@ import { parties, type Parties, type Room } from '../api/party.ts'
 import type { Playback } from '../api/playback.ts'
 import { strings as s } from '../strings.ts'
 import { labels } from './labels.ts'
+import { social } from './social.ts'
+import { Icon } from '../Icon.tsx'
+import { focusControl } from '../remote.ts'
 import { together } from './title.ts'
 import { useRoom } from './events.ts'
 import { Live } from './Live.tsx'
@@ -36,14 +39,19 @@ function Directory({ api, item, close, enter, contrast }: Props & { api: Parties
   const l = labels()
   useLayoutEffect(() => {
     if (!item && !rooms && !error) return
-    document.querySelector<HTMLButtonElement>('main button')?.focus()
+    const active = document.activeElement
+    if (active?.closest('.party') && !active.closest('[data-row=manage]')) return
+    focusControl(document.querySelector<HTMLButtonElement>('.party button'))
   }, [rooms, error, item])
   return <main class={contrast ? 'browse party contrast' : 'browse party'}>
     <h1>{together()}</h1>
-    {item && <div data-row="create"><button onClick={() => { enter(api.create(item)) }}>{l.create}</button></div>}
+    {item && <div data-row="create"><button onClick={() => { enter(api.create(item)) }}><Icon name="add" /> {l.create}</button></div>}
     {matches?.map(room => <div data-row="join" key={room.id}>
       <button onClick={() => { enter(api.join(room.id)) }}>
-        {l.join} · {room.item_title} · {room.created_by_name} · {room.state === 'live' ? l.live : l.lobby} ({room.seat_count})
+        <strong>{l.join}</strong>
+        <span><bdi>{room.item_title}</bdi><small><bdi>{room.created_by_name}</bdi></small></span>
+        <em>{room.state === 'live' ? l.live : l.lobby}</em>
+        <Icon name="profile" /> {room.seat_count}
       </button>
     </div>)}
     {error ? <p role="alert">{s.failed}</p> : !matches ? <p>{s.loading}</p> : !matches.length && <p>{l.empty}</p>}
@@ -56,7 +64,8 @@ function Directory({ api, item, close, enter, contrast }: Props & { api: Parties
 
 function readiness(room: Room, viewer: string) {
   const present = room.seats.filter(seat => seat.connected || seat.user_id === viewer)
-  return { alone: present.length < 2, ready: present.every(seat => seat.ready) }
+  const count = present.filter(seat => seat.ready).length
+  return { alone: present.length < 2, canStart: present.length >= 2 && count === present.length, count, total: present.length }
 }
 
 function Lobby({ room, api, viewer, close, contrast, set, offline }: Member & {
@@ -67,9 +76,11 @@ function Lobby({ room, api, viewer, close, contrast, set, offline }: Member & {
   const ready = room.seats.find(seat => seat.user_id === viewer)?.ready
   const group = readiness(room, viewer)
   const l = labels()
-  useLayoutEffect(() => { document.querySelector<HTMLButtonElement>('main button')?.focus() }, [])
+  useLayoutEffect(() => {
+    if (!document.activeElement?.closest('.party')) document.querySelector<HTMLButtonElement>('main button')?.focus()
+  }, [group.canStart, offline])
   async function change(start: boolean) {
-    if (busy) return
+    if (busy || offline) return
     wait(true)
     fail(false)
     try {
@@ -79,20 +90,33 @@ function Lobby({ room, api, viewer, close, contrast, set, offline }: Member & {
   }
   return <main class={contrast ? 'browse party contrast' : 'browse party'}>
     <span class="eyebrow">{l.lobby}</span>
-    <h1>{room.item_title}</h1>
+    <h1 dir="auto">{room.item_title}</h1>
     <div data-row="manage">
-      <button aria-pressed={!!ready} onClick={() => { void change(false) }}>{ready ? l.waiting : l.ready}</button>
-      <button disabled={group.alone || !group.ready || offline} onClick={() => { void change(true) }}>{l.start}</button>
+      <button aria-disabled={offline || busy} onClick={() => { void change(false) }}>{ready ? l.waiting : l.ready}</button>
+      <button disabled={!group.canStart || offline} onClick={() => { void change(true) }}>{l.start}</button>
       <button onClick={close}>{l.leave}</button>
     </div>
     {busy && <p role="status">{s.working}</p>}
-    {group.alone && <p>{l.minimum}</p>}
+    <p role="status">{l.ready} · {group.count}/{group.total}{group.alone && ` · ${l.minimum}`}</p>
     {offline && <p role="status">{l.reconnect}</p>}
     {failed && <p role="alert">{s.updateFailed}</p>}
-    {room.seats.map(seat => <p key={seat.user_id} class="seat" data-online={String(seat.connected)}>
-      {seat.display_name} · {seat.ready ? l.ready : l.waiting}
-    </p>)}
+    <Seats room={room} viewer={viewer} />
   </main>
+}
+
+function Seats({ room, viewer }: { room: Room; viewer: string }) {
+  return <section class="seats" aria-label={s.people}>
+    {room.seats.map(seat => <div key={seat.user_id} class="seat" data-ready={String(seat.ready && seat.connected)}>
+        <Icon name={seat.ready && seat.connected ? 'check' : 'profile'} />
+        <span><bdi>{seat.display_name}</bdi> · {seatStatus(seat)}</span>
+        {seat.user_id === viewer && <small>{social().you}</small>}
+    </div>)}
+  </section>
+}
+
+function seatStatus(seat: Room['seats'][number]) {
+  if (!seat.connected) return social().away
+  return seat.ready ? labels().ready : labels().waiting
 }
 
 function Seat(props: Member) {

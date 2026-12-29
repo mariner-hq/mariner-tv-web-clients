@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { endpoints as api } from './endpoints.ts'
-import type { transport } from './transport.ts'
+import { RequestError, type transport } from './transport.ts'
 
 const text = v.string()
 const count = v.number()
@@ -76,6 +76,13 @@ export function catalog({ read, request, revision }: ReturnType<typeof transport
     people: (offset: number, options?: PeopleOptions) =>
       read(v.object({ ...page, people: v.array(person) }), api.people, { query: paging(offset) + peopleQuery(options) }),
     person: (id: string) => read(person, api.personDetail, { id }),
+    async related(id: string, genre: string | undefined) {
+      try { return await read(entries, api.related, { id }) }
+      catch (error) {
+        if (!genre || !(error instanceof RequestError && error.status === 404)) throw error
+        return read(entries, api.genre, { id: genre, query: paging(0) })
+      }
+    },
     list: (kind: 'person' | 'genre' | 'collection', id: string, offset: number) =>
       read(entries, api[kind], { id, query: paging(offset) }),
     favorites: (offset: number, sort?: string) => sort

@@ -13,6 +13,7 @@ interface Props {
   pin: (open: boolean) => void
   defaults: Defaults | undefined
   bitmap: string | undefined
+  language?: string | null | undefined
   burn?: (track?: string) => void
 }
 
@@ -69,18 +70,18 @@ function useCaption({ client, id, video, anchor }: Props, attempt: number, delay
   return failed
 }
 
-function useDefault({ client, id, defaults }: Props, tracks?: Tracks | null) {
+function useDefault({ client, id, defaults, language }: Props, tracks?: Tracks | null) {
   const [index, set] = useState(-1)
   useLayoutEffect(() => {
     if (!defaults || !tracks?.length) return
     let active = true
-    if (defaults.mode === 'foreign_audio' && defaults.language) {
+    if (defaults.mode === 'foreign_audio' && defaults.language && language === undefined) {
       void primaryAudio(client, id).catch(() => undefined).then(audio => {
         if (active) set(preferred(tracks, defaults, audio))
       })
-    } else set(preferred(tracks, defaults))
+    } else set(preferred(tracks, defaults, language))
     return () => { active = false }
-  }, [client, id, tracks, defaults])
+  }, [client, id, tracks, defaults, language])
   return index
 }
 

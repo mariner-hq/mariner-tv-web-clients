@@ -1,5 +1,6 @@
 import * as v from 'valibot'
 import { endpoints } from './endpoints.ts'
+import { technical } from './technical.ts'
 import type { transport } from './transport.ts'
 
 const label = v.exactOptional(v.nullable(v.string()))
@@ -17,8 +18,7 @@ export async function captionTracks(client: Client, id: string) {
 }
 
 export async function primaryAudio(client: Client, id: string) {
-  const info = v.object({ audio_tracks: v.array(v.object({ language: label })) })
-  return (await client.read(info, endpoints.technical, { id })).audio_tracks[0]?.language
+  return (await technical(client, id)).audio_tracks[0]?.language
 }
 
 export async function captionBlob(client: Client, id: string, trackId: string) {

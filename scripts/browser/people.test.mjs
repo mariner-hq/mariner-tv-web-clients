@@ -42,7 +42,21 @@ await test('People keeps role and order through paging and Back; details show po
   await page.getByText('Sort: Name A–Z').waitFor()
 })
 
-await test('a slow genre request leaves Play available and related titles exclude the current movie', async t => {
+await test('movie details show ranked recommendations without a genre and preserve server order', async t => {
+  const page = await screen(t)
+  await respond(page, 'home', home())
+  await respond(page, 'items/m', movie())
+  await respond(page, 'items/m/related', listing(['Second', 'First'].map(title => ({
+    kind: 'movie', item: movie({ id: title, title }),
+  }))))
+  await withSession(page)
+  await page.getByText('Details', { exact: true }).click()
+  const row = page.locator('[data-row=related]')
+  await row.waitFor()
+  assert.deepEqual(await row.locator('b').allTextContents(), ['Second', 'First'])
+})
+
+await test('a slow genre fallback leaves Play available and related titles exclude the current movie', async t => {
   const page = await screen(t)
   await respond(page, 'home', home())
   await respond(page, 'items/m', withCredits(0))

@@ -1,0 +1,41 @@
+.party h1 {
+  margin: .55rem 0 1.65rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.party [data-row=manage] { margin: 1.4rem 0 }
+.party [data-row=join] button, .party .seat {
+  display: flex; align-items: center; width: 100%; text-align: start; padding: .85rem 1.2rem;
+  margin: .8rem 0; border-radius: .95rem;
+}
+.party [data-row=join] span, .party .seat span { flex: 1; min-width: 0; margin: 0 1rem }
+.party [data-row=join] bdi, .party .seat span {
+  display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+}
+.party [data-row=join] small { font-weight: 400 }
+.party [data-row=join] strong { min-width: 7rem }
+.party [data-row=join] em { font-style: normal; font-size: .9rem }
+.party [data-row=join] .icon { margin: 0 .6rem 0 1.6rem }
+.party [data-row=join] button:not(:focus) strong, .party .seat[data-ready=true] .icon { color: var(--accent) }
+.party .seats { display: flex; flex-wrap: wrap; justify-content: space-between }
+.party .seat {
+  width: 49%; padding: 1rem; margin: .35rem 0; background: var(--card); color: var(--foam);
+  border: .08rem solid var(--edge);
+}
+.party .seat[data-ready=true] { border-color: var(--accent) }
+.party .seat small { color: var(--muted) }
+.player .party-log { max-height: 21vh; overflow-y: auto; word-break: break-word }
+.player .party-log bdi { font-weight: 700; color: var(--accent) }
+.player .party-log .emoji { font-size: 1.35rem }
+.player .reaction-name { font-weight: 600; color: var(--accent); margin: .4rem 0 }
+.player .hud .party-log p { color: var(--foam); margin: .35rem .5rem }
+.player [data-row=message] input { width: 100%; margin: .65rem 0 }
+.player .hud .choices [data-row=history] button { text-align: center; font-size: .85rem }
+.player .hud .choices [data-row=send] button { width: auto; background: var(--card) }
+.player .hud .choices [data-row=send] { justify-content: space-between; margin-bottom: .6rem }
+.player .hud .choices [data-row=reactions] button {
+  flex: 1; font-size: 1.3rem; padding: .25rem; text-align: center; background: var(--card);
+}
+.player .hud .choices [data-row=reactions] button:focus, .player .hud .choices [data-row=send] button:focus {
+  background: var(--foam);
+}
+.player .hud [aria-disabled=true] { opacity: .75 }
+.player .hud [aria-haspopup] strong { margin: 0 .35rem; padding: 0 .4rem; border-radius: 1rem; background: var(--accent); color: #090f17 }

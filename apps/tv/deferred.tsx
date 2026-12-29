@@ -4,9 +4,11 @@ import type { Editor } from './browse/Editor.tsx'
 import type { Account } from './account/Account.tsx'
 import type { Pairing } from './Pairing.tsx'
 import type { Party } from './party/Party.tsx'
+import type { Discover } from './discovery/Discover.tsx'
 import { strings as s } from './strings.ts'
 
 interface Screens {
+  Discover: typeof Discover
   Pairing: typeof Pairing
   Party: typeof Party
   Account: typeof Account
@@ -18,6 +20,7 @@ type Host = Window & { [K in keyof Screens as `Mariner${K}`]?: Pick<Screens, K> 
 
 const host: Host = window
 const loaded = {
+  Discover: () => host.MarinerDiscover?.Discover,
   Pairing: () => host.MarinerPairing?.Pairing,
   Party: () => host.MarinerParty?.Party,
   Account: () => host.MarinerAccount?.Account,
@@ -73,6 +76,17 @@ export function Video(props: Parameters<typeof Player>[0]) {
 export function Connect(props: Parameters<typeof Pairing>[0]) {
   const waiting = useScreen('Pairing')
   const Screen = loaded.Pairing()
+  return Screen ? <Screen {...props} /> : waiting
+}
+
+export function Discovery(props: Parameters<typeof Discover>[0] & { initial: boolean }) {
+  const waiting = useScreen('Discover')
+  const Screen = loaded.Discover()
+  useLayoutEffect(() => {
+    if (Screen && props.initial && !document.querySelector('[role=dialog]')) {
+      document.querySelector<HTMLInputElement>('[data-key=query]')?.focus()
+    }
+  }, [Screen])
   return Screen ? <Screen {...props} /> : waiting
 }
 

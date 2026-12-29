@@ -69,7 +69,15 @@ export function progress(client: Client, viewer: string) {
   async function stateFor(id: string) {
     await pending
     const data = await discover(id)
-    return data ? data.state ?? undefined : optional(client.read(state, api.state, { id }))
+    if (!data) return optional(client.read(state, api.state, { id }))
+    if (!data.state) return undefined
+    if (data.version !== 1) return data.state
+    const body = { intent: 'reset', expected_viewer: viewer, base_revision: data.revision, mutation_id: mutationId() }
+    return { ...data.state, async reset() {
+      const result = await client.read(snapshot, api.sync, { id, body })
+      if (result.version !== 1 || result.viewer_id !== viewer || result.state ||
+          !['applied', 'duplicate'].includes(result.outcome)) throw Error('Playback changed')
+    } }
   }
   async function launch(id: string) {
     await pending

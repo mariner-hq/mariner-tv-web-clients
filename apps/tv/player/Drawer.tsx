@@ -7,8 +7,9 @@ import { strings as s } from '../strings.ts'
 interface Props {
   title: string
   label: string
+  description?: string
   pin: (open: boolean) => void
-  icon: 'captions' | 'speed' | 'quality' | 'playlist'
+  icon: 'captions' | 'speed' | 'quality' | 'playlist' | 'audio'
   children: (dismiss: () => void) => ComponentChildren
 }
 
@@ -28,7 +29,28 @@ export function Choice({ selected, action, children }: {
   return <button aria-pressed={selected} onClick={action}>{children}{selected && <Icon name="check" />}</button>
 }
 
-export function Drawer({ title, label, pin, icon, children }: Props) {
+function pageIndex(code: number, current: number, size: number, count: number) {
+  if (code === 36) return 0
+  if (code === 35) return count - 1
+  const forward = code === 34 || code === (document.documentElement.dir === 'rtl' ? 37 : 39)
+  return Math.max(0, Math.min(current + (forward ? size : -size), count - 1))
+}
+
+function pageChoice(event: KeyboardEvent) {
+  const active = event.target
+  if (!(active instanceof HTMLButtonElement) || !active.closest('[data-row=choice]')) return
+  const code = remoteCode(event)
+  if (![33, 34, 35, 36, 37, 39].includes(code)) return
+  const list = active.closest<HTMLElement>('.choices')
+  if (!list) return
+  const choices = Array.from(list.querySelectorAll<HTMLButtonElement>('[data-row=choice] button:enabled'))
+  if (choices.length < 8 && (code === 37 || code === 39)) return
+  const size = Math.max(1, Math.floor(list.clientHeight / active.offsetHeight) - 2)
+  event.preventDefault()
+  choices[pageIndex(code, choices.indexOf(active), size, choices.length)]?.focus()
+}
+
+export function Drawer({ title, label, description, pin, icon, children }: Props) {
   const [open, show] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -41,9 +63,12 @@ export function Drawer({ title, label, pin, icon, children }: Props) {
     if (!open) return
     dialog.current?.showModal()
     pin(true)
-    dialog.current?.querySelector<HTMLButtonElement>('[data-row=choice] [aria-pressed=true]')?.focus()
+    dialog.current?.querySelector<HTMLElement>('[data-row=choice] [aria-pressed=true], [data-row=message] input')?.focus()
     const back = (event: KeyboardEvent) => {
-      if (![27, 461, 10009].includes(remoteCode(event))) return
+      if (![27, 461, 10009].includes(remoteCode(event))) {
+        pageChoice(event)
+        return
+      }
       event.preventDefault()
       event.stopImmediatePropagation()
       dismiss()
@@ -55,8 +80,10 @@ export function Drawer({ title, label, pin, icon, children }: Props) {
     }
   }, [open, pin])
   return <>
-    <button ref={trigger} aria-haspopup="dialog" aria-expanded={open} onClick={() => { show(true) }}>
+    <button ref={trigger} aria-haspopup="dialog" aria-expanded={open} aria-description={description}
+      onClick={() => { show(true) }}>
       <Icon name={icon} />{label}
+      {description && <strong aria-hidden="true">{description}</strong>}
     </button>
     {open && <dialog ref={dialog} class={`picker ${icon === 'playlist' ? 'chapters' : icon}`} aria-label={title}
       onCancel={dismiss} onFocusIn={event => { keepVisible(event.target) }}>

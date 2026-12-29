@@ -54,7 +54,7 @@ export function Rail({ row, nav, preview }: Props) {
           {card.favorite && <span class="heart" aria-label={s.favorites}><Icon name="favorites" /></span>}
           {poster(card, !!row.wide)}
           {!!card.fraction && <progress value={card.fraction} max={1} />}
-          <b>{card.title}</b><small>{card.caption}</small>
+          <b dir="auto">{card.title}</b>{card.caption && <small>{card.caption}</small>}
         </button>)}
       {first + limit < row.cards.length && <button class="step" onClick={() => { move(limit) }}>{s.later}</button>}
     </div>

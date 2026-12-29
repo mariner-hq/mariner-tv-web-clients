@@ -204,6 +204,10 @@
     "hint": "Com filtros ou ordenação, a busca considera apenas títulos. Use “Pessoa” para filtrar por elenco ou equipe."
   },
   "account": {
+    "activity": "Atividade", "started": "Reprodução iniciada", "devices": "Dispositivos", "active": "Sessões ativas",
+    "rename": "Renomear", "merge": "Mesclar", "keep": "Manter", "remove": "Desvincular",
+    "removeNote": "Todas as sessões deste dispositivo serão encerradas e ele será removido da lista.",
+    "mergeNote": "Escolha o dispositivo que manterá todas as sessões. Esta ação não pode ser desfeita.",
     "sessions": "Sessões", "current": "Esta TV", "seen": "Última atividade",
     "name": "Nome de exibição", "limit": "Classificação máxima", "hours": "Horas assistidas", "plays": "Reproduções", "completed": "Concluídos",
     "title": "Configurações do perfil",
