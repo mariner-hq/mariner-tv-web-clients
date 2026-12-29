@@ -7,6 +7,7 @@ import { Icon } from '../Icon.tsx'
 import { mediaKeys, remoteCode } from '../remote.ts'
 import { Captions } from './Captions.tsx'
 import { Finish } from './Finish.tsx'
+import { Chapters, useMarkers } from './Markers.tsx'
 import { QualityPicker, SpeedPicker } from './Settings.tsx'
 import { labels } from './strings.ts'
 import { useSession, type Selection } from './session.ts'
@@ -21,13 +22,12 @@ interface Props {
   contrast: boolean
 }
 
-function useExtras(api: Playback, id: string, position: number) {
+function useExtras(api: Playback, id: string, position: number, duration: number) {
   const [following, setFollowing] = useState<Selection>()
   const [settings, setSettings] = useState<Awaited<ReturnType<Playback['preferences']['playback']>>>()
-  const [segments, setSegments] = useState<Awaited<ReturnType<Playback['markers']>>>()
+  const markers = useMarkers(api, id, position, duration)
   useEffect(() => {
     let active = true
-    void api.markers(id).then(setSegments).catch(() => undefined)
     void api.preferences.playback().then(data => { if (active) setSettings(data) }).catch(() => undefined)
     void api.next(id).then(item => {
       if (!active || !item?.id || item.id === id) return
@@ -35,9 +35,7 @@ function useExtras(api: Playback, id: string, position: number) {
     }).catch(() => undefined)
     return () => { active = false }
   }, [api, id])
-  const segment = segments?.markers.find(m => m.start_seconds <= position && m.end_seconds && position < m.end_seconds)
-  const intro = segment?.kind === 'intro' ? segment.end_seconds : undefined
-  return { following, intro, delay: settings?.delay, target: settings?.finish ?? 'stay' }
+  return { following, ...markers, settings, delay: settings?.delay, target: settings?.finish ?? 'stay' }
 }
 
 function useSuspend(video: HTMLVideoElement | null) {
@@ -137,24 +135,29 @@ function Transport({ icon, label, action }: TransportProps) {
 
 function Buttons({ session, controls, extras, props }: ButtonsProps) {
   const { position, seek } = session
-  const { intro, following } = extras
-  if (session.failed) return <button onClick={session.retry}><Icon name="restart" />{s.retry}</button>
+  const { skip, following } = extras
+  if (session.failed) return <>
+    <button onClick={session.retry}><Icon name="restart" />{s.retry}</button>
+    {session.bitmap && <button onClick={() => { session.subtitles() }}>{s.captions}: {s.off}</button>}
+  </>
   return <>
     <Transport icon={controls.paused ? 'play' : 'pause'} label={controls.paused ? s.play : s.pause} action={controls.toggle} />
     <Transport icon="rewind" label={labels.back} action={() => { seek(position - 10) }} />
     <Transport icon="forward" label={labels.forward} action={() => { seek(position + 10) }} />
-    {intro && <button class="intro" onClick={() => { seek(intro) }}><Icon name="next" />{s.skip}</button>}
+    {skip && <button class="intro" onClick={() => { seek(skip.target) }}><Icon name="next" />{skip.label}</button>}
     {following && <Transport icon="next" label={s.nextEpisode} action={() => { props.next(following) }} />}
   </>
 }
 
-function Settings({ session, controls, props, video }: Omit<ButtonsProps, 'extras'>) {
+function Settings({ session, controls, props, video, extras }: ButtonsProps) {
   if (!video || session.failed) return null
   return <div data-row="settings">
     <SpeedPicker video={video} pin={controls.pin} />
     {!!session.quality?.levels.length && <QualityPicker quality={session.quality} pin={controls.pin} />}
     <Captions client={props.api.client} id={props.selection.id} video={video} pin={controls.pin}
+      defaults={extras.settings?.captions} bitmap={session.bitmap} burn={session.subtitles}
       anchor={session.stream?.start_seconds ?? 0} />
+    <Chapters chapters={extras.chapters} position={session.position} seek={session.seek} pin={controls.pin} />
   </div>
 }
 
@@ -199,7 +202,11 @@ export function Player(props: Props) {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null)
   const session = useSession(api, selection, video)
   const { position, ended, failed } = session
-  const extras = useExtras(api, selection.id, position)
+  const extras = useExtras(api, selection.id, position, session.duration)
+  useEffect(() => {
+    const volume = extras.settings?.volume
+    if (video && volume !== undefined) video.volume = volume
+  }, [video, extras.settings])
   const [waiting, wait] = useState(true)
   const controls = useControls(video, close, session, waiting)
   useLayoutEffect(() => {
@@ -213,7 +220,7 @@ export function Player(props: Props) {
     } else if (document.activeElement === document.body || document.activeElement === video || failed) {
       document.querySelector<HTMLButtonElement>('.player button')?.focus()
     }
-  }, [failed, ended, controls.hidden, extras.intro, session.stream])
+  }, [failed, ended, controls.hidden, extras.skip?.target, session.stream])
   return <main class={contrast ? 'player contrast' : 'player'} onMouseMove={controls.reveal}>
     <video ref={setVideo} tabIndex={-1} autoPlay playsInline onClick={ended || failed ? undefined : controls.toggle} onWaiting={() => { wait(true) }}
       onPlaying={() => { wait(false); controls.pause(false) }} onCanPlay={() => { wait(false) }}
@@ -231,7 +238,7 @@ export function Player(props: Props) {
           <Buttons session={session} controls={controls} extras={extras} video={video} props={props} />
           <Transport icon="stop" label={s.stop} action={close} />
         </div>
-        <Settings session={session} controls={controls} props={props} video={video} />
+        <Settings session={session} controls={controls} props={props} video={video} extras={extras} />
       </>}
     </section>
   </main>

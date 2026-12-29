@@ -8,7 +8,7 @@ interface Props {
   title: string
   label: string
   pin: (open: boolean) => void
-  icon: 'captions' | 'speed' | 'quality'
+  icon: 'captions' | 'speed' | 'quality' | 'playlist'
   children: (dismiss: () => void) => ComponentChildren
 }
 
@@ -58,7 +58,7 @@ export function Drawer({ title, label, pin, icon, children }: Props) {
     <button ref={trigger} aria-haspopup="dialog" aria-expanded={open} onClick={() => { show(true) }}>
       <Icon name={icon} />{label}
     </button>
-    {open && <dialog ref={dialog} class={`picker ${icon}`} aria-label={title}
+    {open && <dialog ref={dialog} class={`picker ${icon === 'playlist' ? 'chapters' : icon}`} aria-label={title}
       onCancel={dismiss} onFocusIn={event => { keepVisible(event.target) }}>
       <div class="choices">
         <h2><Icon name={icon} />{title}</h2>

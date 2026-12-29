@@ -1,5 +1,6 @@
 import { artworkCache } from '../../packages/artwork/index.ts'
 import type { Catalog } from './api/catalog.ts'
+import { imageQueue } from './imageQueue.ts'
 
 type Path = string | null | undefined
 export interface Art { poster?: Path; backdrop?: Path; seasonId?: string; showId?: string }
@@ -46,8 +47,8 @@ function visibility() {
   }
 }
 
-export function artwork(load: (path: string) => Promise<Blob>, catalog: Catalog) {
-  const cache = artworkCache(async path => URL.createObjectURL(await load(path)), url => { URL.revokeObjectURL(url) })
+export function artwork(load: Parameters<typeof imageQueue>[0], catalog: Catalog) {
+  const cache = artworkCache(imageQueue(load), url => { URL.revokeObjectURL(url) })
   return { ...cache, parent: parents(catalog), observe: visibility() }
 }
 

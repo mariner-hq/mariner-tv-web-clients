@@ -16,8 +16,13 @@ function finishTarget(value: unknown): FinishTarget {
 }
 
 export function preferences({ read }: ReturnType<typeof transport>) {
+  let restart = false
+  let revision = 0
   async function list() {
-    return (await read(snapshot, api.preferences)).preferences
+    const before = revision
+    const rows = (await read(snapshot, api.preferences)).preferences
+    if (revision === before) restart = rows.find(row => row.key === 'playback.resume_behaviour')?.value === 'restart'
+    return rows
   }
   async function playback() {
     const data = await list()
@@ -26,7 +31,12 @@ export function preferences({ read }: ReturnType<typeof transport>) {
     const enabled = value('playback.autoplay_next') === true
     const delay = enabled && typeof wait === 'number' && Number.isInteger(wait) && wait >= 0 && wait <= 30
       ? wait : undefined
-    return { delay, finish: finishTarget(value('playback.on_finish')) }
+    const volume = value('playback.default_volume')
+    const language = value('subtitles.preferred_language')
+    return { delay, finish: finishTarget(value('playback.on_finish')),
+      volume: typeof volume === 'number' && volume >= 0 && volume <= 100 ? volume / 100 : undefined,
+      captions: { mode: value('subtitles.default_mode'), language: typeof language === 'string' ? language : '',
+        forced: value('subtitles.prefer_forced') === true } }
   }
   async function save(pref: Preference, value?: string | number | boolean): Promise<Preference> {
     const id = pref.key
@@ -34,7 +44,9 @@ export function preferences({ read }: ReturnType<typeof transport>) {
       ? await read(applied, api.resetPreference, { id })
       : await read(applied, api.setPreference, { id, body: { value } })
     if (result.key !== id || !result.applied) throw Error('Preference not applied')
+    revision++
+    if (id === 'playback.resume_behaviour') restart = result.value === 'restart'
     return { ...pref, value: result.value, source: result.source }
   }
-  return { list, playback, save }
+  return { list, playback, save, restart: () => restart, revision: () => revision }
 }

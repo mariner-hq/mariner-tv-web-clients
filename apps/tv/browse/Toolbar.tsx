@@ -7,9 +7,9 @@ import { PeopleControls } from './People.tsx'
 import type { Viewer } from './viewer.ts'
 
 const orders = [
-  { sort: '', label: s.added }, { sort: 'title_asc', label: s.title },
-  { sort: 'year_desc', label: s.year }, { sort: 'rating_desc', label: s.rating },
-]
+  { sort: '', label: 'added' }, { sort: 'title_asc', label: 'title' },
+  { sort: 'year_desc', label: 'year' }, { sort: 'rating_desc', label: 'rating' },
+] as const
 
 function FavoriteSort({ nav }: { nav: Navigation }) {
   const { route } = nav.current
@@ -18,7 +18,7 @@ function FavoriteSort({ nav }: { nav: Navigation }) {
   return <div data-row="sort">
     <button data-key="order" onClick={() => {
       if (next) nav.replace({ ...route, sort: next.sort, offset: 0 })
-    }}>{s.sort}: {orders[index]?.label}</button>
+    }}>{s.sort}: {s[orders[index]?.label ?? 'added']}</button>
   </div>
 }
 

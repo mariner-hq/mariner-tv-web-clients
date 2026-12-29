@@ -5,15 +5,17 @@ import { RequestError } from '../api/transport.ts'
 
 type Host = Window & { Hls?: typeof Hls }
 
+let loading: Promise<void> | undefined
 async function library(host: Host) {
   if (!host.Hls) {
-    await new Promise<void>((resolve, reject) => {
+    loading ??= new Promise<void>((resolve, reject) => {
       const script = document.createElement('script')
       script.src = 'hls.js'
       script.onload = () => { resolve() }
-      script.onerror = () => { reject(Error('Player unavailable')) }
+      script.onerror = () => { loading = undefined; script.remove(); reject(Error('Player unavailable')) }
       document.head.appendChild(script)
     })
+    await loading
   }
   if (!host.Hls?.isSupported()) throw Error('Unsupported media engine')
   return host.Hls
@@ -118,7 +120,8 @@ function renditions(engine: Hls, Engine: typeof Hls, { preferred, update }: Qual
   engine.on(Engine.Events.LEVEL_SWITCHED, report)
 }
 
-export function attach(api: Playback, video: HTMLVideoElement, id: string, position: number,
+export function attach(api: Playback, video: HTMLVideoElement, id: string, position: Promise<number>,
+  bitmap: string | undefined,
   started: (stream: Stream) => void, failed: () => void, quality: QualityEvents) {
   const reader = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
   let active = true
@@ -129,17 +132,22 @@ export function attach(api: Playback, video: HTMLVideoElement, id: string, posit
     if (session) void api.stop(session.session_id, reader).catch(() => undefined)
     session = undefined
   }
-  async function connect() {
-    const Engine = await library(window)
+  async function prepare() {
+    const at = await position
     if (!active) return
-    const stream = await api.start(id, position, reader)
+    const stream = await api.start(id, at, reader, bitmap)
     session = stream
     if (!current()) {
       release()
       return
     }
     const manifest = await ready(api, stream, current)
-    if (!current()) return
+    return { stream, manifest }
+  }
+  async function connect() {
+    const [Engine, source] = await Promise.all([library(window), prepare()])
+    if (!current() || !source) return
+    const { stream, manifest } = source
     if (!manifest) throw Error('Empty manifest')
     started(stream)
     engine = new Engine({

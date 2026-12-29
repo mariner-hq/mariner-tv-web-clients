@@ -3,6 +3,67 @@ import { test } from 'node:test'
 import { player } from './playback.mjs'
 import { respond } from './catalog.mjs'
 
+await test('foreign audio leaves default subtitles off for matching audio', async t => {
+  const { page, item } = await player(t)
+  await respond(page, 'me/preferences', { preferences: [
+    { key: 'subtitles.default_mode', value: 'foreign_audio' },
+    { key: 'subtitles.preferred_language', value: 'en' },
+  ] })
+  await respond(page, 'items/m/technical-info', { audio_tracks: [{ language: 'eng' }] })
+  await respond(page, 'items/m/subtitles', [
+    { id: 'cc', format: 'vtt', language: 'en', is_default: true, servable: true },
+  ])
+  const info = page.waitForResponse(`${item}/technical-info`)
+  await page.keyboard.press('Enter')
+  await info
+  await page.getByText('Pause', { exact: true }).click()
+  await page.getByText('Subtitles: Off').waitFor()
+  assert.equal(await page.locator('video track').count(), 0)
+})
+
+await test('foreign audio uses preferred forced text and respects a manual Off selection', async t => {
+  const { page } = await player(t)
+  await respond(page, 'me/preferences', { preferences: [
+    { key: 'subtitles.default_mode', value: 'foreign_audio' },
+    { key: 'subtitles.preferred_language', value: 'en' },
+    { key: 'subtitles.prefer_forced', value: true },
+    { key: 'playback.default_volume', value: 42 },
+  ] })
+  await respond(page, 'items/m/technical-info', { audio_tracks: [{ language: 'ja' }] })
+  await respond(page, 'items/m/subtitles', [
+    { id: 'other', format: 'vtt', language: 'en', servable: true },
+    { id: 'cc', format: 'srt', language: 'eng', forced: true, servable: true },
+  ])
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).click()
+  await page.getByText('Subtitles: eng · Forced').click()
+  assert.equal(await page.locator('video').evaluate(video => video.volume), .42)
+  await page.getByRole('button', { name: 'Off', exact: true }).click()
+  await page.getByText('Subtitles: Off').waitFor()
+  assert.equal(await page.locator('video track').count(), 0)
+})
+
+await test('burnable tracks start a new reader at the current position and Off drops the burn request', async t => {
+  const { page, log, item } = await player(t)
+  await respond(page, 'items/m/subtitles', [
+    { id: 'bitmap', format: 'pgs', language: 'en', burnable: true, servable: false },
+  ])
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).click()
+  await page.getByText('Subtitles: Off').click()
+  const start = page.waitForRequest(`${item}/hls?*`)
+  await page.getByText('en · Burned in', { exact: true }).click()
+  assert.match((await start).url(), /subtitle_track_id=bitmap/)
+  await page.getByText('Pause', { exact: true }).waitFor()
+  assert.ok(log.starts[1].start_seconds >= 45)
+  assert.deepEqual(log.stops, [log.starts[0].reader])
+  await page.getByText('Subtitles: en · Burned in').click()
+  const stop = page.waitForRequest(`${item}/hls?*`)
+  await page.getByRole('button', { name: 'Off', exact: true }).click()
+  assert.doesNotMatch((await stop).url(), /subtitle_track_id/)
+  await page.getByText('Subtitles: Off').waitFor()
+})
+
 async function pausedPlayer(t) {
   const { page, item } = await player(t)
   await respond(page, 'items/m/subtitles', [

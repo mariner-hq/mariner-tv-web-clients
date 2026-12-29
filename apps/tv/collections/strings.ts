@@ -1,4 +1,4 @@
-import { spanish } from '../strings.ts'
+import { localized } from '../language.ts'
 
 const en = {
   add: 'Add to collection', create: 'New collection', edit: 'Edit collection',
@@ -18,4 +18,4 @@ const es: typeof en = {
   created: 'Colección creada.', addFailed: 'No se pudo confirmar si se añadió el título. Vuelve a intentarlo.',
 }
 
-export const labels = spanish ? es : en
+export const labels = localized('collections', es, en)

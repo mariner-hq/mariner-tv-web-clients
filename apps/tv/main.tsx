@@ -5,7 +5,8 @@ import { RequestError } from './api/transport.ts'
 import { focusControl, listenRemote } from './remote.ts'
 import { SignIn } from './SignIn.tsx'
 import { Browser } from './browse/Browser.tsx'
-import { spanish, strings as s } from './strings.ts'
+import { strings as s } from './strings.ts'
+import { switchLanguage } from './language.ts'
 
 function App() {
   const [saved, setSaved] = useState(savedSession)
@@ -13,6 +14,12 @@ function App() {
   const [address, setAddress] = useState(saved?.origin ?? '')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(!!saved)
+  const [language, setLanguage] = useState(document.documentElement.lang)
+  useLayoutEffect(() => {
+    const changed = () => { setLanguage(document.documentElement.lang) }
+    window.addEventListener('mariner-language', changed)
+    return () => { window.removeEventListener('mariner-language', changed) }
+  }, [])
   function connected(value: Session, notice = '') {
     setSession(value)
     setAddress(value.origin)
@@ -20,6 +27,7 @@ function App() {
     setBusy(false)
   }
   function clear(notice = '') {
+    switchLanguage('')
     remember()
     setSaved(undefined)
     setSession(undefined)
@@ -43,7 +51,7 @@ function App() {
     void logout(session).then(() => { clear() }, () => { clear(s.localOnly) })
   }
   if (busy) return <main class="welcome" role="status">{s.working}</main>
-  if (session) return <Browser session={session} message={message} signOut={signOut} expire={() => { clear(s.expired) }} />
+  if (session) return <Browser language={language} session={session} message={message} signOut={signOut} expire={() => { clear(s.expired) }} />
   if (saved) return <Unavailable retry={() => { setBusy(true) }} forget={() => { clear() }} />
   return <SignIn initial={address} message={message} connected={connected} />
 }
@@ -58,5 +66,5 @@ function Unavailable({ retry, forget }: { retry: () => void; forget: () => void 
   </section></main>
 }
 
-document.documentElement.lang = spanish ? 'es' : 'en'
+switchLanguage('')
 render(<App />, document.body)

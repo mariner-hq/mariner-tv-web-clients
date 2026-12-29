@@ -1,4 +1,4 @@
-import { spanish } from '../strings.ts'
+import { localized } from '../language.ts'
 
 const en = {
   role: 'Role', all: 'All', actor: 'Actors', director: 'Directors', writer: 'Writers',
@@ -11,4 +11,4 @@ const es: typeof en = {
   count: 'Créditos', related: 'Títulos relacionados',
 }
 
-export const labels = spanish ? es : en
+export const labels = localized('people', es, en)

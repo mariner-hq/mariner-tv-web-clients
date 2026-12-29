@@ -18,6 +18,7 @@ interface Props {
   resumeSeconds: number
   duration: number | undefined
   watched: boolean
+  checked?: number | undefined
   preview?: ((id: string) => void) | undefined
 }
 
@@ -55,15 +56,19 @@ function Progress({ card, resumeSeconds, duration, watched }: HeroProps) {
 
 type HeroProps = Props & { card: Card }
 
-function Playback({ card, nav, resumeSeconds }: HeroProps) {
+function Playback({ card, nav, resumeSeconds, checked, viewer }: HeroProps) {
   if (card.kind !== 'item' || card.unavailable) return null
-  const play = (restart: boolean) => { nav.launch({ id: card.id, title: card.title, restart }) }
+  const play = (restart: boolean) => {
+    const fresh = checked && Date.now() - checked < 5000
+    nav.launch({ id: card.id, title: card.title, restart, ...(fresh && { resume: resumeSeconds }) })
+  }
+  const restart = resumeSeconds > 0 && viewer.media.preferences.restart()
   return <>
-    <button class="play" data-key="play" onClick={() => { play(false) }}>
-      <Icon name="play" />{resumeSeconds ? s.resume : s.play}
+    <button class="play" data-key="play" onClick={() => { play(restart) }}>
+      <Icon name={restart ? 'restart' : 'play'} />{restart ? s.restart : resumeSeconds ? s.resume : s.play}
     </button>
-    {resumeSeconds > 0 && <button data-key="restart" onClick={() => { play(true) }}>
-      <Icon name="restart" />{s.restart}
+    {resumeSeconds > 0 && <button data-key="restart" onClick={() => { play(!restart) }}>
+      <Icon name={restart ? 'play' : 'restart'} />{restart ? s.resume : s.restart}
     </button>}
   </>
 }

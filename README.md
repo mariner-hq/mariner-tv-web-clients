@@ -51,18 +51,22 @@ to jump. Press Down from the playback buttons to change speed or choose
 from the stream's available quality levels. Auto lets the player adjust
 quality as bandwidth changes. Back closes an open menu or stops playback.
 Choose a text subtitle track and preview its size during playback. Size
-applies to the current video. Skip intro and Next episode appear when
-available. Series and season pages offer the matching episode
+applies to the current video. Selecting a supported bitmap track restarts
+the stream at the current position with subtitles burned into the video.
+Chapters, Skip intro, Skip credits and Next episode appear when available.
+Series and season pages offer the matching episode
 from Continue Watching or Up Next, falling back to the first available
 episode for a new series. When enabled in viewer preferences,
 autoplay offers a countdown at the end of an episode. Press Back to cancel.
-Open your profile to change autoplay, its countdown and where to go after
-playback ends without autoplay. Save each changed setting individually.
+Open your profile to edit your display name, see viewing statistics or
+change playback, subtitle and Home preferences. Choose English, Spanish,
+French, German, Portuguese or Arabic. Save each changed setting individually.
 Reset restores the server default for that setting across devices.
 
 Playback requires Media Source Extensions and a
-server capable of starting HLS sessions. Direct play, alternate audio and
-bitmap subtitles are still pending.
+server capable of starting HLS sessions. Direct play and alternate audio
+are still pending. On servers with playback sync, an older player stops
+saving progress when a newer session takes over.
 
 Neither app is available in stores.
 An earlier development build installed and launched on LG webOS SDK 10.3.2.

@@ -1,3 +1,5 @@
+import { localized } from './language.ts'
+
 const en = {
   searchLibrary: 'Search this library', findEpisode: 'Find first episode',
   myLibraries: 'Your libraries', seasons: 'Seasons', episodeList: 'Episodes',
@@ -86,5 +88,4 @@ const es: typeof en = {
   device: 'Información del dispositivo', back: 'Volver', contrast: 'Alto contraste', dark: 'Mariner oscuro',
 }
 
-export const spanish = navigator.language.startsWith('es')
-export const strings = spanish ? es : en
+export const strings = localized('main', es, en)

@@ -2,6 +2,26 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { artworkCache } from './index.ts'
 
+await test('only the final release cancels pending artwork and the next view can retry immediately', async () => {
+  const cancelled: string[] = []
+  const cache = artworkCache((path, onCancel) => new Promise((resolve, reject) => {
+    onCancel(() => { cancelled.push(path); reject(Error('hidden')) })
+    if (cancelled.includes('shared') && path === 'shared') resolve('ready')
+  }), () => undefined)
+  const first = cache.acquire('shared')
+  const second = cache.acquire('shared')
+  cache.acquire('hidden').release()
+  await Promise.resolve()
+  first.release()
+  assert.deepEqual(cancelled, ['hidden'])
+  second.release()
+  const next = cache.acquire('shared')
+  assert.equal(await first.ready, undefined)
+  assert.equal(await next.ready, 'ready')
+  next.release()
+  assert.deepEqual(cancelled, ['hidden', 'shared'])
+})
+
 await test('concurrent consumers share one load and keep their URL until both release', async () => {
   const disposed: string[] = []
   let loads = 0

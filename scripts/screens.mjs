@@ -6,11 +6,12 @@ import { resolve } from 'node:path'
 const shared = new Map([
   ['preact', 'h,Fragment'],
   ['preact/hooks', 'useState,useLayoutEffect,useEffect,useRef,useMemo,useCallback'],
-  [resolve('apps/tv/strings.ts'), 'strings,spanish'],
+  [resolve('apps/tv/strings.ts'), 'strings'],
+  [resolve('apps/tv/language.ts'), 'localized,switchLanguage'],
   [resolve('apps/tv/Icon.tsx'), 'Icon'],
   [resolve('apps/tv/remote.ts'), 'focusControl,mediaKeys,remoteCode'],
   [resolve('apps/tv/api/transport.ts'), 'RequestError'],
-  [resolve('apps/tv/api/captions.ts'), 'captionTracks,captionBlob'],
+  [resolve('apps/tv/api/captions.ts'), 'captionTracks,captionBlob,primaryAudio'],
   [resolve('packages/playback/index.ts'), 'clock,clampSeek,resumePoint'],
 ])
 
@@ -37,7 +38,7 @@ const shell = {
 }
 
 export async function screens(options) {
-  const entries = { Player: 'apps/tv/player/Player.tsx', Editor: 'apps/tv/browse/Editor.tsx' }
+  const entries = { Player: 'apps/tv/player/Player.tsx', Editor: 'apps/tv/browse/Editor.tsx', Account: 'apps/tv/account/Account.tsx' }
   for (const [name, entry] of Object.entries(entries)) {
     const result = await build({ ...options, entryPoints: [entry], globalName: `Mariner${name}`,
       plugins: [shell], metafile: true })

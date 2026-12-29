@@ -154,6 +154,8 @@
 }
 .player .choices h2 { margin: 0 .45rem .95rem; font-size: 1.45rem }
 .player .choices h2 .icon { color: var(--accent) }
+.player .chapters .choices { width: 30rem }
+.player .chapter-time { display: inline-block; min-width: 4.7em; margin-right: .55em; font-variant-numeric: tabular-nums }
 .player .choices [data-row] + [data-row] { margin-top: .48rem }
 .player .hud .choices button {
   width: 100%;

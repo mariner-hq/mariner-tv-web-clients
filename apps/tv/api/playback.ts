@@ -1,42 +1,29 @@
 import * as v from 'valibot'
 import { endpoints as api } from './endpoints.ts'
 import { preferences } from './preferences.ts'
-import { RequestError, type transport } from './transport.ts'
+import type { transport } from './transport.ts'
+import { progress } from './progress.ts'
 
 const seconds = v.pipe(v.number(), v.minValue(0))
-const state = v.object({ position_seconds: seconds, duration_seconds: seconds, completed: v.boolean() })
 const stream = v.object({
   session_id: v.pipe(v.string(), v.regex(/^[\w-]+$/)), master_playlist_url: v.string(),
   start_seconds: seconds, duration_seconds: seconds,
 })
-const markers = v.object({ markers: v.array(v.object({
-  kind: v.string(), start_seconds: seconds, end_seconds: v.nullish(seconds),
+const markers = v.object({ analysis_status: v.optional(v.string()), markers: v.array(v.object({
+  kind: v.string(), title: v.nullish(v.string()), start_seconds: seconds, end_seconds: v.nullish(seconds),
 })) })
 const next = v.object({ id: v.string(), title: v.nullish(v.string()) })
 
-export function playback(client: ReturnType<typeof transport>) {
+export function playback(client: ReturnType<typeof transport>, viewer: string) {
   const { read, request } = client
-  let pending = Promise.resolve()
+  const history = progress(client, viewer)
   return {
     client,
-    saved: () => pending,
-    async state(id: string) {
-      await pending
-      try {
-        return await read(state, api.state, { id })
-      } catch (error) {
-        if (error instanceof RequestError && error.status === 404) return undefined
-        throw error
-      }
-    },
-    save(id: string, position_seconds: number, duration_seconds: number) {
-      const body = { position_seconds, duration_seconds }
-      const result = pending.then(() => request(api.progress, { id, body }))
-      pending = result.then(() => undefined, () => undefined)
-      return result
-    },
-    start(id: string, position: number, reader: string) {
-      const query = `?client_session_id=${reader}&start_seconds=${String(position)}`
+    ...history,
+    start(id: string, position: number, reader: string, bitmap?: string) {
+      const subtitle = bitmap ? `&subtitle_track_id=${encodeURIComponent(bitmap)}` : ''
+      const sync = history.sync() ? '&playback_sync=true' : ''
+      const query = `?client_session_id=${reader}&start_seconds=${String(position)}${subtitle}${sync}`
       return read(stream, api.start, { id, query })
     },
     stop: (id: string, reader: string) => request(api.stop, { id, query: `?client_session_id=${reader}` }),

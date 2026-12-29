@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Preference } from '../api/preferences.ts'
-import type { Navigation } from '../browse/navigation.ts'
-import type { Viewer } from '../browse/viewer.ts'
+import { remoteCode } from '../remote.ts'
+import { switchLanguage } from '../language.ts'
 import { strings as s } from '../strings.ts'
 import { controls, labels as l, type Option } from './options.ts'
+import { Identity, type IdentityProps } from './Identity.tsx'
 
-interface Props {
-  viewer: Viewer
-  nav: Navigation
+interface Props extends IdentityProps {
   origin: string
   contrast: boolean
   toggle: () => void
@@ -20,8 +19,11 @@ function Setting({ row, viewer, nav }: Pick<Props, 'viewer' | 'nav'> & { row: Re
   const [status, set] = useState<'idle' | 'busy' | 'failed'>('idle')
   const items: Option[] = row.items
   const choice = items[index]
+  const dirty = choice?.value !== pref.value
   const change = (step: number) => {
-    if (!nav.busy.current) select((index + step + items.length) % items.length)
+    if (nav.busy.current) return
+    set('idle')
+    select((index + step + items.length) % items.length)
   }
   async function save(option?: Option) {
     if (nav.busy.current) return
@@ -34,25 +36,28 @@ function Setting({ row, viewer, nav }: Pick<Props, 'viewer' | 'nav'> & { row: Re
       update(saved)
       select(next)
       set('idle')
+      if (saved.key === 'interface.language' && typeof saved.value === 'string') switchLanguage(saved.value)
     } catch { set('failed') }
     finally { nav.busy.current = false }
   }
   return <section>
     <div data-row={pref.key} aria-busy={status === 'busy'}>
-      <strong>{row.title}{pref.source === 'default' && choice?.value === pref.value && <small>{l.standard}</small>}</strong>
+      <strong>{row.title}
+        <small aria-live="polite">{dirty ? l.pending : pref.source === 'default' ? l.standard : l.saved}</small>
+      </strong>
       <button aria-label={`${row.title} −`} onClick={() => { change(-1) }}>−</button>
       <output>{choice?.name}</output>
       <button aria-label={`${row.title} +`} onClick={() => { change(1) }}>+</button>
-      <button aria-disabled={choice?.value === pref.value} onClick={() => {
-        if (choice && choice.value !== pref.value) void save(choice)
-      }}>{status === 'busy' ? s.working : l.save}</button>
+      <button aria-disabled={!dirty} onClick={() => {
+        if (choice && dirty) void save(choice)
+      }}>{status === 'busy' ? l.saving : l.save}</button>
       <button onClick={() => { void save() }}>{l.reset}</button>
     </div>
     {status === 'failed' && <p role="alert">{s.changeFailed}</p>}
   </section>
 }
 
-function PlaybackSettings({ viewer, nav }: Pick<Props, 'viewer' | 'nav'>) {
+function ProfileSettings({ viewer, nav }: Pick<Props, 'viewer' | 'nav'>) {
   const [data, set] = useState<Preference[]>()
   const [failed, fail] = useState(false)
   const [attempt, retry] = useState(0)
@@ -73,22 +78,62 @@ function PlaybackSettings({ viewer, nav }: Pick<Props, 'viewer' | 'nav'>) {
   if (!rows.length) return <p>{s.unavailable}</p>
   return <>
     <p>{l.note}</p>
-    {rows.map(row => <Setting key={row.pref.key} row={row} nav={nav} viewer={viewer} />)}
+    {rows.map((row, i) => {
+      const heading = group(row.pref.key)
+      return <div key={row.pref.key}>
+        {heading && heading !== group(rows[i - 1]?.pref.key) && <h3>{heading}</h3>}
+        <Setting row={row} nav={nav} viewer={viewer} />
+      </div>
+    })}
   </>
+}
+
+function group(key?: string) {
+  if (key?.startsWith('playback.')) return l.playback
+  if (key?.startsWith('subtitles.')) return s.captions
+  if (key?.startsWith('home.')) return s.home
+  return ''
+}
+
+function reveal(panel: HTMLElement, target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return
+  const section = target.closest('section')
+  if (!section) {
+    panel.scrollTop = 0
+    return
+  }
+  const box = section.getBoundingClientRect()
+  const margin = panel.clientHeight * .08
+  if (box.top < margin) panel.scrollTop += box.top - margin
+  else if (box.bottom > panel.clientHeight - margin) panel.scrollTop += box.bottom - panel.clientHeight + margin
 }
 
 export function Account(props: Props) {
   const { nav, origin, toggle, contrast, signOut } = props
-  return <div class="account" role="dialog" aria-modal="true" aria-label={l.title}>
+  const keyboard = useRef(false)
+  const [editing, edit] = useState(false)
+  return <div class="account" role="dialog" aria-modal="true" aria-label={l.title}
+    onKeyDown={event => {
+      keyboard.current = true
+      if (editing && [27, 461, 10009].includes(remoteCode(event))) {
+        event.preventDefault()
+        if (!nav.busy.current) edit(false)
+      }
+    }}
+    onMouseMove={() => { keyboard.current = false }}
+    onMouseDown={() => { keyboard.current = false }}
+    onFocusIn={event => { if (keyboard.current) reveal(event.currentTarget, event.target) }}>
     <div class="panel">
       <div data-row="account">
         <button onClick={nav.back}>{s.back}</button>
         <button onClick={toggle}>{contrast ? s.dark : s.contrast}</button>
+        <button data-key="identity" aria-expanded={editing} onClick={() => { if (!nav.busy.current) edit(!editing) }}>{l.name}</button>
         <button onClick={() => { if (!nav.busy.current) signOut() }}>{s.signOut}</button>
       </div>
       <small>Mariner {document.documentElement.dataset.version} · {origin}</small>
       <h2>{l.title}</h2>
-      <PlaybackSettings {...props} />
+      <Identity {...props} editing={editing} close={() => { edit(false) }} />
+      <ProfileSettings {...props} />
     </div>
   </div>
 }

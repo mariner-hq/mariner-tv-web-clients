@@ -1,17 +1,20 @@
 import { useLayoutEffect, useState } from 'preact/hooks'
 import type { Player } from './player/Player.tsx'
 import type { Editor } from './browse/Editor.tsx'
+import type { Account } from './account/Account.tsx'
 import { strings as s } from './strings.ts'
 
 interface Screens {
+  Account: typeof Account
   Player: typeof Player
   Editor: typeof Editor
 }
 
-type Host = Window & { MarinerPlayer?: Pick<Screens, 'Player'>; MarinerEditor?: Pick<Screens, 'Editor'> }
+type Host = Window & { [K in keyof Screens as `Mariner${K}`]?: Pick<Screens, K> }
 
 const host: Host = window
 const loaded = {
+  Account: () => host.MarinerAccount?.Account,
   Player: () => host.MarinerPlayer?.Player,
   Editor: () => host.MarinerEditor?.Editor,
 }
@@ -65,4 +68,13 @@ export function Editing(props: Parameters<typeof Editor>[0]) {
   const waiting = useScreen('Editor')
   const Screen = loaded.Editor()
   return Screen ? <Screen {...props} /> : waiting
+}
+
+export function Profile(props: Parameters<typeof Account>[0]) {
+  const waiting = useScreen('Account')
+  const Screen = loaded.Account()
+  useLayoutEffect(() => {
+    if (Screen) document.querySelector<HTMLButtonElement>('[data-row=account] button')?.focus()
+  }, [Screen])
+  return Screen ? <Screen {...props} /> : <div class="account" role="dialog">{waiting}</div>
 }

@@ -1,5 +1,5 @@
 import { safeParse, type GenericSchema, type InferOutput } from 'valibot'
-import { resolveEndpoint, type Endpoint } from './endpoints.ts'
+import { endpoints, resolveEndpoint, type Endpoint } from './endpoints.ts'
 
 export class RequestError extends Error {
   constructor(status: number) {
@@ -20,18 +20,21 @@ export const proxyOrigin = document.querySelector<HTMLMetaElement>('meta[name="s
 
 function sender(origin: string, token?: string, expired?: () => void) {
   const base = origin === proxyOrigin ? location.origin : serverOrigin(origin)
-  async function send(path: string, method: string, body?: unknown) {
-    const url = new URL(path, base)
-    if (url.origin !== base || !url.pathname.startsWith('/api/v1/')) throw new RequestError(400)
+  function requestHeaders(body: unknown) {
     const headers = new Headers()
     if (origin === proxyOrigin) headers.set('X-TV-Upstream', origin)
     if (token) headers.set('Authorization', `Bearer ${token}`)
     if (body) headers.set('Content-Type', 'application/json')
+    return headers
+  }
+  async function send(path: string, method: string, body?: unknown, signal?: AbortSignal) {
+    const url = new URL(path, base)
+    if (url.origin !== base || !url.pathname.startsWith('/api/v1/')) throw new RequestError(400)
     const response = await fetch(url.href, {
-      method, headers, body: body ? JSON.stringify(body) : null,
-      redirect: 'error', credentials: 'omit', cache: 'no-store',
+      method, headers: requestHeaders(body), body: body ? JSON.stringify(body) : null,
+      redirect: 'error', credentials: 'omit', cache: 'no-store', signal: signal ?? null,
     })
-    if (response.status === 401) expired?.()
+    if (response.status === 401 || (response.status === 409 && path.endsWith('/playback-sync'))) expired?.()
     if (!response.ok) throw new RequestError(response.status)
     return response
   }
@@ -40,6 +43,7 @@ function sender(origin: string, token?: string, expired?: () => void) {
 }
 
 export function transport(origin: string, token?: string, expired?: () => void) {
+  let revision = 0
   const { send, base } = sender(origin, token, expired)
   async function timed<T>(operation: Promise<T>) {
     let timer: number | undefined
@@ -54,15 +58,17 @@ export function transport(origin: string, token?: string, expired?: () => void) 
 
   function request(endpoint: Endpoint, options: { id?: string; child?: string; query?: string; body?: unknown } = {}) {
     const { method, path } = resolveEndpoint(endpoint, options.id, options.query, options.child)
+    if (method === 'PUT' || method === 'DELETE' || endpoint === endpoints.start ||
+        (method === 'POST' && endpoint !== endpoints.browse && endpoint !== endpoints.browseFavorites)) revision++
     return timed(send(path, method, options.body))
   }
 
-  async function image(path: string) {
+  async function image(path: string, signal?: AbortSignal) {
     if (!/^\/api\/v1\/(items|shows|seasons)\/[\w-]+\/images\/(poster|backdrop|still)$/.test(path)
       && !/^\/api\/v1\/people\/[\w-]+\/images\/headshot$/.test(path)) {
       throw new RequestError(400)
     }
-    const blob = await timed(send(path, 'GET').then(response => response.blob()))
+    const blob = await timed(send(path, 'GET', undefined, signal).then(response => response.blob()))
     if (!blob.type.startsWith('image/') || blob.size > 12 * 1024 * 1024) throw new RequestError(502)
     return blob
   }
@@ -83,5 +89,5 @@ export function transport(origin: string, token?: string, expired?: () => void) 
     }
     return timed(send(url.pathname, 'GET'))
   }
-  return { request, read, image, asset, base, timed }
+  return { request, read, image, asset, base, timed, revision: () => revision }
 }

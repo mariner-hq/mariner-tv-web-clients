@@ -16,18 +16,20 @@ interface Props { viewer: Viewer; nav: Navigation }
 
 function usePage(viewer: Viewer, nav: Navigation) {
   const { route } = nav.current
-  const [view, setView] = useState<View>()
+  const [view, setView] = useState(() => viewer.pages.get(route))
   const [failed, setFailed] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!view)
   useEffect(() => {
     if (!loading) return
     let active = true
+    const revision = viewer.media.client.revision()
     void loadPage(viewer, route).then(data => {
       if (!active) return
       if (route.offset && data.total !== undefined && route.offset >= data.total) {
         nav.replace({ ...route, offset: Math.max(0, Math.floor((data.total - 1) / pageSize) * pageSize) })
         return
       }
+      viewer.pages.remember(route, data, revision)
       setView(data)
       setLoading(false)
     }, () => {
@@ -54,23 +56,24 @@ function emptyMessage({ destination, term, filters }: Route) {
 
 function usePosition({ view, nav, viewer }: Props & { view: View }) {
   const { focus } = nav.current
-  const [state, setState] = useState<Awaited<ReturnType<Viewer['media']['state']>>>()
+  const [result, setState] = useState<{ state: Awaited<ReturnType<Viewer['media']['state']>>; time: number }>()
   const hero = view.hero
   useEffect(() => {
     if (hero?.kind !== 'item' || hero.unavailable) return
     let active = true
     void viewer.media.state(hero.id).then(value => {
-      if (active) setState(value)
+      if (active) setState({ state: value, time: Date.now() })
     }).catch(() => undefined)
     return () => { active = false }
   }, [viewer, hero])
+  const state = result?.state
   const position = resumePoint(state)
   useLayoutEffect(() => {
     if (position && focus?.item === 'restart' && document.activeElement?.getAttribute('data-key') === 'play') {
       focusPage(focus)
     }
   }, [position, focus])
-  return { resumeSeconds: position, duration: state?.duration_seconds, watched: !!state?.completed }
+  return { resumeSeconds: position, duration: state?.duration_seconds, watched: !!state?.completed, checked: result?.time }
 }
 
 function Media(props: Props & { view: View }) {

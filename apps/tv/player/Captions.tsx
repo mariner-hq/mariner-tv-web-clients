@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from 'preact/hooks'
-import { captionBlob, captionTracks } from '../api/captions.ts'
+import { captionBlob, captionTracks, primaryAudio } from '../api/captions.ts'
+import { preferred, type Defaults } from './subtitleChoice.ts'
 import type { transport } from '../api/transport.ts'
 import { strings as s } from '../strings.ts'
 import { CaptionPicker } from './captionsPicker.tsx'
@@ -10,6 +11,9 @@ interface Props {
   video: HTMLVideoElement
   anchor: number
   pin: (open: boolean) => void
+  defaults: Defaults | undefined
+  bitmap: string | undefined
+  burn: (track?: string) => void
 }
 
 type Tracks = Awaited<ReturnType<typeof captionTracks>>
@@ -64,28 +68,50 @@ function useCaption({ client, id, video, anchor }: Props, attempt: number, selec
   return failed
 }
 
-export function Captions(props: Props) {
-  const { client, id } = props
+function useDefault({ client, id, defaults }: Props, tracks?: Tracks | null) {
+  const [index, set] = useState(-1)
+  useLayoutEffect(() => {
+    if (!defaults || !tracks?.length) return
+    let active = true
+    if (defaults.mode === 'foreign_audio' && defaults.language) {
+      void primaryAudio(client, id).catch(() => undefined).then(audio => {
+        if (active) set(preferred(tracks, defaults, audio))
+      })
+    } else set(preferred(tracks, defaults))
+    return () => { active = false }
+  }, [client, id, tracks, defaults])
+  return index
+}
+
+function useTracks({ client, id }: Props) {
   const [list, setList] = useState<{ client: Props['client']; id: string; tracks: Tracks | null }>()
   const [attempt, retry] = useState(0)
-  const [index, select] = useState(-1)
-  const [reload, refresh] = useState(0)
   useLayoutEffect(() => {
     let active = true
-    select(-1)
     void captionTracks(client, id).then(tracks => {
       if (active) setList({ client, id, tracks })
     }, () => { if (active) setList({ client, id, tracks: null }) })
     return () => { active = false }
   }, [client, id, attempt])
   const tracks = list?.client === client && list.id === id ? list.tracks : undefined
+  return { tracks, retry: () => { retry(attempt + 1) } }
+}
+
+export function Captions(props: Props) {
+  const { tracks, retry } = useTracks(props)
+  const [manual, select] = useState<number>()
+  const [reload, refresh] = useState(0)
+  const automatic = useDefault(props, tracks)
+  const index = props.bitmap && tracks ? tracks.findIndex(track => track.id === props.bitmap) : manual ?? automatic
   const selected = tracks?.[index]
-  const failed = useCaption(props, reload, selected)
-  if (tracks === null) return <button onClick={() => { retry(attempt + 1) }}>{s.captionFailed} {s.retry}</button>
+  const failed = useCaption(props, reload, selected?.servable ? selected : undefined)
+  if (tracks === null) return <button onClick={retry}>{s.captionFailed} {s.retry}</button>
   if (!tracks?.length) return null
   return <CaptionPicker tracks={tracks} video={props.video} pin={props.pin} index={index} failed={failed}
     select={next => {
       if (failed && next === index) refresh(reload + 1)
+      const track = tracks[next]
+      props.burn(track && !track.servable ? track.id : undefined)
       select(next)
     }} />
 }

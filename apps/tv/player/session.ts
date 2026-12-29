@@ -3,7 +3,25 @@ import { clampSeek, resumePoint } from '../../../packages/playback/index.ts'
 import type { Playback, Stream } from '../api/playback.ts'
 import { attach, type Quality } from './hls.ts'
 
-export interface Selection { id: string; title: string; restart: boolean }
+export interface Selection { id: string; title: string; restart: boolean; resume?: number }
+
+function useLaunch(api: Playback, selection: Selection) {
+  const launch = useRef<ReturnType<Playback['launch']>>()
+  const write = useRef<Parameters<Playback['save']>[3]>()
+  async function position(at?: number) {
+    launch.current ??= api.launch(selection.id).catch((error: unknown) => {
+      launch.current = undefined
+      throw error
+    })
+    const result = await launch.current
+    write.current = result?.write
+    if (at !== undefined) return at
+    if (selection.restart) return 0
+    if (result) return resumePoint(result.state)
+    return selection.resume ?? resumePoint(await api.state(selection.id))
+  }
+  return { position, write, replay: () => { launch.current = undefined } }
+}
 
 function buffered(video: HTMLVideoElement, time: number) {
   const ranges = video.buffered
@@ -18,29 +36,24 @@ function useStream(api: Playback, selection: Selection, video: HTMLVideoElement 
   const [stream, setStream] = useState<Stream>()
   const [failed, fail] = useState(false)
   const [quality, update] = useState<Quality>()
+  const [bitmap, burn] = useState<string>()
+  const launch = useLaunch(api, selection)
   const preferred = useRef<string | undefined>(undefined)
   useLayoutEffect(() => {
     if (!video || failed) return
-    let active = true
-    let stop: (() => void) | undefined
-    const { id, restart } = selection
-    async function connect(element: HTMLVideoElement) {
-      const position = request.at ?? (restart ? 0 : resumePoint(await api.state(id)))
-      if (active) stop = attach(api, element, id, position, setStream, () => { fail(true) }, { preferred, update })
-    }
-    void connect(video).catch(() => { if (active) fail(true) })
+    const stop = attach(api, video, selection.id, launch.position(request.at), bitmap, setStream,
+      () => { fail(true) }, { preferred, update })
     return () => {
-      active = false
-      stop?.()
+      stop()
       update(undefined)
       setStream(undefined)
     }
-  }, [api, selection, video, request, failed])
+  }, [api, selection, video, request, failed, bitmap])
   function reload(at?: number) {
     fail(false)
     start(at === undefined ? {} : { at })
   }
-  return { stream, failed, reload, fail, requested: request.at, quality }
+  return { stream, failed, reload, fail, requested: request.at, quality, bitmap, burn, launch }
 }
 
 function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, source: ReturnType<typeof useStream>) {
@@ -52,6 +65,7 @@ function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, 
   useLayoutEffect(() => {
     if (!video || !stream) return
     const { start_seconds: anchor, duration_seconds: duration } = stream
+    const write = source.launch.write.current
     let last = anchor
     let current = anchor
     let running = false
@@ -62,11 +76,10 @@ function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, 
       const now = clampSeek(current, duration)
       if (now === last) return
       last = now
-      void api.save(id, now, duration).then(() => { warn(false) }, () => { warn(true) })
+      void api.save(id, now, duration, write).then(() => { warn(false) }, () => { warn(true) })
     }
     const tick = () => {
-      if (!running) return
-      if (!video.readyState) return
+      if (!running || !video.readyState) return
       current = video.currentTime + anchor
       update(current)
       if (Math.abs(current - last) >= 10) save()
@@ -110,7 +123,14 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
   const retry = () => { reload(played.current ? position : source.requested) }
   const restart = () => {
     played.current = false
+    source.launch.replay()
     reload(0)
   }
-  return { stream, position, duration, warning, failed, ended, seek, retry, restart, quality: source.quality }
+  function subtitles(track?: string) {
+    if (source.bitmap === track) return
+    source.burn(track)
+    reload(stream ? position : source.requested)
+  }
+  return { stream, position, duration, warning, failed, ended, seek, retry, restart, quality: source.quality,
+    bitmap: source.bitmap, subtitles }
 }

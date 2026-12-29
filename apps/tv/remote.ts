@@ -27,6 +27,7 @@ function platformBack(platform: Platform) {
 export function focusControl(target?: HTMLElement | null) {
   if (!target) return
   target.focus({ preventScroll: true })
+  if (target.closest(dialog)) return
   const box = target.getBoundingClientRect()
   const margin = window.innerHeight * 0.045
   if (box.top < margin) window.scrollBy(0, box.top - margin)
@@ -91,11 +92,16 @@ function move(code: number) {
   const row = Array.from(current.querySelectorAll<HTMLElement>(controls))
   const x = row.indexOf(active)
   if ([37, 39].includes(code)) {
-    focusControl(row[x + (code === 37 ? -1 : 1)])
+    const rtl = reversed(current)
+    focusControl(row[x + ((code === 37) !== rtl ? -1 : 1)])
     return
   }
   const adjacent = neighbor(root, current, code === 38 ? -1 : 1)
   if (adjacent) focusControl(vertical(active, adjacent, x))
+}
+
+function reversed(row: Element) {
+  return document.documentElement.dir === 'rtl' && getComputedStyle(row).direction === 'rtl'
 }
 
 // Both vendors deliver their custom Back button as a numeric code.

@@ -1,0 +1,94 @@
+import * as v from 'valibot'
+import { endpoints as api } from './endpoints.ts'
+import { RequestError, type transport } from './transport.ts'
+
+type Client = ReturnType<typeof transport>
+const seconds = v.pipe(v.number(), v.minValue(0))
+const state = v.object({ position_seconds: seconds, duration_seconds: seconds, completed: v.boolean() })
+const snapshot = v.object({
+  viewer_id: v.string(), version: v.number(), outcome: v.string(), state: v.nullable(state),
+  revision: v.pipe(v.number(), v.safeInteger(), v.minValue(0)), transport_read_only: v.boolean(),
+  launch_id: v.nullish(v.string()),
+})
+type Snapshot = v.InferOutput<typeof snapshot>
+type Sample = Pick<v.InferOutput<typeof state>, 'position_seconds' | 'duration_seconds'>
+
+function mutationId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = ((bytes[6] ?? 0) & 15) | 64
+  bytes[8] = ((bytes[8] ?? 0) & 63) | 128
+  return Array.from(bytes, (n, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + (256 + n).toString(16).slice(1)).join('')
+}
+
+function writer(client: Client, id: string, initial: Snapshot) {
+  const { viewer_id: expected_viewer, launch_id } = initial
+  let latest = initial
+  let lost = false
+  let replay = !!initial.state?.completed
+  return async (sample: Sample) => {
+    if (lost || !launch_id) throw Error('Playback superseded')
+    const body = { ...sample, expected_viewer, launch_id, base_revision: latest.revision,
+      intent: replay ? 'replay' : 'progress', mutation_id: mutationId() }
+    const result = await client.read(snapshot, api.sync, { id, body }).catch((error: unknown) => {
+      if (error instanceof RequestError && error.status === 409) lost = true
+      throw error
+    })
+    if (result.version !== 1 || result.viewer_id !== expected_viewer ||
+        !['applied', 'duplicate', 'below_floor'].includes(result.outcome)) {
+      lost = true
+      throw Error('Playback changed')
+    }
+    latest = result
+    if (result.outcome !== 'below_floor') replay = false
+  }
+}
+
+async function optional<T>(operation: Promise<T>) {
+  try { return await operation }
+  catch (error) {
+    if (error instanceof RequestError && error.status === 404) return undefined
+    throw error
+  }
+}
+
+export function progress(client: Client, viewer: string) {
+  let version: number | undefined
+  let pending = Promise.resolve()
+  function validate(data: Snapshot) {
+    if (data.outcome !== 'current' || data.viewer_id !== viewer || !data.transport_read_only) throw Error('Unexpected viewer snapshot')
+    return data
+  }
+  async function discover(id: string) {
+    if (version === 0) return undefined
+    const data = await optional(client.read(snapshot, api.snapshot, { id }))
+    if (!data && version) throw Error('Missing media')
+    if (data) validate(data)
+    version = data ? data.version || -1 : 0
+    return data
+  }
+  async function stateFor(id: string) {
+    await pending
+    const data = await discover(id)
+    return data ? data.state ?? undefined : optional(client.read(state, api.state, { id }))
+  }
+  async function launch(id: string) {
+    await pending
+    if (version === undefined) await discover(id)
+    if (version === 0) return undefined
+    if (version !== 1) return { state: await stateFor(id), write: undefined }
+    const data = validate(await client.read(snapshot, api.launch, { id }))
+    const write = data.version === 1 ? writer(client, id, data) : undefined
+    return { state: data.state ?? undefined, write }
+  }
+  function save(id: string, position_seconds: number, duration_seconds: number, write?: (sample: Sample) => Promise<void>) {
+    const body = { position_seconds, duration_seconds }
+    const result = pending.then(async () => {
+      if (write) await write(body)
+      else if (version === 0) await client.request(api.progress, { id, body })
+      else throw Error('Read-only playback')
+    })
+    pending = result.catch(() => undefined)
+    return result
+  }
+  return { saved: () => pending, state: stateFor, launch, save, sync: () => !!version }
+}

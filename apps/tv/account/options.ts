@@ -1,35 +1,88 @@
 import type { Preference } from '../api/preferences.ts'
-import { spanish } from '../strings.ts'
+import { localized } from '../language.ts'
+import { strings as s } from '../strings.ts'
 
-export const labels = spanish ? {
-  title: 'Reproducción', reset: 'Restablecer', standard: 'Predeterminado', save: 'Guardar',
+export const labels = localized('account', {
+  name: 'Nombre visible', limit: 'Clasificación máxima', hours: 'Horas vistas', plays: 'Reproducciones', completed: 'Finalizados',
+  title: 'Ajustes del perfil', reset: 'Restablecer', standard: 'Predeterminado', save: 'Guardar',
+  saved: 'Guardado', pending: 'Sin guardar', saving: 'Guardando…',
+  playback: 'Reproducción', language: 'Idioma de la interfaz', device: 'Usar el del dispositivo',
+  resume: 'Al reanudar', ask: 'Preguntar', volume: 'Volumen inicial',
+  mode: 'Mostrar subtítulos', always: 'Siempre', foreign: 'Solo audio extranjero',
+  preferred: 'Idioma de subtítulos', none: 'Sin preferencia', forced: 'Preferir subtítulos forzados',
+  order: 'Orden de inicio', smart: 'Inteligente', recent: 'Más recientes',
   autoplay: 'Reproducir siguiente episodio', wait: 'Cuenta atrás', finish: 'Al terminar sin reproducción automática',
   stay: 'Quedarme aquí', home: 'Inicio', details: 'Detalles', yes: 'Sí', no: 'No',
   note: 'Estos ajustes se aplican a tu perfil en todos los dispositivos.',
-} : {
-  title: 'Playback settings', reset: 'Reset', standard: 'Default', save: 'Save',
+}, {
+  name: 'Display name', limit: 'Rating limit', hours: 'Hours watched', plays: 'Plays', completed: 'Completed',
+  title: 'Profile settings', reset: 'Reset', standard: 'Default', save: 'Save',
+  saved: 'Saved', pending: 'Unsaved', saving: 'Saving…',
+  playback: 'Playback', language: 'Interface language', device: 'Device default',
+  resume: 'When resuming', ask: 'Ask', volume: 'Default volume',
+  mode: 'Show subtitles', always: 'Always', foreign: 'Foreign audio only',
+  preferred: 'Subtitle language', none: 'No preference', forced: 'Prefer forced subtitles',
+  order: 'Home screen order', smart: 'Smart', recent: 'Newest first',
   autoplay: 'Autoplay next episode', wait: 'Countdown', finish: 'When playback ends without autoplay',
   stay: 'Stay here', home: 'Home', details: 'Details', yes: 'On', no: 'Off',
   note: 'Changes apply to your profile across devices.',
+})
+
+const languages = {
+  it: 'Italiano', nl: 'Nederlands', pl: 'Polski', sv: 'Svenska', ru: 'Русский',
+  hi: 'हिन्दी', ja: '日本語', ko: '한국어', zh: '中文',
 }
 
 export interface Option { value: boolean | string | number; name: string }
 
+function named(names: Record<string, string>) {
+  return Object.keys(names).map(value => ({ value, name: names[value] ?? value }))
+}
+
+function row(title: string, items: Option[]) {
+  return { title, items }
+}
+
+function language(value: unknown, ui: boolean): Option[] {
+  const items = [
+    { value: '', name: ui ? labels.device : labels.none },
+    ...named({ en: 'English', fr: 'Français', de: 'Deutsch', pt: 'Português', ar: 'العربية', es: 'Español' }),
+  ]
+  if (!ui) items.push(...named(languages))
+  if (typeof value === 'string' && /^[a-z]{2,3}$/.test(value) && !items.some(item => item.value === value)) {
+    items.push({ value, name: value })
+  }
+  return items
+}
+
+function range(min: number, max: number, suffix: string): Option[] {
+  const items = []
+  for (let i = min; i <= max; i++) items.push({ value: i, name: `${String(i)}${suffix}` })
+  return items
+}
+
 function choices({ key, value, options, min, max }: Preference) {
-  if (key === 'playback.autoplay_next') {
-    return { title: labels.autoplay, items: [{ value: true, name: labels.yes }, { value: false, name: labels.no }] }
+  if (key === 'interface.language') return row(labels.language, language(value, true))
+  if (key === 'subtitles.preferred_language') return row(labels.preferred, language(value, false))
+  if (key === 'playback.default_volume') return row(labels.volume, range(0, 100, '%'))
+  if (key === 'playback.next_up_wait' && min != null && max != null) {
+    return row(labels.wait, range(Math.max(0, min), Math.min(30, max), ' s'))
   }
-  if (key === 'playback.on_finish') {
-    const items = (['stay', 'home', 'details'] as const).filter(token => options?.includes(token))
-      .map(token => ({ value: token, name: labels[token] }))
-    return { title: labels.finish, items }
+  return discrete(key, options)
+}
+
+function discrete(key: string, options?: string[]) {
+  const tokens = (names: Record<string, string>) => named(names).filter(item => options?.includes(item.value))
+  const toggle = [{ value: true, name: labels.yes }, { value: false, name: labels.no }]
+  switch (key) {
+    case 'playback.autoplay_next': return row(labels.autoplay, toggle)
+    case 'playback.on_finish': return row(labels.finish, tokens({ stay: labels.stay, home: labels.home, details: labels.details }))
+    case 'playback.resume_behaviour': return row(labels.resume, tokens({ ask: labels.ask, resume: s.resume, restart: s.restart }))
+    case 'subtitles.default_mode': return row(labels.mode, tokens({ off: s.off, always: labels.always, foreign_audio: labels.foreign }))
+    case 'subtitles.prefer_forced': return row(labels.forced, toggle)
+    case 'home.ordering': return row(labels.order, tokens({ smart: labels.smart, recent: labels.recent }))
+    default: return undefined
   }
-  if (key === 'playback.next_up_wait' && typeof value === 'number' && min != null && max != null) {
-    const items: Option[] = []
-    for (let i = Math.max(0, min); i <= Math.min(30, max); i++) items.push({ value: i, name: `${String(i)} s` })
-    return { title: labels.wait, items }
-  }
-  return undefined
 }
 
 export function controls(data: Preference[]) {

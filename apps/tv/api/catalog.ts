@@ -58,10 +58,19 @@ function peopleQuery(options?: PeopleOptions) {
   return `${role}&sort=${options.sort}&direction=${direction}`
 }
 
-export function catalog({ read, request }: ReturnType<typeof transport>) {
+export function catalog({ read, request, revision }: ReturnType<typeof transport>) {
   const paging = (offset: number) => `?offset=${String(offset)}&limit=${String(pageSize)}`
+  let recent: { feed: Promise<Feed>; revision: number; until: number } | undefined
+  function feed(suggestion = false) {
+    if (suggestion && recent && recent.revision === revision() && recent.until > Date.now()) return recent.feed
+    const result = read(home, api.home)
+    recent = { feed: result, revision: revision(), until: Date.now() + 20000 }
+    void result.catch(() => { if (recent?.feed === result) recent = undefined })
+    return result
+  }
   return {
-    home: () => read(home, api.home),
+    home: () => feed(),
+    suggestions: () => feed(true),
     libraries: () => read(v.array(library), api.libraries),
     genres: () => read(v.array(v.object({ ...group, image_url: optional })), api.genres),
     people: (offset: number, options?: PeopleOptions) =>

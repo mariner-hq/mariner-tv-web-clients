@@ -6,7 +6,7 @@ export async function episodeAction(viewer: Viewer, view: View, active: () => bo
   const { catalog, media } = viewer
   const seasons = view.seasons ?? []
   await media.saved()
-  const feed = await catalog.home().catch(() => undefined)
+  const feed = await catalog.suggestions().catch(() => undefined)
   const suggested = feed && suggestedEpisode(feed, seasons)
   if (suggested) return itemCard(suggested)
   if (view.firstEpisode) return view.firstEpisode

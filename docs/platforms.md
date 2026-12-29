@@ -78,6 +78,11 @@ uppercase placeholders with local paths, profile names, targets and IDs.
 
 ### Samsung Tizen
 
+Without a local TV, try Samsung’s [TV emulator](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-emulator.html)
+or check [Remote Test Lab TV availability](https://developer.samsung.com/remotetestlab/devices/117/tv).
+Use a disposable account for remote testing. Confirm decoding, network access
+and remote behavior on real hardware before claiming model support.
+
 1. Install Tizen Studio, the TV Extension and Samsung Certificate Extension.
    On the [TV](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html),
    open Apps settings, enter `12345`, enable Developer Mode, enter the
@@ -112,7 +117,7 @@ uppercase placeholders with local paths, profile names, targets and IDs.
    launch by the manifest’s `id`:
 
     - `pnpm package:webos`
-   - `ares-install --device tv dist/blue.mariner.tv_0.1.2_all.ipk`
+    - `ares-install --device tv dist/blue.mariner.tv_0.1.3_all.ipk`
     - `ares-launch --device tv blue.mariner.tv`
 
 Extend the LG Developer Mode session before it expires. Disabling Developer

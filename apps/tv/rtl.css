@@ -1,0 +1,19 @@
+[dir=rtl] .browse :is(h1,h2,.eyebrow) { letter-spacing: normal }
+[dir=rtl] nav img { margin-right: 0; margin-left: 1.65rem }
+[dir=rtl] nav .icon, [dir=rtl] .summary .icon { margin: 0 0 0 .48em }
+[dir=rtl] #viewer, [dir=rtl] .account [data-row=account] button:last-child { margin-left: 0; margin-right: auto }
+[dir=rtl] button + button { margin-right: .6rem; margin-left: 0 }
+[dir=rtl] nav button + button { margin-right: .1rem }
+[dir=rtl] .tile { text-align: right }
+[dir=rtl] .tile + .tile { margin-right: 1.33%; margin-left: 0 }
+[dir=rtl] .hero { margin-right: 0; margin-left: -5vw }
+[dir=rtl] .backdrop { left: 0; right: auto }
+[dir=rtl] .backdrop.vertical, [dir=rtl] .backdrop.missing { padding-left: 8vw; padding-right: 49vw }
+[dir=rtl] .hero::after { left: 0; right: -5vw; transform: scaleX(-1) }
+[dir=rtl] .summary button { margin: .88rem 0 0 .74rem }
+[dir=rtl] .eyebrow::before { margin-left: .6rem; margin-right: 0 }
+[dir=rtl] [data-row=search] button { margin-right: 1rem; margin-left: 0 }
+[dir=rtl] [data-row=pages] input { margin-left: .65rem; margin-right: auto }
+[dir=rtl] .timeline, [dir=rtl] .player [data-row=controls], [dir=rtl] #address { direction: ltr }
+[dir=rtl] .player .hud [data-row=controls] button + button { margin-right: 0 }
+[dir=rtl] .person .portrait { margin-right: 0; margin-left: 1.5rem }

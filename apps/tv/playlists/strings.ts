@@ -1,4 +1,4 @@
-import { spanish } from '../strings.ts'
+import { localized } from '../language.ts'
 
 const en = {
   name: 'Playlist name',
@@ -29,4 +29,4 @@ const es: typeof en = {
   failed: 'No se pudo guardar. Comprueba la conexión e inténtalo de nuevo.',
   unsupported: 'Este televisor no puede editar estas reglas. Tu lista no ha cambiado.',
 }
-export const labels = spanish ? es : en
+export const labels = localized('playlists', es, en)

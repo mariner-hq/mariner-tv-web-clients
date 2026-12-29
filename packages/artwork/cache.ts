@@ -1,9 +1,30 @@
 interface Entry {
   ready: Promise<string | undefined>
   users: number
+  cancel?: () => void
 }
 
-export function artworkCache(load: (path: string) => Promise<string>, dispose: (url: string) => void, limit = 48) {
+type Load = (path: string, onCancel: (cancel: () => void) => void) => Promise<string>
+
+function create(path: string, entries: Map<string, Entry>, load: Load) {
+  const entry: Entry = {
+    users: 0,
+    ready: Promise.resolve().then(() => load(path, cancel => {
+      if (entry.users) entry.cancel = cancel
+      else cancel()
+    })).then(url => {
+      delete entry.cancel
+      return url
+    }).catch(() => {
+      delete entry.cancel
+      if (entries.get(path) === entry) entries.delete(path)
+      return undefined
+    }),
+  }
+  return entry
+}
+
+export function artworkCache(load: Load, dispose: (url: string) => void, limit = 48) {
   const entries = new Map<string, Entry>()
 
   function discard(entry: Entry) {
@@ -24,13 +45,7 @@ export function artworkCache(load: (path: string) => Promise<string>, dispose: (
   }
 
   function acquire(path: string) {
-    const entry = entries.get(path) ?? {
-      users: 0,
-      ready: Promise.resolve().then(() => load(path)).catch(() => {
-        if (entries.get(path) === entry) entries.delete(path)
-        return undefined
-      }),
-    }
+    const entry = entries.get(path) ?? create(path, entries, load)
     entries.delete(path)
     entries.set(path, entry)
     entry.users++
@@ -42,6 +57,10 @@ export function artworkCache(load: (path: string) => Promise<string>, dispose: (
         if (released) return
         released = true
         entry.users--
+        if (!entry.users && entry.cancel) {
+          if (entries.get(path) === entry) entries.delete(path)
+          entry.cancel()
+        }
         if (!entry.users && entries.get(path) !== entry) discard(entry)
         else trim()
       },

@@ -3,10 +3,27 @@ import { endpoints } from './endpoints.ts'
 import { proxyOrigin, serverOrigin, transport } from './transport.ts'
 
 const text = v.pipe(v.string(), v.nonEmpty())
+const profile = v.object({ id: text, display_name: v.string(), theme_id: v.nullish(v.string()),
+  avatar_key: v.nullish(v.string()), max_content_rating: v.nullish(v.string()) })
 const viewer = v.object({
-  id: text, username: text,
-  profile: v.object({ id: text, display_name: v.string(), theme_id: v.nullish(v.string()) }),
+  id: text, username: text, profile,
 })
+const stats = v.object({ total_watched_seconds: v.number(), total_plays: v.number(), total_completed_items: v.number() })
+
+export function identity({ read }: ReturnType<typeof transport>, viewerId: string) {
+  async function rename(id: string, name: string) {
+    // The profile endpoint replaces both fields. Preserve avatar changes from other clients.
+    const user = await read(viewer, endpoints.viewer)
+    if (user.id !== viewerId || user.profile.id !== id || user.profile.avatar_key === undefined) {
+      throw Error('Profile unavailable')
+    }
+    const body = { display_name: name, avatar_key: user.profile.avatar_key }
+    const saved = await read(profile, endpoints.profile, { body })
+    if (saved.id !== id) throw Error('Profile changed')
+    return saved
+  }
+  return { rename, stats: () => read(stats, endpoints.stats) }
+}
 const credentials = v.object({ origin: text, token: text, id: text })
 type Saved = v.InferOutput<typeof credentials>
 export interface Session extends Saved {

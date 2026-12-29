@@ -33,6 +33,10 @@ to the extracted `usr/palm/applications/blue.mariner.tv` directory and run
 `pnpm browser` to exercise those exact files for the default and webOS
 journeys. Tizen-specific checks still use `dist/tizen`.
 
+Run `MARINER_TIZEN_APP=dist/tizen pnpm browser` to use the Tizen files
+for default and Samsung journeys. Explicit webOS journeys still use webOS.
+The media-key and exit checks simulate the Samsung API in Chrome.
+
 Playback tests decode a silent five-second H.264 transport stream, generated
 with `ffmpeg -f lavfi -i color=c=teal:s=160x90:r=5:d=5 -c:v libx264 -pix_fmt yuv420p -f mpegts scripts/browser/teal.bin`.
 The fixture represents one segment of a longer title. Check that the player

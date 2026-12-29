@@ -15,7 +15,8 @@ export async function screen(t, options = {}) {
 }
 
 export function packaged(platform) {
-  const directory = platform !== 'tizen' && process.env.MARINER_WEBOS_APP
+  const target = platform === 'browser' && process.env.MARINER_TIZEN_APP ? 'tizen' : platform
+  const directory = target === 'tizen' ? process.env.MARINER_TIZEN_APP : process.env.MARINER_WEBOS_APP
   return pathToFileURL(resolve(directory || `dist/${platform}`, 'index.html')).href
 }
 export const server = 'https://media.example.test'

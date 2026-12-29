@@ -4,6 +4,7 @@
 @import './playlists/style.css';
 @import './player/style.css';
 @import './player/captions.css';
+@import './rtl.css';
 @font-face {
   font-family: Inter;
   src: url('./fonts/inter-latin.woff2') format('woff2');

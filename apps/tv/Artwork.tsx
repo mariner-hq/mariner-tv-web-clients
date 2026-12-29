@@ -6,7 +6,7 @@ import { artwork, display, type Art } from './images.ts'
 const Cache = createContext<ReturnType<typeof artwork> | undefined>(undefined)
 
 interface ProviderProps {
-  load: (path: string) => Promise<Blob>
+  load: (path: string, signal?: AbortSignal) => Promise<Blob>
   catalog: Catalog
   children: ComponentChildren
 }

@@ -85,9 +85,6 @@ export function useNavigation() {
     return true
   }
   useLayoutEffect(() => listenRemote(back))
-  useLayoutEffect(() => {
-    if (account) focusControl(document.querySelector<HTMLElement>('[data-row=account] button'))
-  }, [account])
   function done(id: string, title: string) {
     edit(undefined)
     if (editor?.kind === 'collection' || editor?.kind === 'playlist') {

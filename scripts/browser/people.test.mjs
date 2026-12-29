@@ -30,13 +30,16 @@ await test('People keeps role and order through paging and Back; details show po
   await focused.waitFor()
   assert.deepEqual(queries.at(-2), { offset: '24', limit: '24', role: 'actor', sort: 'name', direction: 'asc' })
   assert.deepEqual(queries.at(-1), { offset: '0', limit: '24', role: 'director', sort: 'name', direction: 'asc' })
+  const count = queries.length
   await page.keyboard.press('Enter')
   await page.locator('[data-key="item:m"]:focus').waitFor()
   await page.locator('.person .portrait[src^="blob:"]').waitFor()
   await page.getByText('Credits: 7').waitFor()
   await page.keyboard.press('Escape')
   await focused.waitFor()
-  assert.deepEqual(queries.at(-1), queries.at(-2))
+  assert.equal(queries.length, count)
+  await page.getByText('Role: Directors').waitFor()
+  await page.getByText('Sort: Name A–Z').waitFor()
 })
 
 await test('a slow genre request leaves Play available and related titles exclude the current movie', async t => {

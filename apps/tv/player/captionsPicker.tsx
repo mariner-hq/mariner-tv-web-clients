@@ -1,7 +1,8 @@
 import { useLayoutEffect, useState } from 'preact/hooks'
 import type { captionTracks } from '../api/captions.ts'
 import { Choice, Drawer } from './Drawer.tsx'
-import { spanish, strings as s } from '../strings.ts'
+import { strings as s } from '../strings.ts'
+import { localized } from '../language.ts'
 
 type Tracks = Awaited<ReturnType<typeof captionTracks>>
 
@@ -14,18 +15,19 @@ interface Props {
   select: (index: number) => void
 }
 
-const text = spanish ? {
+const text = localized('captions', {
   size: 'Tamaño del texto', sizes: ['Pequeño', 'Normal', 'Grande'], forced: 'Forzados',
-  preview: 'Vista previa',
-} : {
+  preview: 'Vista previa', bitmap: 'Incrustados',
+}, {
   size: 'Text size', sizes: ['Small', 'Medium', 'Large'], forced: 'Forced',
-  preview: 'Subtitle preview',
-}
+  preview: 'Subtitle preview', bitmap: 'Burned in',
+})
 
 function label(track: Tracks[number]) {
   const language = track.language?.trim()
   const title = track.title?.trim()
-  return [language, title !== language && title, track.forced && text.forced, track.hearing_impaired && 'SDH']
+  return [language, title !== language && title, track.forced && text.forced, track.hearing_impaired && 'SDH',
+    !track.servable && text.bitmap]
     .filter(Boolean).join(' · ') || track.format.toUpperCase()
 }
 
@@ -66,7 +68,7 @@ export function CaptionPicker(props: Props) {
   const name = failed ? s.captionFailed : `${s.captions}: ${selected ? label(selected) : s.off}`
   return <Drawer title={s.captions} label={name} pin={pin} icon="captions">
     {dismiss => <>
-      <Size size={size} setSize={setSize} />
+      {(!selected || selected.servable) && <Size size={size} setSize={setSize} />}
       {failed && <p role="alert">{s.captionFailed}</p>}
       <Choices {...props} select={next => { props.select(next); dismiss() }} />
     </>}
