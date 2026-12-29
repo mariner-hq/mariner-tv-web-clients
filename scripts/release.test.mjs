@@ -8,6 +8,7 @@ test('release notes only describe the tagged preview and link to immutable docum
   const notes = releaseNotes('0.2.1', 'v0.2.1', changes, 'example/tv')
   assert.ok(notes.includes('https://github.com/example/tv/blob/v0.2.1/docs/platforms.md'))
   assert.match(notes, /unsigned ZIP/)
+  assert.match(notes, /WGT.*emulator-only/)
   assert.doesNotMatch(notes, /Previous release/)
 })
 

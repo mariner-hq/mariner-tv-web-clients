@@ -31,7 +31,7 @@ Pick up a film where you left off, find the next episode or invite friends on yo
 | TV | Development preview | Build locally |
 |---|---|---|
 | [LG webOS](docs/platforms.md#lg-webos-tv) | Install the IPK in Developer Mode. | `pnpm package:webos` |
-| [Samsung Tizen](docs/platforms.md#samsung-tizen) | Sign the widget for your TV before installation. | `pnpm package:tizen` |
+| [Samsung Tizen](docs/platforms.md#samsung-tizen) | Use the WGT for the emulator. For a TV, sign the unpacked ZIP with your certificate. | `pnpm package:tizen` |
 
 [v0.2.1](CHANGELOG.md) is a development preview. Neither app is in stores. Version 0.2.0 launched on LG webOS SDK 10.3.2. Samsung hardware testing is pending.
 

@@ -1,9 +1,12 @@
 # TV preview releases
 
-The [verification workflow](../.github/workflows/ci.yml) runs checks on
-branches and pull requests. A manual run also packages the current version
-and retains `tv-preview` for seven days. Manual runs cannot publish, even
-when run against a tag.
+[CI](../.github/workflows/ci.yml) verifies pull requests and pushes to
+`main`. [Publish TV preview](../.github/workflows/publish.yml) reuses CI
+for `v*` tags and manual rehearsals. A manual run retains `tv-preview`
+for seven days and cannot publish, even when run against a tag.
+[Security baseline](../.github/workflows/security-baseline.yml) runs daily
+at 04:37 UTC and on demand. It checks dependency advisories, lockfile
+integrity declarations, direct versions and GitHub Action pins.
 
 ## Before the first public release
 
@@ -14,9 +17,8 @@ when run against a tag.
    tags, and configure required reviewers if approval is desired. Check
    organization policy allows GitHub Actions to create releases and
    attestations. No store credentials or personal tokens are needed.
-3. Use **Actions → TV verification → Run workflow** on `main`. Inspect
+3. Use **Actions → Publish TV preview → Run workflow** on `main`. Inspect
    the downloadable files and review the [device checklist](tv-ux.md).
-   The workflow expects a public origin for its tag ancestry check.
 
 ## Cut a preview
 
@@ -26,8 +28,9 @@ Push a protected `vX.Y.Z` tag pointing to that commit. The workflow rejects
 a mismatched tag or a commit outside `main`. Unprotected tags only produce
 test artifacts. Never move a published tag.
 
-The read-only job verifies the source, builds the LG IPK and unsigned
-Samsung project, extracts both and reruns the browser suite against each.
+After CI, the read-only packaging job builds the LG IPK, Tizen emulator WGT
+and unsigned Samsung project ZIP. It compares all three extracted payloads
+with the builds and reruns the browser suite against the IPK and WGT.
 The publication job downloads the same files without checking out code.
 It verifies checksums, generates GitHub provenance attestations, checks
 the remote tag still points to the triggering commit, and creates a GitHub
@@ -39,10 +42,15 @@ Verify provenance with `gh attestation verify FILE --repo OWNER/REPOSITORY`.
 
 ## Local rehearsal
 
-Use a clean checkout, Node 24, Chrome, webOS CLI 3.2.6 with the TV profile,
-GNU `ar`, `tar`, `sha256sum`, `zip` and `unzip`. Run `pnpm verify`, then
+Use a clean Linux x86-64 checkout, Node 24, Chrome, webOS CLI 3.2.6 with
+the TV profile, Java, `curl`, GNU `ar`, `tar`, `sha256sum`, `zip` and
+`unzip`. Run `pnpm verify`, then
 `bash scripts/release.sh` to prepare `dist/release/` without uploading.
 
-The Samsung ZIP is an unsigned web project for [local signing](platforms.md).
+The packaging script downloads checksum-pinned Tizen SDK components
+into a temporary directory. It uses the SDK's default emulator profile
+in isolation from the developer's signing profiles. A WGT made this way
+is for emulator testing only. The Samsung ZIP is an unsigned web project
+for [local signing](platforms.md#samsung-tizen).
 Keep signing certificates private. This pipeline does not submit to either
 store. Vendor review, regional agreements and actual TV tests are separate.

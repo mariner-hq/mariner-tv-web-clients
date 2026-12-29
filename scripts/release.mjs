@@ -15,7 +15,7 @@ export function releaseNotes(version, tag, changelog, repository) {
 ### Downloads
 
 - LG: the IPK is a Developer Mode package.
-- Samsung: the unsigned ZIP contains a Tizen project. Sign it with your own TV certificate before installation.
+- Samsung: the WGT uses the Tizen SDK's emulator-only certificate. For a physical TV, unpack the unsigned ZIP and sign the project with your TV certificate.
 - The source archive contains the tagged source. Verify downloads with \`sha256sum -c SHA256SUMS --ignore-missing\`.
 
 This preview has not been certified by either store.

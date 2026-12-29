@@ -11,6 +11,8 @@ session format. It focuses on making changes safer to ship.
   when a viewer signs out.
 - Added application coverage, API schema checks and package validation.
   Builds now include additional third-party license notices.
+- Added release automation for LG IPKs, Tizen emulator WGTs and unsigned
+  Tizen projects, with checksums and a separate daily dependency audit.
 
 See [installation](docs/platforms.md) and [package verification](docs/artifacts.md).
 Samsung signing requires a local certificate profile. Playback uses HLS;

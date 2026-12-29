@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 version=$(node -p 'require("./package.json").version')
 tag=${1:-v$version}
-work=$(mktemp -d)
+work=$(realpath "$(mktemp -d)")
 trap 'rm -rf "$work"' EXIT
 out="$work/release"
 mkdir "$out"
@@ -24,6 +24,8 @@ project="mariner-tizen-$version-unsigned.zip"
 (cd dist/tizen && zip -q -r "$out/$project" .)
 unzip -q "$out/$project" -d "$work/tizen"
 diff -qr dist/tizen "$work/tizen"
+widget="mariner-tizen-$version-emulator.wgt"
+bash scripts/tizen-emulator.sh "$work" "$out/$widget"
 
 # Run against the files that will be distributed, including vendor rewrites.
 for platform in webos tizen; do
@@ -31,13 +33,13 @@ for platform in webos tizen; do
     export MARINER_WEBOS_APP="$lg"
   else
     unset MARINER_WEBOS_APP
-    export MARINER_TIZEN_APP="$work/tizen"
+    export MARINER_TIZEN_APP="$work/widget"
   fi
   node --test --test-concurrency=3 'scripts/browser/*.test.mjs'
 done
 (
   cd "$out"
-  sha256sum "$ipk" "$project" "$name.tar.gz" > SHA256SUMS
+  sha256sum "$ipk" "$widget" "$project" "$name.tar.gz" > SHA256SUMS
   sha256sum -c SHA256SUMS
 )
 rm -rf dist/release

@@ -78,6 +78,10 @@ uppercase placeholders with local paths, profile names, targets and IDs.
 
 ### Samsung Tizen
 
+The release WGT uses the Tizen SDK's emulator-only certificate. For a
+physical TV, extract the unsigned project ZIP into `PROJECT` or use
+`dist/tizen` after `pnpm build`. Never share a private signing profile.
+
 Without a local TV, try Samsung’s [TV emulator](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-emulator.html)
 or check [Remote Test Lab TV availability](https://developer.samsung.com/remotetestlab/devices/117/tv).
 Use a disposable account for remote testing. Confirm decoding, network access

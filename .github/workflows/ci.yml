@@ -1,10 +1,9 @@
-name: TV verification
+name: CI
 on:
   push:
-    branches: ['**']
-    tags: ['v*']
+    branches: [main]
   pull_request:
-  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -41,59 +40,3 @@ jobs:
         env:
           MARINER_SPEC: contract/latest.json
           MARINER_CONTRACT: baseline
-      - name: Require a release tag on main
-        if: github.event_name == 'push' && github.ref_type == 'tag'
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          node scripts/release.mjs "$TAG"
-          git fetch --no-tags --unshallow origin main
-          git merge-base --is-ancestor HEAD FETCH_HEAD
-      - name: Package and exercise both downloads
-        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
-        run: |
-          npm install --prefix "$RUNNER_TEMP/webos" --ignore-scripts --no-fund --no-audit @webos-tools/cli@3.2.6
-          export PATH="$RUNNER_TEMP/webos/node_modules/.bin:$PATH"
-          ares-config --profile tv
-          bash scripts/release.sh
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
-        with:
-          name: tv-preview
-          path: dist/release/
-          if-no-files-found: error
-          retention-days: 7
-
-  publish:
-    needs: verify
-    if: github.event_name == 'push' && github.ref_type == 'tag' && github.ref_protected
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: github-release
-    concurrency: tv-release-${{ github.ref }}
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: tv-preview
-      - run: sha256sum -c SHA256SUMS
-      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
-        with:
-          create-storage-record: false
-          subject-path: |
-            *.ipk
-            *.zip
-            *.tar.gz
-            SHA256SUMS
-      - name: Publish the verified preview
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
-          gh release create "$TAG" --verify-tag --prerelease --latest=false \
-            --title "Mariner TV $TAG" --notes-file notes.md *.ipk *.zip *.tar.gz SHA256SUMS
