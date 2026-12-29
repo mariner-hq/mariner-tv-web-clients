@@ -9,10 +9,12 @@ type Load = (path: string, onCancel: (cancel: () => void) => void) => Promise<st
 function create(path: string, entries: Map<string, Entry>, load: Load) {
   const entry: Entry = {
     users: 0,
-    ready: Promise.resolve().then(() => load(path, cancel => {
+    // Mark pending even before the loader registers its cancellation callback.
+    cancel: () => undefined,
+    ready: Promise.resolve().then(() => entry.users ? load(path, cancel => {
       if (entry.users) entry.cancel = cancel
       else cancel()
-    })).then(url => {
+    }) : undefined).then(url => {
       delete entry.cancel
       return url
     }).catch(() => {
@@ -53,10 +55,11 @@ export function artworkCache(load: Load, dispose: (url: string) => void, limit =
     let released = false
     return {
       ready: entry.ready,
-      release() {
+      release(corrupt = false) {
         if (released) return
         released = true
         entry.users--
+        if (corrupt && entries.get(path) === entry) entries.delete(path)
         if (!entry.users && entry.cancel) {
           if (entries.get(path) === entry) entries.delete(path)
           entry.cancel()

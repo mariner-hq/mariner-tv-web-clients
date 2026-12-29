@@ -33,17 +33,39 @@ function parents(catalog: Catalog) {
 
 function visibility() {
   const listeners = new Map<Element, (visible: boolean) => void>()
-  const observer = typeof IntersectionObserver === 'undefined' ? undefined : new IntersectionObserver(entries => {
+  const observer = typeof IntersectionObserver === 'undefined' ? fallback(listeners) : new IntersectionObserver(entries => {
     for (const entry of entries) listeners.get(entry.target)?.(entry.isIntersecting || entry.intersectionRatio > 0)
   })
   return (image: HTMLImageElement, show: (visible: boolean) => void) => {
-    if (!observer) {
-      show(true)
-      return
-    }
     listeners.set(image, show)
     observer.observe(image)
     return () => { listeners.delete(image); observer.unobserve(image) }
+  }
+}
+
+// Older engines need capture for scroll events inside horizontal rails.
+function fallback(listeners: Map<Element, (visible: boolean) => void>) {
+  let frame = 0
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(() => {
+      frame = 0
+      for (const [image, show] of listeners) {
+        const box = image.getBoundingClientRect()
+        show(box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth)
+      }
+    })
+  }
+  return {
+    observe() {
+      window.addEventListener('scroll', schedule, true)
+      window.addEventListener('resize', schedule)
+      schedule()
+    },
+    unobserve() {
+      if (listeners.size) return
+      window.removeEventListener('scroll', schedule, true)
+      window.removeEventListener('resize', schedule)
+    },
   }
 }
 
@@ -69,7 +91,7 @@ export function display(cache: ReturnType<typeof artwork>, image: HTMLImageEleme
         image.classList.toggle('vertical', image.naturalHeight > image.naturalWidth)
         resolve(true)
       }
-      image.onerror = () => { resolve(false) }
+      image.onerror = () => { request?.release(true); resolve(false) }
       image.src = url
     })
   }

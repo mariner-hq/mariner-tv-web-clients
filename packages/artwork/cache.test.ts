@@ -4,22 +4,26 @@ import { artworkCache } from './index.ts'
 
 await test('only the final release cancels pending artwork and the next view can retry immediately', async () => {
   const cancelled: string[] = []
+  const loads: string[] = []
   const cache = artworkCache((path, onCancel) => new Promise((resolve, reject) => {
+    loads.push(path)
     onCancel(() => { cancelled.push(path); reject(Error('hidden')) })
     if (cancelled.includes('shared') && path === 'shared') resolve('ready')
   }), () => undefined)
   const first = cache.acquire('shared')
   const second = cache.acquire('shared')
-  cache.acquire('hidden').release()
-  await Promise.resolve()
+  const hidden = cache.acquire('hidden')
+  hidden.release()
+  assert.equal(await hidden.ready, undefined)
+  assert.deepEqual(loads, ['shared'])
   first.release()
-  assert.deepEqual(cancelled, ['hidden'])
+  assert.deepEqual(cancelled, [])
   second.release()
   const next = cache.acquire('shared')
   assert.equal(await first.ready, undefined)
   assert.equal(await next.ready, 'ready')
   next.release()
-  assert.deepEqual(cancelled, ['hidden', 'shared'])
+  assert.deepEqual(cancelled, ['shared'])
 })
 
 await test('concurrent consumers share one load and keep their URL until both release', async () => {
@@ -64,12 +68,33 @@ await test('a late response after clear is discarded without affecting a new req
   let loads = 0
   const cache = artworkCache(() => Promise.resolve(`url${String(++loads)}`), url => disposed.push(url))
   const stale = cache.acquire('poster')
+  await Promise.resolve()
   stale.release()
   cache.clear()
   const current = cache.acquire('poster')
   assert.equal(await current.ready, 'url2')
   assert.deepEqual(disposed, ['url1'])
   current.release()
+})
+
+await test('a corrupt blob is retried while another consumer finishes decoding it', async () => {
+  const disposed: string[] = []
+  let loads = 0
+  const cache = artworkCache(() => Promise.resolve(String(++loads)), url => disposed.push(url))
+  const hero = cache.acquire('shared')
+  const tile = cache.acquire('shared')
+  assert.equal(await hero.ready, '1')
+  hero.release(true)
+  const retry = cache.acquire('shared')
+  assert.equal(await retry.ready, '2')
+  assert.deepEqual(disposed, [])
+  tile.release(true)
+  await Promise.resolve()
+  assert.deepEqual(disposed, ['1'])
+  const hit = cache.acquire('shared')
+  assert.equal(await hit.ready, '2')
+  hit.release()
+  retry.release()
 })
 
 await test('failure leaves a placeholder and allows retry', async () => {

@@ -10,16 +10,22 @@ export function imageQueue(load: (path: string, signal?: AbortSignal) => Promise
     }
   }
   return (path: string, onCancel: (cancel: () => void) => void) => new Promise<string>((resolve, reject) => {
-    const controller = typeof AbortController === 'undefined' ? undefined : new AbortController()
+    let controller: AbortController | undefined
+    let cancelled = false
     const start = () => {
+      if (typeof AbortController !== 'undefined') controller = new AbortController()
       running++
-      void load(path, controller?.signal).then(blob => { resolve(URL.createObjectURL(blob)) }).catch(reject)
+      void load(path, controller?.signal).then(blob => {
+        if (!cancelled) resolve(URL.createObjectURL(blob))
+      }).catch(reject)
         .then(() => { running--; advance() })
     }
     waiting.add(start)
     onCancel(() => {
-      if (waiting.delete(start)) reject(Error('Image left the screen'))
-      else controller?.abort()
+      cancelled = true
+      waiting.delete(start)
+      controller?.abort()
+      reject(Error('Image left the screen'))
     })
     advance()
   })

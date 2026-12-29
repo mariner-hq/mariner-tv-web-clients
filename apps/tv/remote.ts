@@ -57,18 +57,39 @@ function center(control: HTMLElement) {
   return box.left + box.width / 2
 }
 
-function vertical(source: HTMLElement, adjacent: HTMLElement[], index: number) {
+function vertical(source: HTMLElement, adjacent: HTMLElement[], current: Element) {
   const first = adjacent[0]
   if (!first) return
   const preview = source.parentElement?.dataset.preview
   if (preview && first.closest('.rail')) return adjacent.find(button => button.dataset.key === preview) ?? first
   if (!source.closest('.rail') || !first.closest('.rail')) {
     if (first.parentElement?.dataset.preview) return first
-    return adjacent[Math.min(index, adjacent.length - 1)]
+    return adjacent[Math.min(row(current).indexOf(source), adjacent.length - 1)]
   }
-  const column = center(source)
-  const distance = (button: HTMLElement) => Math.abs(center(button) - column)
-  return adjacent.reduce((best, button) => distance(button) < distance(best) ? button : best)
+  return nearest(center(source), adjacent, first)
+}
+
+function nearest(column: number, adjacent: HTMLElement[], best: HTMLElement) {
+  // Rail centers are ordered in either direction, even with mixed widths.
+  let distance = Infinity
+  for (const button of adjacent) {
+    const delta = Math.abs(center(button) - column)
+    if (delta >= distance) break
+    best = button
+    distance = delta
+  }
+  return best
+}
+
+function row(current: Element) {
+  return Array.from(current.querySelectorAll<HTMLElement>(controls))
+}
+
+function horizontal(active: HTMLElement, current: Element, left: boolean) {
+  const sibling = left ? active.previousElementSibling : active.nextElementSibling
+  if (sibling instanceof HTMLElement && sibling.matches(controls)) return sibling
+  const buttons = row(current)
+  return buttons[buttons.indexOf(active) + (left ? -1 : 1)]
 }
 
 function neighbor(root: Element, current: Element, step: number) {
@@ -86,18 +107,15 @@ function move(code: number) {
   const active = document.activeElement
   const current = active?.closest('[data-row]')
   if (!current || !root.contains(current) || !(active instanceof HTMLElement)) {
-    focusControl(root.querySelector<HTMLElement>('button:enabled,input:enabled'))
+    focusControl(root.querySelector<HTMLElement>(controls))
     return
   }
-  const row = Array.from(current.querySelectorAll<HTMLElement>(controls))
-  const x = row.indexOf(active)
-  if ([37, 39].includes(code)) {
-    const rtl = reversed(current)
-    focusControl(row[x + ((code === 37) !== rtl ? -1 : 1)])
+  if (code === 37 || code === 39) {
+    focusControl(horizontal(active, current, (code === 37) !== reversed(current)))
     return
   }
   const adjacent = neighbor(root, current, code === 38 ? -1 : 1)
-  if (adjacent) focusControl(vertical(active, adjacent, x))
+  if (adjacent) focusControl(vertical(active, adjacent, current))
 }
 
 function reversed(row: Element) {

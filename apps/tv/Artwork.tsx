@@ -36,7 +36,7 @@ export function Artwork(props: { art: Art; wide?: boolean; class: string }) {
         release = undefined
       }
     })
-    return () => { stop?.(); release?.() }
+    return () => { stop(); release?.() }
   }, [cache, art.poster, art.backdrop, art.seasonId, art.showId, wide])
-  return <img ref={ref} class={props.class} alt="" src="logo.svg" />
+  return <img ref={ref} class={props.class} alt="" decoding="async" src="logo.svg" />
 }
