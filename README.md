@@ -61,9 +61,9 @@ Both apps share a TypeScript and Preact interface, remote navigation and an HLS 
 
 Bug reports, translations and playback compatibility reports are welcome. Include the TV model, operating system, app version and server version. Remove server addresses and credentials from logs and screenshots.
 
-[Contributing](https://github.com/mariner-hq/.github/blob/main/CONTRIBUTING.md) · [Code of conduct](https://github.com/mariner-hq/.github/blob/main/CODE_OF_CONDUCT.md) · [Security](https://github.com/mariner-hq/.github/blob/main/SECURITY.md) · [Changelog](CHANGELOG.md)
+[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
-Available under your choice of the [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE) license. [Credits](docs/artifacts.md#licenses)
+Available under your choice of the [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE) license. [Credits](NOTICE)
 
 ---
 

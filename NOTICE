@@ -1,0 +1,16 @@
+Mariner for Samsung and LG TVs
+Copyright 2026 Mariner Contributors
+
+The TV clients display media information supplied by a Mariner server.
+Provider credits and terms are available in the server's About & Credits
+page and https://github.com/mariner-hq/mariner/blob/main/NOTICE.
+
+This application uses TMDB and the TMDB APIs through Mariner Server but
+is not endorsed, certified, or otherwise approved by TMDB.
+Metadata provided by TheTVDB. Please consider adding missing information
+or subscribing. https://thetvdb.com
+
+The distribution includes Preact, Valibot, hls.js, QR Code Generator,
+Inter and Mariner avatars. See docs/artifacts.md for the license files
+included in each package and platforms/hls-notices.txt for components
+included in hls.js.
