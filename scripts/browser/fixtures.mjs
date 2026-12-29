@@ -1,0 +1,32 @@
+import { chromium } from 'playwright-core'
+import { resolve } from 'node:path'
+
+export async function screen(t, options = {}) {
+  const browser = await chromium.launch({ channel: 'chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, ...options })
+  page.setDefaultTimeout(4000)
+  page.on('pageerror', error => { throw error })
+  return page
+}
+
+export const packaged = platform => `file://${resolve(`dist/${platform}/index.html`)}`
+export const server = 'https://media.example.test'
+export const user = () => ({ id: 'viewer', username: 'sam', profile: { id: 'profile', display_name: 'Sam' } })
+
+export async function signIn(page, address = server) {
+  const input = page.getByLabel('Server address')
+  if (await input.isEnabled()) await input.fill(address)
+  await page.getByLabel('Username').fill('sam')
+  await page.getByLabel('Password').fill('test-password')
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Sign in' }).click()
+}
+
+export async function withSession(page) {
+  await page.route(`${server}/api/v1/auth/login`, route => route.fulfill({ json: { user: user(), token: 'test-token' } }))
+  await page.route(`${server}/api/v1/auth/me`, route => route.fulfill({ json: user() }))
+  await page.route(`${server}/api/v1/auth/logout`, route => route.fulfill({ json: { status: 'logged_out' } }))
+  await page.goto(packaged('browser'))
+  await signIn(page)
+}

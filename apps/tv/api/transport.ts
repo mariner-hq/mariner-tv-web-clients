@@ -1,0 +1,58 @@
+import { safeParse, type GenericSchema, type InferOutput } from 'valibot'
+import { resolveEndpoint, type Endpoint } from './endpoints.ts'
+
+export class RequestError extends Error {
+  constructor(status: number) {
+    super('Mariner request failed')
+    this.status = status
+  }
+  readonly status: number
+}
+
+export function serverOrigin(address: string) {
+  const url = new URL(address.trim())
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
+      url.pathname !== '/' || url.search || url.hash) throw new RequestError(400)
+  return url.origin
+}
+
+export const proxyOrigin = document.querySelector<HTMLMetaElement>('meta[name="server"]')?.content
+
+export function transport(origin: string, token?: string) {
+  const base = origin === proxyOrigin ? location.origin : serverOrigin(origin)
+  async function send(path: string, method: string, body?: unknown) {
+    const url = new URL(path, base)
+    if (url.origin !== base || !url.pathname.startsWith('/api/v1/')) throw new RequestError(400)
+    const headers = new Headers()
+    if (token) headers.set('Authorization', `Bearer ${token}`)
+    if (body) headers.set('Content-Type', 'application/json')
+    const response = await fetch(url.href, {
+      method, headers, body: body ? JSON.stringify(body) : null,
+      redirect: 'error', credentials: 'omit', cache: 'no-store',
+    })
+    if (!response.ok) throw new RequestError(response.status)
+    return response
+  }
+
+  async function request(endpoint: Endpoint, options: { id?: string; query?: string; body?: unknown } = {}) {
+    const { method, path } = resolveEndpoint(endpoint, options.id, options.query)
+    let timer: number | undefined
+    try {
+      return await Promise.race([send(path, method, options.body), new Promise<never>((_, reject) => {
+        timer = window.setTimeout(() => { reject(new RequestError(408)) }, 15000)
+      })])
+    } finally {
+      window.clearTimeout(timer)
+    }
+  }
+
+  async function read<S extends GenericSchema>(
+    schema: S, endpoint: Endpoint, options?: Parameters<typeof request>[1],
+  ): Promise<InferOutput<S>> {
+    const response = await request(endpoint, options)
+    const result = safeParse(schema, await response.json())
+    if (!result.success) throw new RequestError(502)
+    return result.output
+  }
+  return { request, read }
+}

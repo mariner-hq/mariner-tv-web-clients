@@ -40,6 +40,15 @@ pnpm dev
 
 Open `http://127.0.0.1:7798/`. Use the arrow keys, Enter and Escape to
 simulate a remote. Restart `pnpm dev` after editing source files.
+For a local server, start with `MARINER_SERVER=http://127.0.0.1:7797 pnpm dev`.
+This fixes the development proxy to one origin and locks the address field.
+Use HTTPS outside a trusted network. See [server access](docs/platforms.md#connecting-to-a-server)
+before trying a packaged build.
+
+The sign-in screen follows the TV language (English and Spanish). Selecting
+**Stay signed in** stores an origin-bound bearer token in the app's local
+storage. Leave it off on shared devices. Passwords are never saved by the app.
+
 `pnpm build` creates browser, webOS and Tizen directories under `dist/`.
 With the corresponding SDK installed, use `pnpm package:webos` or
 `pnpm package:tizen` (active signing profile required).

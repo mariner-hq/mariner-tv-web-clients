@@ -41,3 +41,11 @@ button:focus { background: var(--accent); color: #0b1220 }
 }
 .welcome section { width: 32rem; max-width: 90% }
 .mark { width: 4.5rem }
+.contrast { --muted: white; --edge: white; --ink: white; --accent: #ffea46; --surface: black; background: black }
+.welcome header { flex: 1; padding-right: 3rem }
+.welcome form { width: 27rem; font-size: .92rem }
+.welcome label { display: block; margin-bottom: .95rem }
+.welcome input:not([type=checkbox]) { display: block; width: 100%; margin-top: .32rem }
+input[type=checkbox] { width: 1.05rem; height: 1.05rem; vertical-align: middle }
+aside, [role=alert] { font-size: .86rem; color: #ffccad; margin: 0 0 .8rem }
+button:disabled { opacity: .7 }

@@ -13,4 +13,12 @@ jobs:
           node-version: 24
       - uses: pnpm/action-setup@v6
       - run: pnpm install --frozen-lockfile
+      - uses: actions/checkout@v7
+        with:
+          repository: mariner-hq/mariner
+          path: contract
+          sparse-checkout: openapi
+          persist-credentials: false
       - run: bash scripts/verify.sh
+        env:
+          MARINER_SPEC: contract/openapi/spec.json

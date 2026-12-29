@@ -2,6 +2,11 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { violations } from './architecture.mjs'
 
+test('only the transport may issue network requests', () => {
+  const files = new Map([['apps/tv/card.tsx', 'window.fetch("/api/v1/home")']])
+  assert.match([...violations(files)].join(), /network outside transport/)
+})
+
 test('TV presentation imports public modules and cannot bundle test factories or private files', () => {
   const files = new Map([['apps/tv/main.tsx', `
     import 'preact'

@@ -52,6 +52,9 @@ export function listenRemote(back: () => boolean) {
     if ([27, 461, 10009].includes(code)) {
       event.preventDefault()
       if (!event.repeat && !back()) platformBack(window)
+    } else if (code === 13 && event.target instanceof HTMLInputElement && event.target.type === 'checkbox') {
+      event.preventDefault()
+      event.target.click()
     } else if (code >= 37 && code <= 40) {
       event.preventDefault()
       move(code)

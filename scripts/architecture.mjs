@@ -19,6 +19,7 @@ function checkImport(file, specifier) {
 
 function checkShellImport(file, specifier) {
   if (['preact', 'preact/hooks'].includes(specifier)) return
+  if (specifier === 'valibot' && file.startsWith('apps/tv/api/')) return
   if (!specifier.startsWith('.')) return 'unapproved shell dependency'
   const target = path.join(path.dirname(file), specifier)
   if (/^apps\/tv\/.*\.tsx?$/.test(target)) return
@@ -66,19 +67,26 @@ function* checkFile(file, source, files) {
   }
 }
 
-function isNamedFunction(node) {
+function isLocalTestFunction(file, node) {
+  if (!file.endsWith('.test.ts')) return false
   if (ts.isFunctionDeclaration(node)) return true
   if (!ts.isVariableDeclaration(node) || !node.initializer) return false
   return ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer)
 }
 
+function forbiddenNetwork(file, node) {
+  return ts.isIdentifier(node) && ['fetch', 'XMLHttpRequest'].includes(node.text)
+    && file !== 'apps/tv/api/transport.ts'
+}
+
 function* checkNodes(file, source, bodies) {
   for (const node of descendants(source)) {
+    if (forbiddenNetwork(file, node)) yield `${file}: network outside transport`
     if (node.moduleSpecifier) {
       const error = checkImport(file, node.moduleSpecifier.text)
       if (error) yield `${file}: ${error}: ${node.moduleSpecifier.text}`
     }
-    if (file.endsWith('.test.ts') && isNamedFunction(node)) {
+    if (isLocalTestFunction(file, node)) {
       yield `${file}: move named test functions to packages/testing`
     }
     if (!ts.isFunctionLike(node) || !node.body) continue
