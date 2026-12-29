@@ -5,10 +5,32 @@ import { cycles, runtimeTargets } from './architecture-cycles.mjs'
 // Each new production module must declare its permitted dependencies here.
 const edges = new Map([
   ['artwork', []],
+  ['captions', []],
   ['home', []],
   ['navigation', []],
+  ['party', []],
   ['playback', []],
+  ['progress', ['playback']],
 ])
+
+// Runtime entry points that one screen provides to another.
+const consumers = new Map([
+  ['browse', new Set(['collections/CollectionEditor.tsx', 'playlists/PlaylistEditor.tsx'])],
+  ['party', new Set(['browse/cards.ts', 'player/shared.ts'])],
+])
+
+function* screenEdges(file, targets) {
+  if (!file.startsWith('apps/tv/')) return
+  const owner = path.dirname(file).slice('apps/tv/'.length)
+  for (const target of targets) {
+    if (!target.startsWith('apps/tv/')) continue
+    const entry = target.slice('apps/tv/'.length)
+    const area = path.dirname(entry)
+    if (['.', 'api', owner].includes(area)) continue
+    if (file === 'apps/tv/main.tsx' && entry === 'browse/Browser.tsx') continue
+    if (!consumers.get(owner)?.has(entry)) yield `${file}: private screen dependency: ${entry}`
+  }
+}
 
 function checkImport(file, node) {
   const specifier = node.moduleSpecifier.text
@@ -121,7 +143,9 @@ export function* violations(files) {
     if (lines > 200) yield `${file}: ${lines} physical lines (maximum 200)`
     if (file.endsWith('.css')) continue
     const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest)
-    graph.set(file, runtimeTargets(file, source))
+    const targets = runtimeTargets(file, source)
+    graph.set(file, targets)
+    yield* screenEdges(file, targets)
     if (file.startsWith('scripts/')) continue
     const [root, owner] = file.split('/')
     const shell = /^apps\/tv\/.*\.tsx?$/.test(file)

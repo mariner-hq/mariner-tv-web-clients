@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { saveProfile, themes } from '../api/profile.ts'
 import { strings as s } from '../strings.ts'
-import { isAvatar } from './avatar.ts'
+import { isAvatar } from '../avatar.ts'
 import type { IdentityProps } from './Identity.tsx'
 import { labels as l } from './options.ts'
 import { Popup } from './Popup.tsx'

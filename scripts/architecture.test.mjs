@@ -21,7 +21,21 @@ test('report the closed runtime path through side effects, re-exports and mixed 
     ['apps/tv/c.ts', `import './a.ts'`],
   ])
   assert.deepEqual([...violations(files)], [
+    'apps/tv/a.ts: private screen dependency: ui/b.tsx',
     'runtime cycle: apps/tv/a.ts -> apps/tv/ui/b.tsx -> apps/tv/c.ts -> apps/tv/a.ts',
+  ])
+})
+
+test('party can use shared controls but cannot start solo sessions through imports or re-exports', () => {
+  const files = new Map([['apps/tv/party/Live.tsx', `
+    import '../player/shared.ts'
+    import type { Selection } from '../player/session.ts'
+    export * from '../player/session.ts'
+    import '../player/../player/stream.ts'
+  `]])
+  assert.deepEqual([...violations(files)], [
+    'apps/tv/party/Live.tsx: private screen dependency: player/session.ts',
+    'apps/tv/party/Live.tsx: private screen dependency: player/stream.ts',
   ])
 })
 

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { clampSeek } from '../../../packages/playback/index.ts'
+import { checkpoints } from '../../../packages/progress/index.ts'
 import type { Playback, Stream } from '../api/playback.ts'
 import { useStream, type Selection } from './stream.ts'
 
@@ -11,25 +12,6 @@ function buffered(video: HTMLVideoElement, time: number) {
     if (ranges.start(i) <= time && time < ranges.end(i)) return true
   }
   return false
-}
-
-function checkpoints(anchor: number, duration: number, write: (at: number) => Promise<void>, warn: (failed: boolean) => void) {
-  let saved = anchor
-  let attempted = anchor
-  let pending: { at: number } | undefined
-  return (position: number, periodic = false) => {
-    const at = clampSeek(position, duration)
-    if (!duration || at === (pending?.at ?? saved) || (periodic && Math.abs(at - attempted) < 10)) return
-    const attempt = { at }
-    pending = attempt
-    attempted = at
-    const settle = (failed: boolean) => {
-      if (!failed) saved = at
-      if (pending === attempt) pending = undefined
-      warn(failed)
-    }
-    void write(at).then(() => { settle(false) }, () => { settle(true) })
-  }
 }
 
 function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, source: ReturnType<typeof useStream>) {

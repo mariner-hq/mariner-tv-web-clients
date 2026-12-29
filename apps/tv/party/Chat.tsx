@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { Parties, Room } from '../api/party.ts'
-import { Drawer } from '../player/Drawer.tsx'
+import { Drawer } from '../player/shared.ts'
 import { remoteCode } from '../remote.ts'
 import { strings as s } from '../strings.ts'
 import { labels } from './labels.ts'

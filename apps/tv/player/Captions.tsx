@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from 'preact/hooks'
 import { captionBlob, captionTracks, primaryAudio } from '../api/captions.ts'
-import { preferred, type Defaults } from './subtitleChoice.ts'
+import { preferred, type Defaults } from '../../../packages/captions/index.ts'
 import type { transport } from '../api/transport.ts'
 import { strings as s } from '../strings.ts'
 import { CaptionPicker } from './captionsPicker.tsx'

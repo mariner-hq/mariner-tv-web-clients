@@ -4,7 +4,7 @@ import { Discovery } from '../deferred.tsx'
 import { strings as s } from '../strings.ts'
 import type { Navigation } from './navigation.ts'
 import { PeopleControls } from './People.tsx'
-import { together } from '../party/title.ts'
+import { together } from '../together.ts'
 import type { Viewer } from './viewer.ts'
 
 const orders = [

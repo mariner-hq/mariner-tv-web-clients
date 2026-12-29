@@ -8,7 +8,7 @@ import { social } from './social.ts'
 import { copy } from './copy.ts'
 import { feedback } from './feedback.ts'
 import { Portrait } from './Portrait.tsx'
-import { together } from './title.ts'
+import { together } from '../together.ts'
 import { clock } from '../../../packages/playback/index.ts'
 import { remoteCode } from '../remote.ts'
 

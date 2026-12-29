@@ -21,6 +21,13 @@ checks shell imports. `scripts/build.mjs` caps minified startup JavaScript at
 in `scripts/browser` and keep shared fixtures there. Node coverage applies to
 shared decisions. Review the [device checklist](../../docs/tv-ux.md) separately.
 
+Screen directories own their runtime dependencies. The shell starts the
+browser; the browser composes the two editors. The room picker uses browser
+cards and the shared player interface. Only the solo player may own its
+session and progress hooks. Keep reusable labels and avatar checks in the
+shell. Type-only references do not load a screen. `screenEdges` checks
+imports and re-exports; see the [ownership review](../../docs/architecture.md).
+
 Load sign-in only when a session needs it. Fetch the local stylesheet and
 script for a deferred screen in parallel. Show the screen only after both
 are ready. Solo and shared playback use one stylesheet so the same remote

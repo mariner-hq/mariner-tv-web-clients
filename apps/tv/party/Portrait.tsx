@@ -1,4 +1,4 @@
-import { isAvatar } from '../account/avatar.ts'
+import { isAvatar } from '../avatar.ts'
 
 export function Portrait({ name, avatar }: { name: string; avatar?: string | null | undefined }) {
   const initials = name.trim().split(/\s+/, 2).map(word => Array.from(word)[0]).join('')

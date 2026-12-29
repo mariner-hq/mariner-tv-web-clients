@@ -1,7 +1,5 @@
-import type { captionTracks } from '../api/captions.ts'
-
 export interface Defaults { language: string; forced: boolean; mode: unknown }
-type Tracks = Awaited<ReturnType<typeof captionTracks>>
+type Tracks = readonly { servable: boolean; language?: string | null; forced?: boolean; is_default?: boolean }[]
 
 const aliases: Record<string, string> = {
   eng: 'en', spa: 'es', fre: 'fr', fra: 'fr', deu: 'de', ger: 'de', por: 'pt', ara: 'ar', ita: 'it',

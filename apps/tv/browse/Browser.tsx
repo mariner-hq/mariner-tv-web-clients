@@ -10,8 +10,8 @@ import { useNavigation } from './navigation.ts'
 import { Page } from './Page.tsx'
 import { tabs } from './pages.ts'
 import { viewer } from './viewer.ts'
-import { together } from '../party/title.ts'
-import { isAvatar } from '../account/avatar.ts'
+import { together } from '../together.ts'
+import { isAvatar } from '../avatar.ts'
 import { restoreReading } from '../reading.ts'
 
 interface Props {

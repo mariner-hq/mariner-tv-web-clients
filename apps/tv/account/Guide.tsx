@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks'
 import { setReading } from '../reading.ts'
 import { strings as s } from '../strings.ts'
-import { together } from '../party/title.ts'
+import { together } from '../together.ts'
 import { Popup } from './Popup.tsx'
 import { labels } from './options.ts'
 
