@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { ArtworkProvider } from '../Artwork.tsx'
+import { Icon } from '../Icon.tsx'
 import { Account } from '../account/Account.tsx'
 import type { Session } from '../api/session.ts'
 import { transport } from '../api/transport.ts'
@@ -31,18 +32,18 @@ export function Browser(props: Props) {
   const nav = useNavigation()
   const [contrast, setContrast] = useState(session.user.profile.theme_id === 'high-contrast')
   const style = contrast ? 'browse contrast' : 'browse'
-  return <ArtworkProvider load={client.image}>
+  return <ArtworkProvider load={client.image} catalog={client.catalog}>
     {nav.playing ? <Video key={nav.playing.id} selection={nav.playing} api={client.media} close={nav.back}
       next={nav.next} finish={nav.finish} contrast={contrast} /> :
       nav.editor ? <main class={style}><Editing viewer={client} nav={nav} action={nav.editor} /></main> :
       <main class={style}>
         <nav data-row="nav">
           <img src="logo.svg" alt="Mariner" />
-          {nav.parent && <button onClick={nav.back}>{s.back}</button>}
+          {nav.parent && <button onClick={nav.back}><Icon name="back" />{s.back}</button>}
           {tabs.map(tab => <button key={tab} onClick={() => { nav.select(tab) }}
-            aria-current={nav.tab === tab ? 'page' : undefined}>{s[tab]}</button>)}
+            aria-current={nav.tab === tab ? 'page' : undefined}><Icon name={tab} />{s[tab]}</button>)}
           <button id="viewer" aria-expanded={nav.account} onClick={() => { nav.setAccount(!nav.account) }}>
-            {session.user.profile.display_name || session.user.username}
+            <Icon name="profile" />{session.user.profile.display_name || session.user.username}
           </button>
         </nav>
         {message && <p role="alert">{message}</p>}

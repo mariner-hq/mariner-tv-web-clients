@@ -1,70 +1,42 @@
 import { createContext, type ComponentChildren } from 'preact'
 import { useContext, useLayoutEffect, useMemo, useRef } from 'preact/hooks'
-import { artworkCache } from '../../packages/artwork/index.ts'
+import type { Catalog } from './api/catalog.ts'
+import { artwork, display, type Art } from './images.ts'
 
-const Cache = createContext<ReturnType<typeof artworkCache> | undefined>(undefined)
-const placeholder = 'logo.svg'
+const Cache = createContext<ReturnType<typeof artwork> | undefined>(undefined)
 
 interface ProviderProps {
   load: (path: string) => Promise<Blob>
+  catalog: Catalog
   children: ComponentChildren
 }
 
-export function ArtworkProvider({ load, children }: ProviderProps) {
-  const cache = useMemo(() => artworkCache(
-    async path => URL.createObjectURL(await load(path)),
-    url => { URL.revokeObjectURL(url) },
-  ), [load])
+export function ArtworkProvider({ load, catalog, children }: ProviderProps) {
+  const cache = useMemo(() => artwork(load, catalog), [load, catalog])
   useLayoutEffect(() => cache.clear, [cache])
   return <Cache.Provider value={cache}>{children}</Cache.Provider>
 }
 
-function observe(image: HTMLImageElement, show: (visible: boolean) => void) {
-  if (typeof IntersectionObserver === 'undefined') {
-    show(true)
-    return
-  }
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) show(entry.isIntersecting || entry.intersectionRatio > 0)
-  })
-  observer.observe(image)
-  return observer
-}
-
-export function Artwork(props: { path: string | null | undefined; class: string }) {
+export function Artwork(props: { art: Art; wide?: boolean; class: string }) {
   const cache = useContext(Cache)
   const ref = useRef<HTMLImageElement>(null)
-  const { path } = props
+  const { art, wide } = props
   useLayoutEffect(() => {
     const image = ref.current
-    if (!cache || !image || !path) return
-    let current: ReturnType<typeof cache.acquire> | undefined
-    let stopped = false
-    const hide = () => {
-      if (!current) return
-      image.src = placeholder
-      current.release()
-      current = undefined
+    if (!cache || !image) return
+    if (!(art.poster || art.backdrop || art.seasonId || art.showId)) {
+      image.classList.add('missing')
+      return () => { image.classList.remove('missing') }
     }
-    const observer = observe(image, visible => {
-      if (stopped || visible === !!current) return
-      if (!visible) {
-        hide()
-        return
+    let release: (() => void) | undefined
+    const stop = cache.observe(image, visible => {
+      if (visible && !release) release = display(cache, image, art, !!wide)
+      if (!visible && release) {
+        release()
+        release = undefined
       }
-      const request = cache.acquire(path)
-      current = request
-      void request.ready.then(url => {
-        if (current === request && url) image.src = url
-      })
     })
-    return () => {
-      stopped = true
-      observer?.disconnect()
-      hide()
-    }
-  }, [cache, path])
-  return <img ref={ref} class={props.class} alt="" src={placeholder} onError={({ currentTarget }) => {
-    if (currentTarget.getAttribute('src') !== placeholder) currentTarget.src = placeholder
-  }} />
+    return () => { stop?.(); release?.() }
+  }, [cache, art.poster, art.backdrop, art.seasonId, art.showId, wide])
+  return <img ref={ref} class={props.class} alt="" src="logo.svg" />
 }

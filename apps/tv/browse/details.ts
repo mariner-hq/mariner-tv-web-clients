@@ -74,12 +74,24 @@ export async function details(api: Catalog, { id, kind }: Target, offset: number
     const data = await api.show(id)
     const ordered = data.seasons.slice().sort((a, b) => (a.season_number || Infinity) - (b.season_number || Infinity))
     return { hero: titleCard('show', data.show), seasons: ordered.map(season => season.id),
-      rows: [...chapters(data.seasons.map(seasonCard), false), ...related(data)],
+      rows: [...chapters(data.seasons.map(season => ({ ...seasonCard(season), showId: id,
+        poster: season.poster_url || data.show.poster_url, backdrop: season.backdrop_url || data.show.backdrop_url })), false), ...related(data)],
       credits: metadata(data.show, data.show.average_runtime, data) }
   }
   const [data, page] = await Promise.all([api.season(id), api.episodes(id, offset)])
-  const view: View = { hero: seasonCard(data.season), seasons: [id], label: data.show.title, total: page.total,
-    rows: [...chapters(page.items.map(itemCard), true), ...related(data)] }
+  const hero = seasonCard(data.season)
+  if (data.show.id) hero.showId = data.show.id
+  const cards = page.items.map(item => {
+    const card = itemCard(item)
+    if (item.art_chain_resolved) return card
+    delete card.seasonId
+    if (data.show.id) card.showId = data.show.id
+    card.poster ||= hero.poster
+    card.backdrop ||= hero.backdrop
+    return card
+  })
+  const view: View = { hero, seasons: [id], label: data.show.title, total: page.total,
+    rows: [...chapters(cards, true), ...related(data)] }
   const first = page.items.find(item => item.missing_since == null)
   if (!offset && first) view.firstEpisode = itemCard(first)
   if (data.show.id) view.parent = { kind: 'show', id: data.show.id, title: data.show.title }

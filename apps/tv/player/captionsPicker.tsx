@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from 'preact/hooks'
 import type { captionTracks } from '../api/captions.ts'
-import { Drawer } from './Drawer.tsx'
+import { Choice, Drawer } from './Drawer.tsx'
 import { spanish, strings as s } from '../strings.ts'
 
 type Tracks = Awaited<ReturnType<typeof captionTracks>>
@@ -34,8 +34,8 @@ function Size({ size, setSize }: { size: number; setSize: (value: number) => voi
     <div class="caption-preview" data-caption-size={size} aria-hidden="true">{text.preview}</div>
     <h3>{text.size}</h3>
     <div data-row="sizes" role="group" aria-label={text.size}>
-      {text.sizes.map((name, i) => <button key={name} aria-pressed={i === size}
-        onClick={() => { setSize(i) }}>{name}</button>)}
+      {text.sizes.map((name, i) => <Choice key={name} selected={i === size}
+        action={() => { setSize(i) }}>{name}</Choice>)}
     </div>
   </>
 }
@@ -44,13 +44,13 @@ function Choices({ tracks, index, failed, select }: Props) {
   const names = tracks.map(label)
   return <>
     <div data-row="choice">
-      <button aria-pressed={index === -1} onClick={() => { select(-1) }}>{s.off}</button>
+      <Choice selected={index === -1} action={() => { select(-1) }}>{s.off}</Choice>
     </div>
     {names.map((name, i) => <div data-row="choice" key={tracks[i]?.id}>
-      <button aria-pressed={index === i} onClick={() => { select(i) }}>
+      <Choice selected={index === i} action={() => { select(i) }}>
         {name}{names.indexOf(name) !== i && ` · ${String(i + 1)}`}
         {index === i && failed && ` · ${s.retry}`}
-      </button>
+      </Choice>
     </div>)}
   </>
 }
@@ -64,7 +64,7 @@ export function CaptionPicker(props: Props) {
   }, [video, size])
   const selected = tracks[index]
   const name = failed ? s.captionFailed : `${s.captions}: ${selected ? label(selected) : s.off}`
-  return <Drawer title={s.captions} label={name} pin={pin} captions>
+  return <Drawer title={s.captions} label={name} pin={pin} icon="captions">
     {dismiss => <>
       <Size size={size} setSize={setSize} />
       {failed && <p role="alert">{s.captionFailed}</p>}

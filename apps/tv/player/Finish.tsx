@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from 'preact/hooks'
 import { remoteCode } from '../remote.ts'
+import { Icon } from '../Icon.tsx'
 import { strings as s } from '../strings.ts'
 import type { Selection } from './session.ts'
 import type { FinishTarget } from '../api/preferences.ts'
@@ -53,10 +54,10 @@ export function Finish({ following, delay, next, restart, close, finish, target 
     <p>{s.finished}{counting && ` · ${labels.starts} ${String(seconds)} s`}</p>
     {following && <h1>{s.next}: {following.title}</h1>}
     <div data-row="controls">
-      {counting && <button onClick={cancel}>{labels.cancel}</button>}
-      {following && <button onClick={() => { next(following) }}>{s.nextEpisode}</button>}
-      <button onClick={restart}>{s.restart}</button>
-      <button onClick={close}>{s.stop}</button>
+      {counting && <button onClick={cancel}><Icon name="close" />{labels.cancel}</button>}
+      {following && <button onClick={() => { next(following) }}><Icon name="next" />{s.nextEpisode}</button>}
+      <button onClick={restart}><Icon name="restart" />{s.restart}</button>
+      <button onClick={close}><Icon name="stop" />{s.stop}</button>
     </div>
   </div>
 }

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
 import { episodeAction } from './episode.ts'
 import { strings as s } from '../strings.ts'
+import { Icon } from '../Icon.tsx'
 import { focusControl } from '../remote.ts'
 import type { Card, View } from './cards.ts'
 import type { Navigation } from './navigation.ts'
@@ -31,6 +32,6 @@ export function EpisodeAction({ viewer, nav, view }: Props) {
   const { title, id } = episode
   const label = episode.fraction ? s.resume : s.play
   return <button class="play" data-key="episode" onClick={() => { nav.launch({ id, title, restart: false }) }}>
-    {label} · {title}
+    <Icon name="play" />{label} · {title}
   </button>
 }

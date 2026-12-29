@@ -3,6 +3,7 @@ import { clock } from '../../../packages/playback/index.ts'
 import type { Playback } from '../api/playback.ts'
 import type { FinishTarget } from '../api/preferences.ts'
 import { strings as s } from '../strings.ts'
+import { Icon } from '../Icon.tsx'
 import { mediaKeys, remoteCode } from '../remote.ts'
 import { Captions } from './Captions.tsx'
 import { Finish } from './Finish.tsx'
@@ -120,16 +121,30 @@ interface ButtonsProps {
   props: Props
 }
 
+interface TransportProps {
+  icon: 'play' | 'pause' | 'rewind' | 'forward' | 'next' | 'stop'
+  label: string
+  action: () => void
+}
+
+function Transport({ icon, label, action }: TransportProps) {
+  return <button class="transport" aria-label={label} onClick={action}>
+    <Icon name={icon} />
+    {(icon === 'rewind' || icon === 'forward') && <b aria-hidden="true">10</b>}
+    <span>{label}</span>
+  </button>
+}
+
 function Buttons({ session, controls, extras, props }: ButtonsProps) {
   const { position, seek } = session
   const { intro, following } = extras
-  if (session.failed) return <button onClick={session.retry}>{s.retry}</button>
+  if (session.failed) return <button onClick={session.retry}><Icon name="restart" />{s.retry}</button>
   return <>
-    <button onClick={controls.toggle}>{controls.paused ? s.play : s.pause}</button>
-    <button aria-label={labels.back} onClick={() => { seek(position - 10) }}>↶ 10 s</button>
-    <button aria-label={labels.forward} onClick={() => { seek(position + 10) }}>↷ 10 s</button>
-    {intro && <button class="intro" onClick={() => { seek(intro) }}>{s.skip}</button>}
-    {following && <button onClick={() => { props.next(following) }}>{s.nextEpisode}</button>}
+    <Transport icon={controls.paused ? 'play' : 'pause'} label={controls.paused ? s.play : s.pause} action={controls.toggle} />
+    <Transport icon="rewind" label={labels.back} action={() => { seek(position - 10) }} />
+    <Transport icon="forward" label={labels.forward} action={() => { seek(position + 10) }} />
+    {intro && <button class="intro" onClick={() => { seek(intro) }}><Icon name="next" />{s.skip}</button>}
+    {following && <Transport icon="next" label={s.nextEpisode} action={() => { props.next(following) }} />}
   </>
 }
 
@@ -157,7 +172,7 @@ function Timeline({ session, controls }: Pick<ButtonsProps, 'session' | 'control
     {controls.scrubbing && <p class="seek-hint">{labels.seek}</p>}
     <div class="timeline" data-row="timeline">{clock(time)}
       <div>
-        <progress value={time} max={duration || 1} aria-hidden="true" />
+        <div class="played" style={{ width: `${String(duration ? Math.min(100, time * 100 / duration) : 0)}%` }} />
         <input type="range" min={0} max={duration || 1} step={step} disabled={!duration}
           aria-label={s.seek} aria-valuetext={clock(time)} value={time}
           onInput={event => { show(event.currentTarget.valueAsNumber) }}
@@ -214,7 +229,7 @@ export function Player(props: Props) {
         {!failed && <Timeline session={session} controls={controls} />}
         <div data-row="controls">
           <Buttons session={session} controls={controls} extras={extras} video={video} props={props} />
-          <button onClick={close}>{s.stop}</button>
+          <Transport icon="stop" label={s.stop} action={close} />
         </div>
         <Settings session={session} controls={controls} props={props} video={video} />
       </>}

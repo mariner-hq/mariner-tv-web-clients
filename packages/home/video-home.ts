@@ -10,6 +10,7 @@ interface Title {
 }
 
 export interface VideoItem extends Title {
+  readonly art_chain_resolved?: boolean
   readonly favorited?: boolean
   readonly library_id: string
   readonly missing_since?: number | null

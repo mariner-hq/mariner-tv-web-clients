@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Discovery, Filters } from '../api/discovery.ts'
 import { focusControl, remoteCode } from '../remote.ts'
 import { strings as s } from '../strings.ts'
+import { Icon } from '../Icon.tsx'
 import { Choices, Directory, Year } from './Choices.tsx'
 import { labels as l } from './labels.ts'
 
@@ -82,7 +83,7 @@ export function Discover({ api, libraryId, term, filters = {}, apply }: Props) {
     }}>
       <input data-key="query" aria-label={s.find} placeholder={s.find} maxLength={256}
         value={text} onInput={event => { setText(event.currentTarget.value) }} />
-      <button data-key="submit">{libraryId ? s.searchLibrary : s.search}</button>
+      <button data-key="submit"><Icon name="search" />{libraryId ? s.searchLibrary : s.search}</button>
     </form>
     <div data-row="filters" class="rail">
       {fields.filter(key => !libraryId || key !== 'kind').map(key =>
@@ -90,8 +91,8 @@ export function Discover({ api, libraryId, term, filters = {}, apply }: Props) {
           onClick={event => {
             trigger.current = event.currentTarget
             setField(key === field ? undefined : key)
-          }}>{label(key, filters)} ▾</button>)}
-      <button data-key="favorites" aria-pressed={!!filters.favorites} onClick={favorites}>{l.favorites}</button>
+          }}>{label(key, filters)}<Icon name="chevronDown" /></button>)}
+      <button data-key="favorites" aria-pressed={!!filters.favorites} onClick={favorites}><Icon name="favorites" />{l.favorites}</button>
       {(!!Object.keys(filters).length || !!term) && <button data-key="clear" onClick={() => { apply('', {}) }}>{l.clear}</button>}
     </div>
     {field && <Panel key={field} api={api} field={field} filters={filters} select={select} />}

@@ -7,6 +7,7 @@ const shared = new Map([
   ['preact', 'h,Fragment'],
   ['preact/hooks', 'useState,useLayoutEffect,useEffect,useRef,useMemo,useCallback'],
   [resolve('apps/tv/strings.ts'), 'strings,spanish'],
+  [resolve('apps/tv/Icon.tsx'), 'Icon'],
   [resolve('apps/tv/remote.ts'), 'focusControl,mediaKeys,remoteCode'],
   [resolve('apps/tv/api/transport.ts'), 'RequestError'],
   [resolve('apps/tv/api/captions.ts'), 'captionTracks,captionBlob'],

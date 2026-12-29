@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
 import { resumePoint } from '../../../packages/playback/index.ts'
 import { pageSize } from '../api/catalog.ts'
 import { strings as s } from '../strings.ts'
+import { Icon } from '../Icon.tsx'
 import { cardId, type View } from './cards.ts'
 import { Content } from './Content.tsx'
 import { focusPage, turnPage } from './focus.ts'
@@ -127,7 +128,7 @@ export function Page({ nav, viewer }: Props) {
     {failed && <p role="alert">{s.failed}</p>}
     <div data-row="refresh">
       {loading ? <p role="status">{s.loading}</p>
-        : <button data-key="retry" onClick={refresh}>{failed ? s.retry : s.refresh}</button>}
+        : <button data-key="retry" onClick={refresh}><Icon name="refresh" />{failed ? s.retry : s.refresh}</button>}
     </div>
   </article>
 }

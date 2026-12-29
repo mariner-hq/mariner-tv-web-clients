@@ -1,4 +1,5 @@
-import { useState } from 'preact/hooks'
+import { useMemo, useState } from 'preact/hooks'
+import { Icon } from '../Icon.tsx'
 import type { Catalog } from '../api/catalog.ts'
 import { Artwork } from '../Artwork.tsx'
 import { strings as s } from '../strings.ts'
@@ -38,7 +39,8 @@ function Favorite({ api, id, initial }: { api: Catalog; id: string; initial: boo
     }
   }
   return <>
-    <button data-key="favorite" aria-busy={busy} onClick={() => { void toggle() }}>
+    <button data-key="favorite" aria-pressed={selected} aria-busy={busy} onClick={() => { void toggle() }}>
+      <Icon name="favorites" />
       {busy ? s.working : selected ? s.remove : s.add}
     </button>
     {failed && <p role="alert">{s.updateFailed}</p>}
@@ -58,10 +60,10 @@ function Playback({ card, nav, resumeSeconds }: HeroProps) {
   const play = (restart: boolean) => { nav.launch({ id: card.id, title: card.title, restart }) }
   return <>
     <button class="play" data-key="play" onClick={() => { play(false) }}>
-      {resumeSeconds ? s.resume : s.play}
+      <Icon name="play" />{resumeSeconds ? s.resume : s.play}
     </button>
     {resumeSeconds > 0 && <button data-key="restart" onClick={() => { play(true) }}>
-      {s.restart}
+      <Icon name="restart" />{s.restart}
     </button>}
   </>
 }
@@ -73,7 +75,7 @@ function Organize({ nav, card, view }: HeroProps) {
   const link = view.parent
   return <div data-row="organize">
     {(kind === 'item' || kind === 'show') && <button data-key="save"
-      onClick={() => { nav.manage({ kind: 'collection', item: { kind, id, title } }) }}>{s.addGroup}</button>}
+      onClick={() => { nav.manage({ kind: 'collection', item: { kind, id, title } }) }}><Icon name="add" />{s.addGroup}</button>}
     {parent?.kind === 'collection' && <button data-key="remove"
       onClick={() => { nav.manage({ kind: 'remove', target, collection: parent }) }}>{s.removeGroup}</button>}
     {link && <button data-key="parent" onClick={() => { nav.open(link) }}>
@@ -97,7 +99,7 @@ function Hero(props: HeroProps) {
   const { view, nav, viewer, card } = props
   const isSpotlight = nav.current.route.destination.kind === 'home'
   return <section class={isSpotlight ? 'hero' : 'hero detail'}>
-    <Artwork path={card.backdrop ?? card.poster} class="backdrop" />
+    <Artwork art={card} wide class="backdrop" />
     <div class="summary">
       <Summary {...props} />
       {!isSpotlight && <PlaybackLabel {...props} />}
@@ -105,7 +107,7 @@ function Hero(props: HeroProps) {
       <div data-row="spotlight" data-preview={props.preview && cardId(card)}>
         <Playback {...props} />
         {view.seasons && <EpisodeAction view={view} viewer={viewer} nav={nav} />}
-        {isSpotlight && <button data-key={cardId(card)} onClick={() => { nav.open(card) }}>{s.details}</button>}
+        {isSpotlight && <button data-key={cardId(card)} onClick={() => { nav.open(card) }}><Icon name="details" />{s.details}</button>}
         {view.favorite !== undefined && <Favorite key={String(view.favorite)} api={viewer.catalog} id={card.id} initial={view.favorite} />}
       </div>
       {!isSpotlight && <Organize {...props} />}
@@ -114,16 +116,17 @@ function Hero(props: HeroProps) {
 }
 
 function PlaybackLabel({ watched, resumeSeconds, duration }: Props) {
-  if (watched) return <small>✓ {s.watched}</small>
+  if (watched) return <small><Icon name="check" />{s.watched}</small>
   if (!resumeSeconds || !duration) return null
   return <small>{clock(resumeSeconds)} / {clock(duration)} · {Math.ceil((duration - resumeSeconds) / 60)} {s.minutes}</small>
 }
 
 export function Content(props: Props) {
   const { view, nav } = props
+  const rails = useMemo(() => view.rows.map((row, i) => <Rail key={row.id} row={row} nav={nav}
+    preview={i === 0 ? props.preview : undefined} />), [view.rows, nav, props.preview])
   return <>
     {view.hero && <Hero {...props} card={view.hero} />}
-    {view.rows.map((row, i) => <Rail key={row.id} row={row} nav={nav}
-      preview={i === 0 ? props.preview : undefined} />)}
+    {rails}
   </>
 }

@@ -112,7 +112,7 @@ uppercase placeholders with local paths, profile names, targets and IDs.
    launch by the manifest’s `id`:
 
     - `pnpm package:webos`
-   - `ares-install --device tv dist/blue.mariner.tv_0.1.1_all.ipk`
+   - `ares-install --device tv dist/blue.mariner.tv_0.1.2_all.ipk`
     - `ares-launch --device tv blue.mariner.tv`
 
 Extend the LG Developer Mode session before it expires. Disabling Developer

@@ -10,6 +10,25 @@ async function paused(page) {
   await page.getByText('Play', { exact: true }).waitFor()
 }
 
+await test('transport and settings stay inside the TV safe area with named controls', async t => {
+  const { page } = await player(t)
+  await paused(page)
+  for (const name of ['Play', 'Rewind 10 seconds', 'Forward 10 seconds', 'Next episode', 'Stop']) {
+    await page.getByRole('button', { name, exact: true }).waitFor()
+  }
+  await page.getByText('Subtitles: Off').waitFor()
+  for (const [width, height] of [[1280, 720], [1920, 1080]]) {
+    await page.setViewportSize({ width, height })
+    const buttons = page.locator('.hud button')
+    const safe = await buttons.evaluateAll(nodes => nodes.every(node => {
+      const box = node.getBoundingClientRect()
+      return box.left >= globalThis.innerWidth * .05 && box.right <= globalThis.innerWidth * .95 &&
+        box.top >= globalThis.innerHeight * .05 && box.bottom <= globalThis.innerHeight * .95
+    }))
+    assert.ok(safe, `${width}x${height}`)
+  }
+})
+
 await test('speed changes leave playback paused and Back restores the settings trigger', async t => {
   const { page, log } = await player(t)
   await paused(page)

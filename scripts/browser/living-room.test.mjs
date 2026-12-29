@@ -16,7 +16,7 @@ await test('detail progress uses the latest viewer position and hides stale prog
   assert.equal(await page.locator('.detail progress').getAttribute('value'), '0.75')
   await respond(page, 'items/m/playback-state', { ...state, completed: true })
   await page.getByText('Refresh').click()
-  await page.getByText('✓ Watched').waitFor()
+  await page.getByText('Watched', { exact: true }).waitFor()
   assert.equal(await page.locator('progress').count(), 0)
 })
 

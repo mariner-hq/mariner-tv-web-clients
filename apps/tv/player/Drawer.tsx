@@ -1,13 +1,14 @@
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { remoteCode } from '../remote.ts'
+import { Icon } from '../Icon.tsx'
 import { strings as s } from '../strings.ts'
 
 interface Props {
   title: string
   label: string
   pin: (open: boolean) => void
-  captions?: boolean
+  icon: 'captions' | 'speed' | 'quality'
   children: (dismiss: () => void) => ComponentChildren
 }
 
@@ -21,7 +22,13 @@ function keepVisible(button: EventTarget | null) {
   else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight
 }
 
-export function Drawer({ title, label, pin, captions, children }: Props) {
+export function Choice({ selected, action, children }: {
+  selected: boolean; action: () => void; children: ComponentChildren
+}) {
+  return <button aria-pressed={selected} onClick={action}>{children}{selected && <Icon name="check" />}</button>
+}
+
+export function Drawer({ title, label, pin, icon, children }: Props) {
   const [open, show] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -48,13 +55,15 @@ export function Drawer({ title, label, pin, captions, children }: Props) {
     }
   }, [open, pin])
   return <>
-    <button ref={trigger} aria-haspopup="dialog" aria-expanded={open} onClick={() => { show(true) }}>{label}</button>
-    {open && <dialog ref={dialog} class={captions ? 'picker captions' : 'picker'} aria-label={title}
+    <button ref={trigger} aria-haspopup="dialog" aria-expanded={open} onClick={() => { show(true) }}>
+      <Icon name={icon} />{label}
+    </button>
+    {open && <dialog ref={dialog} class={`picker ${icon}`} aria-label={title}
       onCancel={dismiss} onFocusIn={event => { keepVisible(event.target) }}>
       <div class="choices">
-        <h2>{title}</h2>
+        <h2><Icon name={icon} />{title}</h2>
         {children(dismiss)}
-        <div data-row="dismiss"><button onClick={dismiss}>{s.back}</button></div>
+        <div data-row="dismiss"><button onClick={dismiss}><Icon name="back" />{s.back}</button></div>
       </div>
     </dialog>}
   </>

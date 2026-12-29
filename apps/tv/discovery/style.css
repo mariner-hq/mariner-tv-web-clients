@@ -1,8 +1,11 @@
 .discovery { margin: 1rem 0 }
 .discovery .rail button { flex: 0 0 auto; max-width: 22rem }
-.discovery button { padding: .55rem .85rem; font-size: .94rem }
+.discovery button { padding: .55rem .85rem; font-size: .92rem; border-radius: 2rem }
+.discovery [data-row=filters] button:not(:focus) { background: rgba(255,255,255,.065) }
 .discovery button[aria-pressed=true]:not(:focus) { color: var(--accent); border-color: currentColor }
-.discovery button[aria-pressed=true]::before { content: '✓ ' }
+.discovery .icon { width: 1em; margin-left: .55rem }
+.discovery [data-key=favorites] .icon { margin: 0 .45rem 0 0 }
+.discovery [data-key=favorites][aria-pressed=true] .icon { fill: currentColor }
 .discovery button[aria-expanded=true] { text-decoration: underline }
 .discovery p { margin: .45rem 0; font-size: .9rem }
 .filter-panel { padding: .55rem 0; border-top: .08rem solid var(--edge) }

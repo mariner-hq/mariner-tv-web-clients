@@ -12,6 +12,7 @@ const item = v.object({
   ...art, library_id: text, title: v.nullable(text), missing_since: numeric, favorited: v.boolean(),
   position_seconds: numeric, duration_seconds: numeric, season_number: numeric, episode_number: numeric,
   show_title: optional, season_id: optional, runtime: numeric, tagline: optional,
+  art_chain_resolved: v.exactOptional(v.boolean()),
 })
 const show = v.object({ ...art, title: text, average_runtime: numeric, original_network: optional })
 const season = v.object({ ...art, name: optional, season_number: count })

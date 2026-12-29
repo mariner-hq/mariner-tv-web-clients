@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Artwork } from '../Artwork.tsx'
+import { Icon } from '../Icon.tsx'
 import { focusControl } from '../remote.ts'
 import { strings as s } from '../strings.ts'
 import { cardId, type Card, type Row } from './cards.ts'
@@ -8,10 +9,14 @@ import type { Navigation } from './navigation.ts'
 const limit = 12
 
 function poster(card: Card, wide: boolean) {
-  if (['library', 'collection', 'playlist'].includes(card.kind)) return null
+  if (card.kind === 'library') return <Icon name="libraries" />
+  if (card.kind === 'collection') return <Icon name="collections" />
+  if (card.kind === 'playlist') return <Icon name="playlist" />
   if (card.kind === 'genre' && !card.poster) return null
-  const path = wide ? card.backdrop ?? card.poster : card.poster ?? card.backdrop
-  return <Artwork class="poster" path={path} />
+  const initials = card.title.trim().split(/\s+/, 2).map(word => Array.from(word)[0]).join('')
+  return <div class="cover" data-initials={initials}>
+    <Artwork class="poster" art={card} wide={wide} />
+  </div>
 }
 
 function start(row: Row, nav: Navigation) {
@@ -46,7 +51,7 @@ export function Rail({ row, nav, preview }: Props) {
         <button class="tile" data-key={cardId(card)} key={cardId(card)} data-kind={card.kind}
           onFocus={() => { preview?.(cardId(card)) }}
           onClick={() => { nav.open(card) }}>
-          {card.favorite && <span class="heart" aria-label={s.favorites}>♥</span>}
+          {card.favorite && <span class="heart" aria-label={s.favorites}><Icon name="favorites" /></span>}
           {poster(card, !!row.wide)}
           {!!card.fraction && <progress value={card.fraction} max={1} />}
           <b>{card.title}</b><small>{card.caption}</small>

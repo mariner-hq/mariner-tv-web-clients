@@ -35,7 +35,7 @@ export function PersonHeader({ api, target, view }: { api: Catalog; target: Targ
     return () => { active = false }
   }, [api, target.id, view])
   return <section class="person">
-    <Artwork class="portrait" path={person?.headshot_url} />
+    <Artwork class="portrait" art={{ poster: person?.headshot_url }} />
     <div>
       <h1>{person?.name || target.title}</h1>
       <small>{labels.count}: {person?.credit_count ?? view.total}</small>

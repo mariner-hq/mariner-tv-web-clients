@@ -70,26 +70,32 @@ function vertical(source: HTMLElement, adjacent: HTMLElement[], index: number) {
   return adjacent.reduce((best, button) => distance(button) < distance(best) ? button : best)
 }
 
+function neighbor(root: Element, current: Element, step: number) {
+  const rows = Array.from(root.querySelectorAll('[data-row]'))
+  for (let i = rows.indexOf(current) + step; i >= 0 && i < rows.length; i += step) {
+    const buttons = rows[i]?.querySelectorAll<HTMLElement>(controls)
+    if (buttons?.length) return Array.from(buttons)
+  }
+  return undefined
+}
+
 function move(code: number) {
   const root = surface()
   if (!root) return
-  const rows = Array.from(root.querySelectorAll('[data-row]'))
-    .map(row => Array.from(row.querySelectorAll<HTMLElement>(controls)))
-    .filter(row => row.length)
   const active = document.activeElement
-  const y = rows.findIndex(row => row.some(control => control === active))
-  const row = rows[y]
-  if (!row) {
-    focusControl(rows[0]?.[0])
+  const current = active?.closest('[data-row]')
+  if (!current || !root.contains(current) || !(active instanceof HTMLElement)) {
+    focusControl(root.querySelector<HTMLElement>('button:enabled,input:enabled'))
     return
   }
-  const x = row.findIndex(control => control === active)
-  if (code === 37 || code === 39) {
+  const row = Array.from(current.querySelectorAll<HTMLElement>(controls))
+  const x = row.indexOf(active)
+  if ([37, 39].includes(code)) {
     focusControl(row[x + (code === 37 ? -1 : 1)])
     return
   }
-  const adjacent = rows[y + (code === 38 ? -1 : 1)]
-  if (adjacent && active instanceof HTMLElement) focusControl(vertical(active, adjacent, x))
+  const adjacent = neighbor(root, current, code === 38 ? -1 : 1)
+  if (adjacent) focusControl(vertical(active, adjacent, x))
 }
 
 // Both vendors deliver their custom Back button as a numeric code.
