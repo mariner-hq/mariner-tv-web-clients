@@ -117,7 +117,7 @@ and remote behavior on real hardware before claiming model support.
    launch by the manifest’s `id`:
 
     - `pnpm package:webos`
-    - `ares-install --device tv dist/blue.mariner.tv_0.1.7_all.ipk`
+    - `ares-install --device tv dist/blue.mariner.tv_0.1.8_all.ipk`
     - `ares-launch --device tv blue.mariner.tv`
 
 Extend the LG Developer Mode session before it expires. Disabling Developer

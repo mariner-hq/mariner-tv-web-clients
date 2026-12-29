@@ -8,6 +8,8 @@
 .backdrop.missing, .backdrop.vertical { object-fit: contain; padding: 9vh 7vw 12vh 37vw }
 .backdrop.missing { opacity: .24; background: radial-gradient(ellipse at center, #14b8a6, transparent 70%) content-box }
 .hero::after {
+  /* Keep the large gradients cached while the focused title and artwork change. */
+  will-change: transform;
   content: ""; position: absolute; top: -16vh; bottom: -12vh; left: -5vw; right: 0;
   background:
     linear-gradient(0deg, var(--surface) 1%, rgba(9,15,23,.85) 13%, transparent 42%),
