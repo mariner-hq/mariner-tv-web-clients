@@ -1,0 +1,97 @@
+import { posix as path } from 'node:path'
+import ts from 'typescript'
+
+// Each new production module must declare its permitted dependencies here.
+const edges = new Map([
+  ['navigation', []],
+])
+
+function checkImport(file, specifier) {
+  const test = file.endsWith('.test.ts')
+  if (test && ['node:test', 'node:assert/strict'].includes(specifier)) return
+  if (!specifier.startsWith('.') || !specifier.endsWith('.ts')) return 'unapproved dependency'
+  const target = path.join(path.dirname(file), specifier)
+  if (!target.startsWith('packages/') || target.endsWith('.test.ts')) return 'invalid import target'
+  return checkEdge(file.split('/')[1], test, target)
+}
+
+function checkEdge(owner, test, target) {
+  const [, dependency, ...rest] = target.split('/')
+  if (dependency === 'testing') return test ? undefined : 'test factory in production'
+  if (owner === dependency && !test) return
+  if (rest.join('/') !== 'index.ts') return 'use the public index'
+  if (test || owner === 'testing' || edges.get(owner)?.includes(dependency)) return
+  return 'forbidden dependency'
+}
+
+function* descendants(node) {
+  const children = []
+  ts.forEachChild(node, child => { children.push(child) })
+  for (const child of children) {
+    yield child
+    yield* descendants(child)
+  }
+}
+
+function fingerprint(body, source) {
+  const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, undefined, body.getText(source))
+  const tokens = []
+  while (scanner.scan() !== ts.SyntaxKind.EndOfFileToken) tokens.push(scanner.getTokenText())
+  if (tokens.length >= 60) return JSON.stringify(tokens)
+}
+
+function* checkFile(file, source, files) {
+  const test = file.endsWith('.test.ts')
+  if (file.endsWith('/index.ts')) {
+    if (!source.statements.every(ts.isExportDeclaration)) yield `${file}: public index only re-exports`
+  } else if (test) {
+    const entry = `packages/${file.split('/')[1]}/index.ts`
+    if (!source.statements.some(statement => ts.isImportDeclaration(statement)
+        && path.join(path.dirname(file), statement.moduleSpecifier.text) === entry)) yield `${file}: test through ${entry}`
+    if (![...descendants(source)].some(node => ts.isCallExpression(node)
+        && ts.isIdentifier(node.expression) && node.expression.text === 'test')) yield `${file}: missing test case`
+  } else if (!file.startsWith('packages/testing/') && !files.has(file.replace(/\.ts$/, '.test.ts'))) {
+    yield `${file}: missing sibling test`
+  }
+}
+
+function isNamedFunction(node) {
+  if (ts.isFunctionDeclaration(node)) return true
+  if (!ts.isVariableDeclaration(node) || !node.initializer) return false
+  return ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer)
+}
+
+function* checkNodes(file, source, bodies) {
+  for (const node of descendants(source)) {
+    if (node.moduleSpecifier) {
+      const error = checkImport(file, node.moduleSpecifier.text)
+      if (error) yield `${file}: ${error}: ${node.moduleSpecifier.text}`
+    }
+    if (file.endsWith('.test.ts') && isNamedFunction(node)) {
+      yield `${file}: move named test functions to packages/testing`
+    }
+    if (!ts.isFunctionLike(node) || !node.body) continue
+    const key = fingerprint(node.body, source)
+    if (!key) continue
+    const location = `${file}:${source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1}`
+    if (bodies.has(key)) yield `${location}: duplicate body of ${bodies.get(key)}`
+    bodies.set(key, location)
+  }
+}
+
+export function* violations(files) {
+  const bodies = new Map()
+  for (const [file, text] of files) {
+    const [root, owner] = file.split('/')
+    if (root !== 'packages' || (!edges.has(owner) && owner !== 'testing') ||
+        !file.endsWith('.ts') || file.endsWith('.d.ts')) {
+      yield `${file}: unregistered source`
+      continue
+    }
+    if (/(^|\/)(utils|helpers|common|misc)(\/|\.)/i.test(file)) yield `${file}: name the responsibility`
+    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest)
+    yield* checkFile(file, source, files)
+
+    yield* checkNodes(file, source, bodies)
+  }
+}

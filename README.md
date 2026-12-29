@@ -1,0 +1,55 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo.svg">
+    <img src=".github/assets/logo-light.svg" width="96" alt="Port Light, the Mariner lighthouse">
+  </picture>
+</p>
+<h1 align="center">Mariner for Samsung and LG TVs</h1>
+
+<p align="center"><strong>Your media. Your server. Your rules, forever.</strong></p>
+<p align="center"><a href="https://github.com/mariner-hq">Mariner</a> · <a href="https://github.com/mariner-hq/mariner-docs">Documentation</a> · <a href="https://github.com/mariner-hq/mariner/releases">Releases</a> · <a href="https://github.com/mariner-hq/mariner-docs/blob/main/docs/roadmap.md">Roadmap</a></p>
+
+Mariner applications for Samsung Tizen and LG webOS televisions.
+
+## Availability
+
+| Platform | Status |
+|---|---|
+| Samsung Tizen | In development |
+| LG webOS | In development |
+
+## Project status
+
+Neither app is available to install yet. The shared navigation code remembers
+which title you selected when you opened its details, even if the order of
+titles changes before you return.
+
+## Development
+
+Use Node.js 24 LTS (24.14 or later) and the pnpm version pinned in `package.json`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm verify
+```
+
+Run `pnpm guards`, `pnpm typecheck`, `pnpm lint` or `pnpm test` for a single check.
+
+[Decisions](.agents/decisions/README.md) · [TV review checklist](docs/tv-ux.md)
+
+## Contributing
+
+Read the [contribution guide](https://github.com/mariner-hq/.github/blob/main/CONTRIBUTING.md) before opening a pull request. Report security issues through the [private reporting process](https://github.com/mariner-hq/.github/blob/main/SECURITY.md).
+
+Available under your choice of the [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE) license.
+
+---
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo.svg">
+    <img src=".github/assets/logo-light.svg" width="40" alt="">
+  </picture>
+</p>
+<p align="center"><strong>Built by one Mariner, for the rest of us.</strong></p>
+<p align="center"><a href="https://github.com/mariner-hq#behind-the-lighthouse">Behind the Lighthouse</a> · <a href="https://github.com/mariner-hq/.github/blob/main/CONTRIBUTING.md">Contribute</a> · <a href="https://github.com/sponsors/mariner-hq">Support Mariner</a> · <a href="https://github.com/mariner-hq/.github/blob/main/SECURITY.md">Security</a></p>

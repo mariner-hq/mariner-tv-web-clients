@@ -1,0 +1,21 @@
+{
+  "name": "mariner-tv-web-clients",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.7.0",
+  "engines": { "node": ">=24.14" },
+  "scripts": {
+    "verify": "bash scripts/verify.sh",
+    "typecheck": "tsc -p tsconfig.production.json && tsc",
+    "lint": "eslint . --max-warnings 0",
+    "guards": "node --test scripts/*.test.mjs && node scripts/check.mjs",
+    "test": "node --test --experimental-test-coverage --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=95 --test-coverage-include='packages/**/*.ts' --test-coverage-exclude='**/*.test.ts' --test-coverage-exclude='packages/testing/**' 'packages/**/*.test.ts'"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "eslint": "10.16.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
+  }
+}
