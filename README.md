@@ -89,10 +89,12 @@ This fixes the development proxy to one origin and locks the address field.
 Use HTTPS outside a trusted network. See [server access](docs/platforms.md#connecting-to-a-server)
 before trying a packaged build.
 
-The interface follows the TV language (English and Spanish). Open your
-account menu to switch between dark and high contrast or sign out. Selecting
-**Stay signed in** stores an origin-bound bearer token in the app's local
-storage. Leave it off on shared devices. Passwords are never saved by the app.
+The interface follows the TV language unless you choose a profile language.
+Open your account menu to switch between dark and high contrast or sign out.
+**Stay signed in** is on by default in the TV packages. Turn it off on a
+shared TV. The app saves an origin-bound session token in local storage and
+never stores passwords. Back at the root asks before exiting. Exiting keeps
+a remembered session; signing out removes it.
 
 `pnpm build` creates browser, webOS and Tizen directories under `dist/`.
 With the corresponding SDK installed, use `pnpm package:webos` or

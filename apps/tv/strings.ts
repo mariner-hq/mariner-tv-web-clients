@@ -1,6 +1,7 @@
 import { localized } from './language.ts'
 
 const en = {
+  exitPrompt: 'Exit Mariner?', exit: 'Exit',
   searchLibrary: 'Search this library', findEpisode: 'Find first episode',
   myLibraries: 'Your libraries', seasons: 'Seasons', episodeList: 'Episodes',
   browseAll: 'Browse library',
@@ -75,6 +76,7 @@ const es: typeof en = {
   minutes: 'min restantes', failed: 'No se pudo cargar esta página.', find: 'Buscar por título',
   tagline: 'Tus archivos. Tu servidor. Tus reglas, para siempre.',
   signIn: 'Iniciar sesión', signOut: 'Cerrar sesión', address: 'Dirección del servidor',
+  exitPrompt: '¿Salir de Mariner?', exit: 'Salir',
   username: 'Usuario', password: 'Contraseña', remember: 'Mantener la sesión en este televisor',
   http: 'HTTP envía tus datos sin cifrar. Usa HTTPS en redes que no sean de confianza.',
   invalid: 'Escribe la dirección con http:// o https:// y el puerto, sin ruta.',

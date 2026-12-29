@@ -1,5 +1,6 @@
 {
   "main": {
+    "exitPrompt": "Quitter Mariner ?", "exit": "Quitter",
     "searchLibrary": "Rechercher dans cette bibliothèque",
     "findEpisode": "Trouver le premier épisode",
     "myLibraries": "Vos bibliothèques",

@@ -29,6 +29,10 @@ await test('Tizen adapter registers media keys, tolerates unavailable keys and e
   assert.ok(calls.includes('MediaPause') && calls.includes('MediaFastForward') && calls.includes('-MediaPause'))
   assert.ok(!calls.includes('exit'))
   await press(10009)
+  await page.locator('#cancel-exit:focus').waitFor()
+  assert.ok(!(await page.evaluate(() => globalThis.calls)).includes('exit'))
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Enter')
   assert.equal(await page.evaluate(() => globalThis.calls.at(-1)), 'exit')
 })
 

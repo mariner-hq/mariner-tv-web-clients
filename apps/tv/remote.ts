@@ -18,7 +18,7 @@ export function mediaKeys(platform: Platform) {
   return () => { change('unregisterKey') }
 }
 
-function platformBack(platform: Platform) {
+export function platformBack(platform: Platform) {
   if (platform.tizen) platform.tizen.application.getCurrentApplication().exit()
   else if (platform.webOS) platform.webOS.platformBack()
   else if (document.documentElement.dataset.platform === 'webos') window.close()
@@ -141,7 +141,7 @@ export function listenRemote(back: () => boolean) {
     if (editing(event, code)) return
     if ([27, 461, 10009].includes(code)) {
       event.preventDefault()
-      if (!event.repeat && !back()) platformBack(window)
+      if (!event.repeat) handleBack(back)
     } else if (code === 13 && event.target instanceof HTMLInputElement && event.target.type === 'checkbox') {
       event.preventDefault()
       event.target.click()
@@ -155,5 +155,13 @@ export function listenRemote(back: () => boolean) {
   return () => {
     document.removeEventListener('keydown', listener)
     document.removeEventListener('mousemove', hover)
+  }
+}
+
+function handleBack(back: () => boolean) {
+  const cancel = document.querySelector<HTMLButtonElement>('#cancel-exit')
+  if (cancel) cancel.click()
+  else if (!back() && document.documentElement.dataset.platform !== 'browser') {
+    window.dispatchEvent(new Event('mariner-exit'))
   }
 }

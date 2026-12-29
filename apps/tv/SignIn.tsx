@@ -79,6 +79,6 @@ function Fields({ address, change }: { address: string; change: (value: string) 
     {/^http:/i.test(address.trim()) && <aside>{s.http}</aside>}
     <label data-row="">{s.username}<input name="username" required autoComplete="username" /></label>
     <label data-row="">{s.password}<input type="password" name="password" required autoComplete="off" /></label>
-    <label data-row=""><input type="checkbox" name="stay" /> {s.remember}</label>
+    <label data-row=""><input type="checkbox" name="stay" defaultChecked={document.documentElement.dataset.platform !== 'browser'} /> {s.remember}</label>
   </>
 }

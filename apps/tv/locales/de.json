@@ -1,5 +1,6 @@
 {
   "main": {
+    "exitPrompt": "Mariner beenden?", "exit": "Beenden",
     "searchLibrary": "Diese Mediathek durchsuchen",
     "findEpisode": "Erste Folge suchen",
     "myLibraries": "Deine Mediatheken",

@@ -7,6 +7,7 @@ import { SignIn } from './SignIn.tsx'
 import { Browser } from './browse/Browser.tsx'
 import { strings as s } from './strings.ts'
 import { switchLanguage } from './language.ts'
+import { ExitPrompt } from './ExitPrompt.tsx'
 
 function App() {
   const [saved, setSaved] = useState(savedSession)
@@ -67,4 +68,4 @@ function Unavailable({ retry, forget }: { retry: () => void; forget: () => void 
 }
 
 switchLanguage('')
-render(<App />, document.body)
+render(<><App /><ExitPrompt /></>, document.body)

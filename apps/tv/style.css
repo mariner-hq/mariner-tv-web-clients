@@ -50,6 +50,17 @@ button:focus { background: var(--accent); color: #0b1220 }
 }
 .welcome section { width: 32rem; max-width: 90% }
 .mark { width: 4.5rem }
+.exit-prompt {
+  position: fixed; top: 0; bottom: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center; background: rgba(3,8,15,.82);
+}
+.exit-prompt section {
+  background: #14202d; border: .08rem solid var(--edge); border-radius: 1rem;
+  padding: 2rem 3rem; text-align: center;
+}
+.exit-prompt img { width: 3rem }
+.exit-prompt h2 { margin: .6rem 0 1.6rem }
+.exit-prompt button { min-width: 8rem }
 .browse {
   --surface: #090f17; --card: #192330; --edge: #364351; --muted: #b6c1ce;
   min-height: 100vh; padding: 4.7vh 5vw 8vh; overflow-wrap: break-word;

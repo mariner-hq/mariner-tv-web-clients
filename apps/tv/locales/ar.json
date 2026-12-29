@@ -1,5 +1,6 @@
 {
   "main": {
+    "exitPrompt": "هل تريد الخروج من Mariner؟", "exit": "خروج",
     "searchLibrary": "بحث في هذه المكتبة",
     "findEpisode": "البحث عن الحلقة الأولى",
     "myLibraries": "مكتباتك",

@@ -1,5 +1,6 @@
 {
   "main": {
+    "exitPrompt": "Sair do Mariner?", "exit": "Sair",
     "searchLibrary": "Buscar nesta biblioteca",
     "findEpisode": "Encontrar o primeiro episódio",
     "myLibraries": "Suas bibliotecas",
