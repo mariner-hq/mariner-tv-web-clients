@@ -4,6 +4,7 @@ import { proxyOrigin, RequestError, serverOrigin } from './api/transport.ts'
 import { focusControl, listenRemote } from './remote.ts'
 import { strings as s } from './strings.ts'
 import { Connect } from './deferred.tsx'
+import { Icon } from './Icon.tsx'
 
 interface Props {
   initial: string
@@ -60,17 +61,17 @@ export function SignIn({ initial, message, connected }: Props) {
     }
   }
 
-  if (pairing) return <main class="welcome"><Connect origin={pairing} connected={accept} cancel={() => { pair('') }} /></main>
-  return <main class="welcome">
+  if (pairing) return <main class="welcome approval"><Connect origin={pairing} connected={accept} cancel={() => { pair('') }} /></main>
+  return <main class="welcome sign-in">
     <header><img class="mark" src="logo.svg" alt="" /><h1>Mariner</h1><p>{s.tagline}</p></header>
-    {info ? <section><h2>{s.device}</h2><p>Mariner {document.documentElement.dataset.version}</p><p>{navigator.userAgent}</p>
-      <div data-row=""><button id="back" onClick={() => { setInfo(false) }}>{s.back}</button></div></section>
+    {info ? <Device close={() => { setInfo(false) }} />
       : <form onSubmit={event => {
         event.preventDefault()
         if (!busy) void submit(new FormData(event.currentTarget))
       }}>
         <Server address={address} change={setAddress} />
-        <div data-row="connect"><button type="button" disabled={busy} onClick={() => { pair(validate()) }}>{s.connect}</button></div>
+        <div data-row="connect"><button type="button" disabled={busy} onClick={() => { pair(validate()) }}>
+          <Icon name="quality" /> {s.connect}</button></div>
         <label data-row="">{s.username}<input name="username" required autoComplete="username" /></label>
         <label data-row="">{s.password}<input type="password" name="password" required autoComplete="off" /></label>
         <label data-row=""><input type="checkbox" checked={stay} disabled={busy}
@@ -82,6 +83,15 @@ export function SignIn({ initial, message, connected }: Props) {
         </div>
       </form>}
   </main>
+}
+
+function Device({ close }: { close: () => void }) {
+  return <section>
+    <h2>{s.device}</h2>
+    <p>Mariner {document.documentElement.dataset.version}</p>
+    <p>{navigator.userAgent}</p>
+    <div data-row=""><button id="back" onClick={close}>{s.back}</button></div>
+  </section>
 }
 
 function field(data: FormData, key: string) {

@@ -3,6 +3,7 @@ import { watchStats } from '../api/profile.ts'
 import type { Viewer } from '../browse/viewer.ts'
 import { strings as s } from '../strings.ts'
 import { labels as l } from './options.ts'
+import { Icon } from '../Icon.tsx'
 
 type Stats = Awaited<ReturnType<typeof watchStats>>
 export function useStatistics(viewer: Viewer) {
@@ -32,14 +33,14 @@ function Summary({ stats }: { stats: Stats }) {
   if (!stats.total_watched_seconds && !stats.total_plays && !stats.total_completed_items) return <small>{l.hours} · {s.empty}</small>
   return <>
     <div class="stats">
-      <span>{l.hours} <b>{hours(stats.total_watched_seconds)}</b></span>
-      <span>{l.plays} <b>{stats.total_plays}</b></span>
-      <span>{l.completed} <b>{stats.total_completed_items}</b></span>
+      <span><Icon name="speed" /><b>{hours(stats.total_watched_seconds)}</b>{l.hours}</span>
+      <span><Icon name="play" /><b>{stats.total_plays.toLocaleString(document.documentElement.lang)}</b>{l.plays}</span>
+      <span><Icon name="check" /><b>{stats.total_completed_items.toLocaleString(document.documentElement.lang)}</b>{l.completed}</span>
     </div>
     {months.length > 0 && <div class="months" role="group" aria-label={l.hours}>
       {months.map(({ month, watched_seconds }) => <span key={month}>
-        {month} · {hours(watched_seconds)}
-        <i style={{ width: `${String(watched_seconds / max * 100)}%` }} />
+        <em><i style={{ width: `${String(watched_seconds / max * 100)}%` }} /></em>
+        <bdi>{month} · {hours(watched_seconds)}</bdi>
       </span>)}
     </div>}
   </>

@@ -1,0 +1,58 @@
+.account {
+  --surface: #090e1b; --card: #19233b; --accent: #53efd0; --coral: #ff998b;
+  --edge: #364766; --muted: #becbe3;
+  background: var(--surface); padding: 5vh 6vw 10vh;
+}
+.contrast .account {
+  --surface: black; --card: black; --accent: #ffea46; --edge: white; --muted: white; --coral: white;
+}
+.account > .panel { padding: 0; border: 0 }
+.profile-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  background: radial-gradient(ellipse at 10% 0, #205059, transparent 56%),
+    linear-gradient(120deg, #121d33, var(--card) 70%, #39293f);
+  border: .08rem solid var(--edge); border-radius: 1.35rem; padding: 1.35rem 1.45rem .9rem;
+  margin-bottom: 1.4rem;
+}
+.contrast .profile-banner { background: black }
+.account .persona { width: 46%; min-width: 0 }
+.account .persona h2 { font-size: 2.25rem; line-height: 1.25; color: var(--foam) }
+.account .persona small:first-child { color: var(--accent); font-weight: 600 }
+.account .persona b { box-shadow: 0 0 0 .33rem var(--surface), 0 0 0 .4rem var(--edge) }
+.account .endpoint { width: 100%; margin-top: .85rem; overflow-wrap: break-word; font-size: .8rem }
+.account .stats, .account .months {
+  display: flex; color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums;
+}
+.account .stats { width: 54%; align-items: stretch }
+.account .stats span {
+  min-width: 0; flex: 1; text-align: center; padding: .45rem .25rem;
+  border-left: .07rem solid var(--edge); overflow-wrap: break-word;
+}
+[dir=rtl] .account .stats span { border-left: 0; border-right: .07rem solid var(--edge) }
+.account .stats .icon { color: var(--accent); width: 1.5rem; height: 1.5rem }
+.account .stats span:last-child .icon { color: var(--coral) }
+.account .stats b { display: block; color: var(--foam); font-size: 1.8rem; line-height: 1.3; margin: .25rem 0 }
+.account .months { width: 100%; margin-top: 1.2rem }
+.account .months span { min-width: 0; flex: 1; margin: 0 .3rem; text-align: center }
+.account .months em, .account .months i { display: block; height: .42rem; border-radius: .3rem }
+.account .months em { margin-bottom: .45rem; background: var(--surface); box-shadow: 0 0 0 .06rem var(--edge) }
+.account .months i { background: var(--accent) }
+.account .months span:last-child i { background: var(--coral) }
+.account [data-row=personal] > button, .account [data-row=account] > button {
+  flex: 1 1 auto; min-width: 0; align-self: stretch; padding: .65rem .5rem;
+  border-radius: .8rem; overflow-wrap: break-word;
+}
+.account [data-row=account] small { margin: 0 }
+.account [data-row=account] > button:last-child { margin-left: .6rem }
+[dir=rtl] .account .panel [data-row=account] > button:last-child { margin-right: .6rem; margin-left: 0 }
+.account [data-row=account] > button:last-child:not(:focus) { color: var(--coral) }
+[dir=rtl] .account [data-row=account] .icon { transform: scaleX(-1) }
+.account .scope { border-top: .08rem solid var(--edge); padding-top: 1rem; margin: .3rem 0 .85rem }
+.account .preferences section { padding: 1rem .85rem; border-radius: .85rem }
+.account .preferences section:focus-within { box-shadow: inset 0 0 0 .08rem var(--accent) }
+.account .preferences strong { overflow-wrap: break-word }
+.account .preferences output { color: var(--foam); overflow-wrap: break-word }
+.account [data-dirty=true] small { color: var(--coral); font-weight: 600 }
+.account .preferences button[aria-disabled=false]:not(:focus) { border-color: var(--accent); color: var(--accent) }
+.account .sessions .panel { border-radius: 1.3rem; border-color: var(--edge) }
+.account [data-row=avatars] button:focus { box-shadow: 0 0 0 .15rem var(--surface), 0 0 0 .39rem var(--accent) }

@@ -12,12 +12,23 @@ import { Appearance, Portrait } from './Appearance.tsx'
 import { Password } from './Password.tsx'
 import { useStatistics } from './Statistics.tsx'
 import { Guide } from './Guide.tsx'
+import { Icon } from '../Icon.tsx'
 
 interface Props extends IdentityProps {
   origin: string
   contrast: boolean
   toggle: () => void
   signOut: () => void
+}
+
+function draftBack(dirty: boolean, busy: { current: boolean }, discard: () => void) {
+  if (!dirty) return undefined
+  return (event: KeyboardEvent) => {
+    if (![27, 461, 10009].includes(remoteCode(event))) return
+    event.preventDefault()
+    event.stopPropagation()
+    if (!busy.current && !event.repeat) discard()
+  }
 }
 
 function Setting({ row, viewer, nav }: Pick<Props, 'viewer' | 'nav'> & { row: ReturnType<typeof controls>[number] }) {
@@ -49,14 +60,15 @@ function Setting({ row, viewer, nav }: Pick<Props, 'viewer' | 'nav'> & { row: Re
     } catch { set('failed') }
     finally { nav.busy.current = false }
   }
-  return <section>
+  const discard = () => { select(items.findIndex(item => item.value === pref.value)); set('idle') }
+  return <section data-dirty={dirty} onKeyDown={draftBack(dirty, nav.busy, discard)}>
     <div data-row={pref.key} aria-busy={status === 'busy'}>
       <strong>{row.title}
         <small aria-live="polite">{dirty ? l.pending : pref.source === 'default' ? l.standard : l.saved}</small>
       </strong>
       {volume && <button onClick={() => { change(-10) }}>−10</button>}
       <button aria-label={`${row.title} −`} onClick={() => { change(-1) }}>−</button>
-      <output>{choice?.name}</output>
+      <output dir="auto">{choice?.name}</output>
       <button aria-label={`${row.title} +`} onClick={() => { change(1) }}>+</button>
       {volume && <button onClick={() => { change(10) }}>+10</button>}
       <button aria-disabled={!dirty} onClick={() => {
@@ -88,7 +100,7 @@ function ProfileSettings({ viewer, nav }: Pick<Props, 'viewer' | 'nav'>) {
   const rows = controls(data)
   if (!rows.length) return <p>{s.unavailable}</p>
   return <>
-    <p>{l.note}</p>
+    <p class="scope">{l.note}</p>
     {['interface', 'playback', 'subtitles', 'home'].map(group => {
       const settings = rows.filter(row => row.pref.key.startsWith(`${group}.`))
       if (!settings.length) return null
@@ -143,13 +155,19 @@ export function Account(props: Props) {
     onMouseMove={() => { keyboard.current = false }}
     onMouseDown={() => { keyboard.current = false }}
     onFocusIn={event => { if (keyboard.current) reveal(event.currentTarget, event.target) }}>
+    <link rel="stylesheet" href="profile.css" />
     <div class="panel">
-      <header class="persona">
-        <Portrait profile={props.profile} />
-        <div><h2>{l.title} · {props.profile.display_name}</h2>
-          <small>{kind(props.profile.kind)}</small>
-          <small>Mariner {document.documentElement.dataset.version} · {origin}</small>
+      <header class="profile-banner">
+        <div class="persona">
+          <Portrait profile={props.profile} />
+          <div>
+            <small>{l.title}</small>
+            <h2 dir="auto">{props.profile.display_name}</h2>
+            <small>{kind(props.profile.kind)}</small>
+          </div>
         </div>
+        {stats.summary}
+        <small class="endpoint" dir="ltr">Mariner {document.documentElement.dataset.version} · {origin}</small>
       </header>
       <div data-row="personal">
         <Appearance {...props} />
@@ -159,7 +177,7 @@ export function Account(props: Props) {
         <Guide />
       </div>
       <div data-row="account">
-        <button onClick={nav.back}>{s.back}</button>
+        <button onClick={nav.back}><Icon name="back" /> {s.back}</button>
         <button onClick={toggle}>{contrast ? s.dark : s.contrast}<small>{l.current}</small></button>
         <Sessions viewer={props.viewer} />
         <Devices viewer={props.viewer} />
@@ -167,7 +185,6 @@ export function Account(props: Props) {
         <button onClick={() => { if (!nav.busy.current) signOut() }}>{s.signOut}</button>
       </div>
       <Identity {...props} editing={editing} close={() => { edit(false) }} />
-      {stats.summary}
       <ProfileSettings {...props} />
     </div>
   </div>

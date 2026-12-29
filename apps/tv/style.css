@@ -8,6 +8,8 @@
 @import './browse/rails.css';
 @import './browse/shelves.css';
 @import './rtl.css';
+@import './welcome.css';
+@import './reading.css';
 @font-face {
   font-family: Inter;
   src: url('./fonts/inter-latin.woff2') format('woff2');
@@ -44,15 +46,6 @@ button:focus, input:focus {
   box-shadow: 0 0 0 .11rem var(--surface), 0 0 0 .27rem var(--accent);
 }
 button:focus { background: var(--accent); color: #0b1220 }
-.welcome {
-  display: flex;
-  align-items: center;
-  padding: 6vh 8vw;
-  min-height: 100vh;
-  background: radial-gradient(ellipse at 87% 2%, #104647, #0b1828 48%, #101113 90%);
-}
-.welcome section { width: 32rem; max-width: 90% }
-.mark { width: 4.5rem }
 .exit-prompt {
   position: fixed; top: 0; bottom: 0; left: 0; right: 0; z-index: 100;
   display: flex; align-items: center; justify-content: center; background: rgba(3,8,15,.82);
@@ -74,16 +67,6 @@ button:focus { background: var(--accent); color: #0b1220 }
   --muted: white; --edge: white; --ink: white; --accent: #ffea46;
   --surface: black; --card: black; background: black;
 }
-.welcome header { flex: 1; padding-right: 3rem }
-.welcome form { width: 27rem; font-size: .92rem }
-.welcome [data-row=connect] button { margin-bottom: 1.2rem; width: 100%; border-color: var(--accent) }
-.welcome .pairing { position: relative; width: 100%; max-width: 100%; padding-right: 22rem }
-.pairing canvas { position: absolute; width: 18rem; height: 18rem; right: 0; top: 0; border-radius: .75rem }
-.pairing strong { display: block; text-align: left; overflow-wrap: break-word }
-.pairing .code { color: var(--accent); font-size: 2.8rem; letter-spacing: .12em; font-weight: bold; margin-top: 1rem }
-.pairing [role=timer] { color: var(--muted); margin-bottom: 1.4rem }
-.welcome label { display: block; margin-bottom: .95rem }
-.welcome input:not([type=checkbox]) { display: block; width: 100%; margin-top: .32rem }
 input[type=checkbox] { width: 1.05rem; height: 1.05rem; vertical-align: middle }
 aside, [role=alert] { font-size: .86rem; color: #ffccad; margin: 0 0 .8rem }
 button:disabled { opacity: .7 }

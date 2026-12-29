@@ -3,9 +3,6 @@
   background: rgba(0,0,0,.76); padding: 6vh 6vw; overflow-y: auto; overscroll-behavior: contain;
 }
 .account .panel { background: var(--surface); padding: 1.8rem; border-radius: 1rem; border: .08rem solid var(--edge) }
-.account .stats { display: flex; margin-top: .75rem; font-size: .9rem; color: var(--muted) }
-.account .stats span { flex: 1; background: var(--card); padding: .5rem 1rem; margin: 0 .25rem; border-radius: .6rem }
-.account .stats b { display: block; font-size: 1.3rem; color: var(--foam) }
 .account [data-row=name] { margin: .8rem 0 }
 .account [data-row=name] input { margin: 0 .8rem; width: 20rem }
 .account [data-row] { display: flex; align-items: center }
@@ -31,12 +28,13 @@
 .account .sessions { background: transparent; color: var(--ink); width: 78vw; max-height: 82vh; border: 0 }
 .account .sessions::backdrop { background: rgba(3,8,15,.88) }
 .account .sessions [data-row=sessions] { margin-bottom: 1.1rem }
-.account .persona { display: flex; align-items: center; margin-bottom: 1.3rem }
+.account .persona { display: flex; align-items: center }
 .account .persona h2 { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .account .persona div, .account strong { min-width: 0 }
 .account .persona b {
-  display: block; flex: none; width: 3.6rem; line-height: 3.6rem; border-radius: 50%; text-align: center;
-  margin: 0 1rem 0 0; color: var(--accent); background: var(--card); border: .09rem solid var(--accent); font-size: 1.35rem;
+  display: block; flex: none; width: 6.8rem; height: 6.8rem; line-height: 6.5rem; border-radius: 50%; text-align: center;
+  margin: 0 1rem 0 0; color: var(--accent); background: var(--card); border: .15rem solid var(--accent); font-size: 2rem;
+  overflow: hidden;
 }
 [dir=rtl] .account .persona b { margin: 0 0 0 1rem }
 .account .sessions h2 { margin: 0 0 1.2rem }
@@ -48,7 +46,6 @@
 .account section:focus-within output { color: var(--accent); font-weight: 600 }
 .account [data-row=personal] { margin-bottom: .95rem }
 .account [data-row=personal] button { padding: .65rem .85rem; font-size: .9rem }
-.account .persona b { height: 3.6rem; overflow: hidden }
 .account .persona img, .account [data-row=avatars] img { display: block; width: 100%; height: 100%; object-fit: cover }
 .account [data-row=appearance] {
   position: sticky; top: 0; background: var(--surface); padding: .65rem 0; z-index: 1;
@@ -74,16 +71,6 @@
 .account [data-row=themes] button[aria-pressed=true]::before { content: '✓ ' }
 .account .password label { margin-bottom: 1rem; justify-content: space-between }
 .account .password input { width: 54% }
-.account .months { display: flex; margin-top: .65rem; font-size: .84rem; color: var(--muted) }
-.account .months span { flex: 1; margin: 0 .45rem }
-.account .months i { display: block; margin-top: .35rem; height: .32rem; background: var(--accent); border-radius: .2rem }
-.reading .browse .tile b, .reading .summary p, .reading .account p, .reading .account strong { font-size: 1.1rem }
-.reading .browse .tile small, .reading .summary small, .reading .summary strong, .reading .account small {
-  font-size: .99rem; color: var(--foam);
-}
-.reading .rail:not(.wide) .tile:focus small { color: inherit }
-.reading .wide .tile b { bottom: 2.45rem }
-.reading .hero .summary p { -webkit-line-clamp: 2 }
 .account .guide h2 { font-size: 1.15rem; color: var(--accent) }
 .account .guide p { margin: .25rem 0 .6rem }
 .account .guide button[aria-pressed=true]:not(:focus) { color: var(--accent) }

@@ -1,0 +1,7 @@
+.reading .browse .rail .tile b, .reading .summary p, .reading .account p, .reading .account strong { font-size: 1.16rem }
+.reading .browse .rail .tile small, .reading .summary small, .reading .summary strong, .reading .account small {
+  font-size: .99rem; color: var(--foam);
+}
+.reading .browse .rail:not(.wide) .tile:focus small { color: inherit }
+.reading .wide .tile b { bottom: 2.45rem }
+.reading .hero .summary p { -webkit-line-clamp: 2 }
