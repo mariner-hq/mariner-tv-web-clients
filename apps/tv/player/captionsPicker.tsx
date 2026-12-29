@@ -13,12 +13,16 @@ interface Props {
   video: HTMLVideoElement
   pin: (open: boolean) => void
   select: (index: number) => void
+  delay: number
+  adjust: (value: number) => void
 }
 
 const text = localized('captions', {
+  timing: 'Retardo (s)', style: 'Estilo', styles: ['Original', 'Blanco', 'Amarillo'],
   size: 'Tamaño del texto', sizes: ['Pequeño', 'Normal', 'Grande'], forced: 'Forzados',
   preview: 'Vista previa', bitmap: 'Incrustados',
 }, {
+  timing: 'Delay (s)', style: 'Style', styles: ['Original', 'White', 'Yellow'],
   size: 'Text size', sizes: ['Small', 'Medium', 'Large'], forced: 'Forced',
   preview: 'Subtitle preview', bitmap: 'Burned in',
 })
@@ -31,13 +35,35 @@ function label(track: Tracks[number]) {
     .filter(Boolean).join(' · ') || track.format.toUpperCase()
 }
 
-function Size({ size, setSize }: { size: number; setSize: (value: number) => void }) {
+function useAppearance(video: HTMLVideoElement) {
+  const [size, setSize] = useState(1)
+  const [style, setStyle] = useState(0)
+  useLayoutEffect(() => {
+    video.dataset.captionSize = String(size)
+    video.dataset.captionStyle = String(style)
+    return () => { delete video.dataset.captionSize; delete video.dataset.captionStyle }
+  }, [video, size, style])
+  return { size, setSize, style, setStyle }
+}
+
+function Appearance({ size, setSize, style, setStyle, delay, adjust }: ReturnType<typeof useAppearance> & Pick<Props, 'delay' | 'adjust'>) {
   return <>
-    <div class="caption-preview" data-caption-size={size} aria-hidden="true">{text.preview}</div>
+    <div class="caption-preview" data-caption-size={size} data-caption-style={style} aria-hidden="true">{text.preview}</div>
     <h3>{text.size}</h3>
     <div data-row="sizes" role="group" aria-label={text.size}>
       {text.sizes.map((name, i) => <Choice key={name} selected={i === size}
         action={() => { setSize(i) }}>{name}</Choice>)}
+    </div>
+    <h3>{text.style}</h3>
+    <div data-row="sizes" role="group" aria-label={text.style}>
+      {text.styles.map((name, i) => <Choice key={name} selected={i === style}
+        action={() => { setStyle(i) }}>{name}</Choice>)}
+    </div>
+    <h3>{text.timing} · <output aria-live="polite" dir="ltr">{delay.toFixed(2)}</output></h3>
+    <div data-row="sizes" role="group" aria-label={text.timing} dir="ltr">
+      <button onClick={() => { adjust(Math.max(-10, delay - .25)) }}>−0.25</button>
+      <button onClick={() => { adjust(0) }}>0</button>
+      <button onClick={() => { adjust(Math.min(10, delay + .25)) }}>+0.25</button>
     </div>
   </>
 }
@@ -59,18 +85,14 @@ function Choices({ tracks, index, failed, select }: Props) {
 
 export function CaptionPicker(props: Props) {
   const { tracks, index, failed, pin, video } = props
-  const [size, setSize] = useState(1)
-  useLayoutEffect(() => {
-    video.dataset.captionSize = String(size)
-    return () => { delete video.dataset.captionSize }
-  }, [video, size])
+  const appearance = useAppearance(video)
   const selected = tracks[index]
   const name = failed ? s.captionFailed : `${s.captions}: ${selected ? label(selected) : s.off}`
   return <Drawer title={s.captions} label={name} pin={pin} icon="captions">
     {dismiss => <>
-      {(!selected || selected.servable) && <Size size={size} setSize={setSize} />}
       {failed && <p role="alert">{s.captionFailed}</p>}
       <Choices {...props} select={next => { props.select(next); dismiss() }} />
+      {(!selected || selected.servable) && <Appearance {...appearance} delay={props.delay} adjust={props.adjust} />}
     </>}
   </Drawer>
 }

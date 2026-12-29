@@ -17,3 +17,6 @@
 .player video[data-caption-size="2"]::cue { font-size: 1.85rem }
 .caption-preview[data-caption-size="0"] { font-size: 1.1rem }
 .caption-preview[data-caption-size="2"] { font-size: 1.85rem }
+.player video[data-caption-style="1"]::cue { background: black; color: white }
+.player video[data-caption-style="2"]::cue { background: black; color: #ffe35a }
+.caption-preview[data-caption-style="2"] { color: #ffe35a }

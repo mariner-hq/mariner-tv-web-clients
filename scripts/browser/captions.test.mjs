@@ -103,6 +103,31 @@ await test('subtitle size previews locally; Back restores focus and tracks can b
   assert.equal(await page.locator('video track').count(), 0)
 })
 
+await test('subtitle timing adjusts the original cue without another stream or subtitle request', async t => {
+  const { page, picker, item } = await pausedPlayer(t)
+  const requests = []
+  page.on('request', request => {
+    if (request.url().startsWith(`${item}/`)) requests.push(request.url())
+  })
+  await picker.getByText('English · SDH').click()
+  const cueAt = seconds => page.waitForFunction(value => {
+    const track = globalThis.document.querySelector('video track')?.track
+    return track?.mode === 'showing' && track.cues[0]?.startTime === value
+  }, seconds)
+  await cueAt(0)
+  await page.getByText('Subtitles: English · SDH').click()
+  await picker.getByText('Yellow').click()
+  await picker.getByText('+0.25').click()
+  await cueAt(.25)
+  await picker.getByText('+0.25').click()
+  await cueAt(.5)
+  await picker.getByText('0', { exact: true }).click()
+  await cueAt(0)
+  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('video').getAttribute('data-caption-style'), '2')
+  assert.deepEqual(requests.filter(url => /\/hls\?|\/subtitles\//.test(url)), [`${item}/subtitles/cc`])
+})
+
 await test('a failed subtitle can be retried without restarting playback', async t => {
   const { page, picker, item } = await pausedPlayer(t)
   await page.route(`${item}/subtitles/es`, route => route.fulfill({

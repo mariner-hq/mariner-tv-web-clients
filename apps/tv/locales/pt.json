@@ -249,6 +249,7 @@
     "forward": "Avançar 10 segundos"
   },
   "captions": {
+    "timing": "Atraso (s)", "style": "Estilo", "styles": ["Original", "Branco", "Amarelo"],
     "size": "Tamanho do texto",
     "sizes": ["Pequeno", "Médio", "Grande"],
     "forced": "Forçadas",

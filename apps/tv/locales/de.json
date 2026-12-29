@@ -249,6 +249,7 @@
     "forward": "10 Sekunden vor"
   },
   "captions": {
+    "timing": "Verzögerung (s)", "style": "Stil", "styles": ["Original", "Weiß", "Gelb"],
     "size": "Textgröße",
     "sizes": [
       "Klein",

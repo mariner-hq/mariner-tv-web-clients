@@ -249,6 +249,7 @@
     "forward": "Avancer de 10 secondes"
   },
   "captions": {
+    "timing": "Décalage (s)", "style": "Style", "styles": ["Original", "Blanc", "Jaune"],
     "size": "Taille du texte",
     "sizes": [
       "Petit",
