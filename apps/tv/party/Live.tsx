@@ -1,11 +1,11 @@
-import { useLayoutEffect, useMemo, useState } from 'preact/hooks'
+import { useLayoutEffect, useState } from 'preact/hooks'
 import type { Control, Parties, Room, Timeline } from '../api/party.ts'
 import type { Playback } from '../api/playback.ts'
 import { Chat } from './Chat.tsx'
 import { Timeline as Scrubber, Transport } from '../player/Transport.tsx'
 import { Captions } from '../player/Captions.tsx'
 import { labels as controlsText } from '../player/strings.ts'
-import { attachParty } from '../player/hls.ts'
+import { useStream } from './stream.ts'
 import { mediaKeys, remoteCode } from '../remote.ts'
 import { strings as s } from '../strings.ts'
 import { labels } from './labels.ts'
@@ -18,48 +18,6 @@ interface Props {
   offline: boolean
   close: () => void
   contrast: boolean
-}
-
-function useStream({ media, timeline, room, offline }: Props) {
-  const [video, bind] = useState<HTMLVideoElement | null>(null)
-  const [failed, fail] = useState(false)
-  const [attempt, retry] = useState(0)
-  const session = timeline.session
-  const anchor = session?.session_start_seconds ?? 0
-  const received = useMemo(() => performance.now(), [timeline])
-  const position = () => timeline.position_seconds + (timeline.playing ? (performance.now() - received) / 1000 : 0)
-  useLayoutEffect(() => {
-    if (!session || !video) return
-    fail(false)
-    return attachParty(media, video, {
-      session_id: session.session_id, start_seconds: anchor, duration_seconds: room.duration_seconds,
-      master_playlist_url: `/api/v1/hls/${session.session_id}/master.m3u8`,
-    }, Math.max(0, position() - anchor), () => { fail(true) })
-  }, [media, video, session?.session_id, anchor, attempt])
-  useLayoutEffect(() => {
-    if (!video) return
-    let active = true
-    const sync = () => {
-      if (document.hidden || offline || failed) {
-        video.pause()
-        return
-      }
-      if (!video.readyState) return
-      const target = Math.max(0, position() - anchor)
-      if (Math.abs(video.currentTime - target) > (timeline.playing ? 2.5 : 0.05)) video.currentTime = target
-      if (!timeline.playing) video.pause()
-      else if (video.paused && !video.ended) void video.play().catch(() => { if (active) fail(true) })
-    }
-    sync()
-    video.addEventListener('canplay', sync)
-    document.addEventListener('visibilitychange', sync)
-    return () => {
-      active = false
-      video.removeEventListener('canplay', sync)
-      document.removeEventListener('visibilitychange', sync)
-    }
-  }, [video, timeline, failed, offline])
-  return { video, anchor, bind, failed, position, retry: () => { retry(attempt + 1) } }
 }
 
 function useRemote(props: Props, position: () => number, pinned: boolean) {

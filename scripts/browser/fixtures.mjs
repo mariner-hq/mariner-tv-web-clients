@@ -31,9 +31,9 @@ export async function signIn(page, address = server) {
   await page.getByRole('button', { name: 'Sign in' }).click()
 }
 
-export async function withSession(page, platform = 'browser') {
-  await page.route(`${server}/api/v1/auth/login`, route => route.fulfill({ json: { user: user(), token: 'test-token' } }))
-  await page.route(`${server}/api/v1/auth/me`, route => route.fulfill({ json: user() }))
+export async function withSession(page, platform = 'browser', viewer = user()) {
+  await page.route(`${server}/api/v1/auth/login`, route => route.fulfill({ json: { user: viewer, token: 'test-token' } }))
+  await page.route(`${server}/api/v1/auth/me`, route => route.fulfill({ json: viewer }))
   await page.route(`${server}/api/v1/auth/logout`, route => route.fulfill({ json: { status: 'logged_out' } }))
   await page.goto(packaged(platform))
   await signIn(page)

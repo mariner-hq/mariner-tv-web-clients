@@ -9,7 +9,7 @@ interface Choice { id: string; label: string; kind: 'show' | 'season' | 'item' }
 interface Query { parent?: Choice | undefined; term: string; offset: number; focus?: string }
 interface Results { choices: Choice[]; total: number; limit: number }
 export interface Sources { catalog: Catalog; discovery: Discovery }
-interface Props extends Sources { create: (id: string) => void; close: () => void }
+interface Props extends Sources { create: (id: string) => void; close: () => void; cancel: () => void }
 
 async function load({ catalog, discovery }: Sources, { parent, term, offset }: Query): Promise<Results> {
   const choices: Choice[] = []
@@ -97,6 +97,7 @@ export function Picker(props: Props) {
   const { results, failed, loading } = useResults(props, query)
   const { parent, term, offset } = query
   function back() {
+    props.cancel()
     const previous = stack.current.pop()
     if (previous) open(previous)
     else props.close()

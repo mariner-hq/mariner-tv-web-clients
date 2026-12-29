@@ -5,12 +5,11 @@ import { strings as s } from '../strings.ts'
 import { labels } from './labels.ts'
 import { social } from './social.ts'
 import { Icon } from '../Icon.tsx'
-import { focusControl } from '../remote.ts'
-import { together } from './title.ts'
+import { Directory } from './Directory.tsx'
 import { useRoom } from './events.ts'
 import { Live } from './Live.tsx'
-import { Picker, type Sources } from './Picker.tsx'
-import { feedback, supported, unsupported } from './feedback.ts'
+import type { Sources } from './Picker.tsx'
+import { feedback } from './feedback.ts'
 
 interface Props extends Sources {
   media: Playback
@@ -20,72 +19,6 @@ interface Props extends Sources {
   contrast: boolean
 }
 interface Member extends Props { api: Parties; initial: Room }
-type List = Awaited<ReturnType<Parties['list']>>
-
-function useDirectory(api: Parties) {
-  const [rooms, show] = useState<List>()
-  const [error, fail] = useState('')
-  const [attempt, retry] = useState(0)
-  useLayoutEffect(() => {
-    let active = true
-    if (!supported()) { fail(unsupported()); return }
-    fail('')
-    void api.list().then(rows => { if (active) show(rows) }, (cause: unknown) => { if (active) fail(feedback(cause, true)) })
-    return () => { active = false }
-  }, [api, attempt])
-  return { rooms, error, refresh: () => { retry(attempt + 1) } }
-}
-
-interface DirectoryProps extends Props {
-  api: Parties; enter: (request: Promise<Room>) => void; busy: boolean; message: string
-}
-
-function DirectoryStatus({ error, matches }: { error: string; matches: List | undefined }) {
-  if (error) return <p role="alert">{error}</p>
-  if (!matches) return <p>{s.loading}</p>
-  return matches.length ? null : <p>{labels().empty}</p>
-}
-
-function Directory(props: DirectoryProps) {
-  const { api, item, close, enter, contrast, busy, message } = props
-  const { rooms, error, refresh } = useDirectory(api)
-  const [picking, pick] = useState(false)
-  const matches = rooms?.filter(room => !item || room.item_id === item)
-  const l = labels()
-  useLayoutEffect(() => {
-    if (picking) return
-    const active = document.activeElement
-    if (active?.closest('.party') && !active.closest('[data-row=manage]')) return
-    focusControl(document.querySelector<HTMLButtonElement>('.party button:enabled'))
-  }, [rooms, error, picking, busy])
-  const create = (id: string) => { if (!busy) enter(api.create(id)) }
-  const status = busy ? <p class="party-notice" role="status">{s.working}</p> :
-    message && <p class="party-notice" role="alert">{message}</p>
-  const style = contrast ? 'browse party contrast' : 'browse party'
-  if (picking) return <main class={style}>
-    {status}
-    <Picker catalog={props.catalog} discovery={props.discovery} create={create} close={() => { pick(false) }} />
-  </main>
-  return <main class={style}>
-    <h1>{together()}</h1>
-    {status}
-    <div data-row="create"><button disabled={!rooms || !!error || busy}
-      onClick={() => { if (item) create(item); else pick(true) }}><Icon name="add" /> {l.create}</button></div>
-    {matches?.map(room => <div data-row="join" key={room.id}>
-      <button disabled={!!error || busy} onClick={() => { enter(api.join(room.id)) }}>
-        <strong>{l.join}</strong>
-        <span><bdi>{room.item_title}</bdi><small><bdi>{room.created_by_name}</bdi></small></span>
-        <em>{room.state === 'live' ? l.live : l.lobby}</em>
-        <Icon name="profile" /> {room.seat_count}
-      </button>
-    </div>)}
-    <DirectoryStatus error={error} matches={matches} />
-    <div data-row="manage">
-      <button onClick={refresh}>{error ? s.retry : s.refresh}</button>
-      <button onClick={close}>{s.back}</button>
-    </div>
-  </main>
-}
 
 function readiness(room: Room, viewer: string) {
   const present = room.seats.filter(seat => seat.connected || seat.user_id === viewer)
@@ -169,25 +102,35 @@ export function Party(props: Props) {
   const [room, join] = useState<Room>()
   const [pending, wait] = useState(false)
   const [failed, fail] = useState('')
-  const active = useRef(true)
+  const joining = useRef<Promise<Room>>()
   const seat = useRef<string>()
   function leave(id: string) { void api.leave(id).catch(() => undefined) }
   useLayoutEffect(() => () => {
-    active.current = false
+    joining.current = undefined
     if (seat.current) leave(seat.current)
   }, [api])
+  function cancel() {
+    joining.current = undefined
+    wait(false)
+    fail('')
+  }
   function enter(request: Promise<Room>) {
+    joining.current = request
     wait(true)
     fail('')
     void request.then(result => {
-      if (!active.current) {
+      if (joining.current !== request) {
         leave(result.id)
         return
       }
       seat.current = result.id
       join(result)
-    }, (error: unknown) => { wait(false); fail(feedback(error)) })
+    }, (error: unknown) => {
+      if (joining.current !== request) return
+      wait(false)
+      fail(feedback(error))
+    })
   }
   if (room) return <Seat {...props} api={api} initial={room} />
-  return <Directory {...props} api={api} enter={enter} busy={pending} message={failed} />
+  return <Directory {...props} api={api} enter={enter} cancel={cancel} busy={pending} message={failed} />
 }

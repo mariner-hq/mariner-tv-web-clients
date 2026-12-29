@@ -87,9 +87,12 @@ export function useRoom(api: Parties, initial: Room, viewer: string) {
   const [offline, disconnect] = useState(true)
   const [unavailable, block] = useState(false)
   useLayoutEffect(() => subscribe(api, initial.id, viewer, current, set, disconnect, () => { block(true) }), [api, initial, viewer])
-  // A delayed lobby response must never rewind a live or ended room.
+  // The caller captured this render's room before sending Ready or Start.
   function applyLobby(next: Room) {
-    if (current.current?.state === 'lobby') set(next)
+    const latest = current.current
+    if (latest?.state !== 'lobby') return
+    if (latest === room || next.state === 'live') set(next)
+    else if (latest.seats === room?.seats) set({ ...latest, seats: next.seats })
   }
   return { room, set: applyLobby, offline, unavailable }
 }

@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { hold, join, root, setup, timeline } from './party.mjs'
+
+await test('playing video catches up after a clock gap without another room event', async t => {
+  const { page, detail } = await setup(t)
+  detail.state = 'live'
+  detail.transport = timeline(true)
+  await join(page)
+  await page.waitForFunction(() => globalThis.document.querySelector('video')?.currentTime > 0)
+  await page.evaluate(() => {
+    globalThis.document.querySelector('video').playbackRate = 0
+    const now = globalThis.performance.now.bind(globalThis.performance)
+    globalThis.performance.now = () => now() + 3000
+  })
+  await page.waitForFunction(() => globalThis.document.querySelector('video').currentTime >= 3)
+})
+
+await test('a late Ready reply cannot evict a new participant', async t => {
+  const { page, detail } = await setup(t)
+  const pending = await hold(page, `${root}/group/ready`)
+  await join(page)
+  await page.getByRole('button', { name: 'Ready' }).click()
+  const route = await pending()
+  detail.seats[0].ready = true
+  const seats = [...detail.seats, { user_id: 'friend', display_name: 'Alex', ready: true, connected: true }]
+  await page.evaluate(seats => globalThis.emit({ event: 'party.updated', state: 'lobby', seats }), seats)
+  await page.getByText('Alex · Ready').waitFor()
+  await route.fulfill({ json: detail })
+  await page.getByRole('status').filter({ hasNotText: /Ready/ }).waitFor({ state: 'hidden' })
+  assert.ok(await page.getByText('Start', { exact: true }).isEnabled())
+})
+
+await test('Back during a slow join releases the late seat and keeps focus outside the room', async t => {
+  const { page, detail } = await setup(t)
+  const pending = await hold(page, `${root}/group/join`)
+  await join(page)
+  const route = await pending()
+  await page.keyboard.press('Escape')
+  await page.locator('[data-key=party]:focus').waitFor()
+  const left = page.waitForRequest(`${root}/group/leave`)
+  await route.fulfill({ json: detail })
+  await left
+  assert.equal(await page.evaluate(() => typeof globalThis.emit), 'undefined')
+})
+
+await test('Back during a slow reconnect cancels the new reader and leaves once', async t => {
+  const { page, detail, log } = await setup(t)
+  detail.state = 'live'
+  detail.transport = timeline(true)
+  const actions = []
+  page.on('request', request => {
+    if (request.method() === 'POST' && request.url().startsWith(root)) actions.push(request.url())
+  })
+  await join(page)
+  await page.waitForFunction(() => globalThis.document.querySelector('video')?.currentTime > 0)
+  const snapshot = await hold(page, `${root}/group`)
+  await page.evaluate(() => globalThis.drop())
+  await page.getByText('Reconnecting…').waitFor()
+  const route = await snapshot()
+  assert.ok(await page.locator('video').evaluate(video => video.paused))
+  await page.getByRole('button', { name: 'Pause', exact: true }).click()
+  const left = page.waitForRequest(`${root}/group/leave`)
+  await page.keyboard.press('Escape')
+  await left
+  await page.locator('[data-key=party]:focus').waitFor()
+  assert.ok(await page.evaluate(() => globalThis.cancelled))
+  await route.fulfill({ json: detail })
+  assert.equal(await page.locator('video').count(), 0)
+  assert.deepEqual(actions, [`${root}/group/join`, `${root}/group/leave`])
+  assert.deepEqual(log, { starts: [], stops: [], saves: [] })
+})
+
+await test('a paused room corrects local clock drift without sending a seek', async t => {
+  const { page, detail } = await setup(t)
+  detail.state = 'live'
+  detail.transport = timeline(false, 42)
+  const controls = []
+  page.on('request', request => {
+    if (request.url().endsWith('/control')) controls.push(request.url())
+  })
+  await join(page)
+  const video = page.locator('video')
+  await page.waitForFunction(() => globalThis.document.querySelector('video')?.currentTime > 1)
+  await video.evaluate(node => { node.currentTime = 0 })
+  await page.waitForFunction(() => globalThis.document.querySelector('video').currentTime > 1)
+  assert.deepEqual(controls, [])
+})
