@@ -6,6 +6,7 @@
 @import './player/captions.css';
 @import './browse/hero.css';
 @import './browse/rails.css';
+@import './browse/shelves.css';
 @import './rtl.css';
 @font-face {
   font-family: Inter;
@@ -64,9 +65,9 @@ button:focus { background: var(--accent); color: #0b1220 }
 .exit-prompt h2 { margin: .6rem 0 1.6rem }
 .exit-prompt button { min-width: 8rem }
 .browse {
-  --surface: #090f17; --card: #17212f; --edge: #3e4c60; --muted: #bec9d9;
+  --surface: #090e1b; --card: #19233b; --edge: #394661; --muted: #c4cfea; --accent: #53efd0;
   min-height: 100vh; padding: 4.7vh 5vw 8vh; overflow-wrap: break-word;
-  background: radial-gradient(ellipse at 70% 0, #122737, transparent 70%) no-repeat var(--surface);
+  background: radial-gradient(ellipse at 70% 0, #1d2852, transparent 70%) no-repeat var(--surface);
   background-size: 100% 65vh;
 }
 .contrast {

@@ -4,6 +4,7 @@ import { focusControl, remoteCode } from '../remote.ts'
 import { strings as s } from '../strings.ts'
 import { Icon } from '../Icon.tsx'
 import { Choices, Directory, Year } from './Choices.tsx'
+import { Shortcuts } from './Shortcuts.tsx'
 import { labels as l } from './labels.ts'
 
 interface Props {
@@ -16,6 +17,17 @@ interface Props {
 
 const fields = ['sort', 'genre', 'year', 'watched', 'person', 'kind'] as const
 type Field = typeof fields[number]
+
+function favoriteFilter(filters: Filters) {
+  const next = { ...filters }
+  if (filters.favorites) delete next.favorites
+  else next.favorites = true
+  return next
+}
+
+function needsHint(libraryId: string | undefined, filters: Filters) {
+  return !libraryId && Object.keys(filters).some(key => key !== 'kind')
+}
 
 function label(field: Field, filters: Filters) {
   if (filters[field] === undefined) return l[field]
@@ -54,6 +66,7 @@ export function Discover({ api, libraryId, term, filters = {}, apply }: Props) {
   const [text, setText] = useState(term)
   const [field, setField] = useState<Field>()
   const trigger = useRef<HTMLButtonElement>()
+  const active = !!term || !!Object.keys(filters).length
   function close() {
     setField(undefined)
     focusControl(trigger.current)
@@ -64,12 +77,6 @@ export function Discover({ api, libraryId, term, filters = {}, apply }: Props) {
     close()
     if (previous === undefined && !Object.keys(value).length) return
     apply(text.trim(), { ...next, ...value })
-  }
-  function favorites() {
-    const next = { ...filters }
-    if (filters.favorites) delete next.favorites
-    else next.favorites = true
-    apply(text.trim(), next)
   }
   return <div class="discovery" onKeyDown={event => {
     if (!field || ![27, 461, 10009].includes(remoteCode(event))) return
@@ -91,11 +98,14 @@ export function Discover({ api, libraryId, term, filters = {}, apply }: Props) {
           onClick={event => {
             trigger.current = event.currentTarget
             setField(key === field ? undefined : key)
-          }}>{label(key, filters)}<Icon name="chevronDown" /></button>)}
-      <button data-key="favorites" aria-pressed={!!filters.favorites} onClick={favorites}><Icon name="favorites" />{l.favorites}</button>
-      {(!!Object.keys(filters).length || !!term) && <button data-key="clear" onClick={() => { apply('', {}) }}>{l.clear}</button>}
+          }}>{filters[key] !== undefined && <Icon name="check" />}
+          <span>{label(key, filters)}</span><Icon name="chevronDown" /></button>)}
+      <button data-key="favorites" aria-pressed={!!filters.favorites}
+        onClick={() => { apply(text.trim(), favoriteFilter(filters)) }}><Icon name="favorites" /><span>{l.favorites}</span></button>
+      {active && <button data-key="clear" onClick={() => { apply('', {}) }}><Icon name="restart" />{l.clear}</button>}
     </div>
     {field && <Panel key={field} api={api} field={field} filters={filters} select={select} />}
-    {!libraryId && Object.keys(filters).some(key => key !== 'kind') && <p>{l.hint}</p>}
+    {!libraryId && !active && !field && <Shortcuts select={next => { apply(text.trim(), next) }} />}
+    {needsHint(libraryId, filters) && <p>{l.hint}</p>}
   </div>
 }

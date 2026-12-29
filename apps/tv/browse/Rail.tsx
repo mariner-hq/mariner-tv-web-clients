@@ -56,7 +56,7 @@ export function Rail({ row, nav, preview }: Props) {
     setOffset(first + delta)
   }
   const cast = row.id === 'cast' && row.cards.length > limit
-  return <section>
+  return <section class="shelf">
     {row.title && <h2>{row.title}{cast && [' · ', first + 1, '–', Math.min(first + limit, row.cards.length), ' / ', row.cards.length]}</h2>}
     <div ref={rail} class={row.wide ? 'rail wide' : 'rail'} data-row={row.id} onKeyDown={cast ? crossPage : undefined}>
       {first > 0 && <button class="step" onClick={() => { move(-limit) }}>{s.earlier}</button>}
@@ -66,6 +66,7 @@ export function Rail({ row, nav, preview }: Props) {
           onClick={() => { nav.open(card) }}>
           {card.favorite && <span class="heart" aria-label={s.favorites}><Icon name="favorites" /></span>}
           {poster(card, !!row.wide)}
+          {row.wide && !card.unavailable && <span class="tile-play"><Icon name="play" /></span>}
           {!!card.fraction && <progress value={card.fraction} max={1} />}
           <b dir="auto">{card.title}</b>{card.caption && <small>{card.caption}</small>}
         </button>)}

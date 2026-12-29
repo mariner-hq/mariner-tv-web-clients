@@ -1,0 +1,44 @@
+.browse:not(.contrast) .hero .backdrop.missing {
+  content: url("./port.svg"); opacity: 1; background: none; padding: 0;
+  object-fit: cover; object-position: 70% 52%;
+}
+[dir=rtl] .browse:not(.contrast) .hero .backdrop.missing { transform: scaleX(-1); padding: 0 }
+.hero:not(.detail) .summary h1:not(.long) { font-size: 2.95rem; letter-spacing: -.04em }
+.hero:not(.detail) .eyebrow { letter-spacing: .14em; color: var(--accent) }
+.hero:not(.detail) .summary progress { height: .32rem; margin-top: .5rem }
+.hero:not(.detail) .summary .play { min-width: 7rem }
+.shelf h2 { font-size: 1.24rem; letter-spacing: -.025em }
+.shelf h2::before {
+  display: inline-block; content: ""; height: .85em; width: .18rem; border-radius: .2rem;
+  background: var(--accent); margin-inline-end: .58rem; vertical-align: -.02em;
+}
+.shelf .tile { border-radius: .82rem }
+.shelf .tile:not(:focus) b { color: var(--foam) }
+.shelf .wide .tile b { font-size: 1.05rem; font-weight: 650 }
+.shelf .wide .tile progress { bottom: .48rem; height: .28rem }
+.shelf .wide .tile:focus progress::-webkit-progress-value { background: var(--accent) }
+.shelf .wide .tile progress::-webkit-progress-bar { background: #636a7c }
+.tile-play {
+  display: flex; align-items: center; justify-content: center; width: 1.85rem; height: 1.85rem;
+  position: absolute; top: .65rem; left: .72rem; color: white; z-index: 1;
+  border-radius: 50%; background: rgba(5,12,25,.82); border: .07rem solid rgba(255,255,255,.62);
+}
+[dir=rtl] .tile-play { left: auto; right: .72rem }
+.tile-play .icon { width: .94rem; fill: currentColor }
+.tile:focus .tile-play { background: var(--accent); color: #090e1b; border-color: transparent }
+.shelf .tile[data-kind=library] { padding: .8rem; min-height: 8.25rem }
+.shelf .tile[data-kind=library]:not(:focus) { background: linear-gradient(130deg,#204251,#142037) }
+.shelf .tile[data-kind=library]:nth-child(3n+2):not(:focus) { background: linear-gradient(130deg,#4b386b,#1a2345) }
+.shelf .tile[data-kind=library]:nth-child(3n):not(:focus) { background: linear-gradient(130deg,#683753,#25203d) }
+.shelf .tile[data-kind=library] > .icon { margin-bottom: 1rem }
+.tile[data-kind=library]::after {
+  content: ""; position: absolute; width: 6rem; height: 6rem; border-radius: 50%;
+  top: -1.5rem; right: -1.5rem; border: 1.25rem solid rgba(240,249,255,.07);
+}
+[dir=rtl] .tile[data-kind=library]::after { left: -1.5rem; right: auto }
+.shelf .tile[data-kind=library] b { font-size: 1.12rem }
+.shelf .tile[data-kind=library] small { margin-bottom: .15rem }
+.browse.contrast .shelf .tile:not(:focus) { background: black }
+.browse [data-page=libraries] h1 { margin: 1.85rem 0 1.2rem }
+.browse nav [aria-current=page]:not(:focus) { color: var(--accent); background: rgba(83,239,208,.12) }
+[dir=rtl] .hero:not(.detail) .summary h1:not(.long), [dir=rtl] .hero:not(.detail) .eyebrow { letter-spacing: normal }

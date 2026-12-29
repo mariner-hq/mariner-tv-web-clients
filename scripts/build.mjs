@@ -29,6 +29,7 @@ for (const platform of ['browser', 'webos', 'tizen']) {
   await cp('platforms/qr-license.txt', `${dir}/qr-license.txt`)
   await cp('.github/assets/logo.svg', `${dir}/logo.svg`)
   await cp('apps/tv/party/cinema.svg', `${dir}/cinema.svg`)
+  await cp('apps/tv/port.svg', `${dir}/port.svg`)
   await writeFile(`${dir}/index.html`, `<!doctype html>
 <html lang="en" data-platform="${platform}" data-version="${version}">
 <head><meta charset="utf-8"><title>Mariner</title>
@@ -38,7 +39,7 @@ for (const platform of ['browser', 'webos', 'tizen']) {
 <script defer src="main.js"></script></head><body></body></html>`)
   const options = {
     bundle: true, outdir: dir,
-    minify: true, charset: 'utf8', target: 'chrome53', external: ['./fonts/*', './logo.svg'],
+    minify: true, charset: 'utf8', target: 'chrome53', external: ['./fonts/*', './logo.svg', './port.svg'],
     tsconfigRaw: { compilerOptions: { jsx: 'react', jsxFactory: 'h', jsxFragmentFactory: 'Fragment' } },
     inject: ['scripts/preact.mjs'],
   }

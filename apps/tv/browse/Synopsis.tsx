@@ -35,7 +35,8 @@ export function Synopsis({ title, text, label, children }: {
     <button ref={trigger} data-key={label ? 'info' : 'expand'} aria-haspopup="dialog" onClick={() => { show(true) }}>{label ?? s.more}</button>
     {open && <dialog class="synopsis" ref={popup} aria-label={title} onCancel={close}>
       <h2>{title}</h2>
-      <div class="synopsis-body" ref={body} dir="auto">{text ? <p>{text}</p> : children}</div>
+      {text ? <p class="synopsis-body" ref={body} dir="auto">{text}</p>
+        : <div class="synopsis-body" ref={body} dir="auto">{children}</div>}
       <button onClick={close}>{s.back}</button>
     </dialog>}
   </>

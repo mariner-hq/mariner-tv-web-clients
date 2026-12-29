@@ -136,7 +136,8 @@ export function Page({ nav, viewer }: Props) {
     place(previous, view, failed)
   }, [view, focus, loading, failed])
   const warm = useNextPage(nav.current.route, view, viewer)
-  return <article onFocusIn={event => { nav.track(); warm(event.target) }} onKeyDown={event => { turnPage(nav, view, event) }}>
+  return <article data-page={nav.current.route.destination.kind}
+    onFocusIn={event => { nav.track(); warm(event.target) }} onKeyDown={event => { turnPage(nav, view, event) }}>
     <Heading nav={nav} viewer={viewer} view={view} />
     <Toolbar nav={nav} viewer={viewer} />
     {view && <Results key={view.hero?.id} view={view} nav={nav} viewer={viewer} />}
