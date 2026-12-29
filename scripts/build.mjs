@@ -19,8 +19,13 @@ for (const platform of ['browser', 'webos', 'tizen']) {
   }
   if (platform !== 'browser') await cp(`platforms/${platform}`, dir, { recursive: true })
   await cp('apps/tv/fonts', `${dir}/fonts`, { recursive: true })
+  await cp('LICENSE-MIT', `${dir}/LICENSE-MIT`)
+  await cp('LICENSE-APACHE', `${dir}/LICENSE-APACHE`)
+  await cp('node_modules/preact/LICENSE', `${dir}/preact-license.txt`)
+  await cp('node_modules/valibot/LICENSE.md', `${dir}/valibot-license.txt`)
   await cp('node_modules/hls.js/dist/hls.light.min.js', `${dir}/hls.js`)
   await cp('node_modules/hls.js/LICENSE', `${dir}/hls-license.txt`)
+  await cp('platforms/hls-notices.txt', `${dir}/hls-notices.txt`)
   await cp('node_modules/qrcode-generator/dist/qrcode.js', `${dir}/qr.js`)
   await cp('platforms/qr-license.txt', `${dir}/qr-license.txt`)
   await cp('.github/assets/logo.svg', `${dir}/logo.svg`)

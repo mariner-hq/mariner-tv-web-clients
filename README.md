@@ -10,6 +10,7 @@
 <p align="center"><a href="https://github.com/mariner-hq">Mariner</a> · <a href="https://github.com/mariner-hq/mariner-docs">Documentation</a> · <a href="https://github.com/mariner-hq/mariner/releases">Releases</a> · <a href="https://github.com/mariner-hq/mariner-docs/blob/main/docs/roadmap.md">Roadmap</a></p>
 
 Mariner applications for Samsung Tizen and LG webOS televisions.
+[v0.2.1](CHANGELOG.md) is a development preview for sideloading.
 
 ## Availability
 
@@ -98,8 +99,10 @@ Direct play is pending. On servers with playback sync, an older player stops
 saving progress when a newer session takes over.
 
 Neither app is available in stores.
-An earlier development build installed and launched on LG webOS SDK 10.3.2.
-Current changes are tested in desktop Chrome. Samsung hardware testing is pending.
+Version 0.2.0 installed and launched on LG webOS SDK 10.3.2.
+Version 0.2.1 is tested in desktop Chrome. Samsung hardware testing is pending.
+Device pairing and alternate audio require server extensions that are absent
+from the [public baseline](docs/contracts.md). Use password sign-in on that version.
 
 ## Development
 
@@ -130,7 +133,8 @@ shared TV. The app saves an origin-bound session token in local storage and
 never stores passwords. Back at the root asks before exiting. Exiting keeps
 a remembered session; signing out removes it.
 
-`pnpm build` creates browser, webOS and Tizen directories under `dist/`.
+`pnpm build` creates and [validates](docs/artifacts.md) browser, webOS
+and Tizen directories under `dist/`.
 With the corresponding SDK installed, use `pnpm package:webos` or
 `pnpm package:tizen` (active signing profile required).
 
@@ -141,6 +145,7 @@ With the corresponding SDK installed, use `pnpm package:webos` or
 Read the [contribution guide](https://github.com/mariner-hq/.github/blob/main/CONTRIBUTING.md) before opening a pull request. Report security issues through the [private reporting process](https://github.com/mariner-hq/.github/blob/main/SECURITY.md).
 
 Available under your choice of the [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE) license.
+Bundled dependencies and fonts retain their [own licenses](docs/artifacts.md#licenses).
 
 ---
 

@@ -1,5 +1,7 @@
 {
   "name": "mariner-tv-web-clients",
+  "version": "0.2.1",
+  "license": "MIT OR Apache-2.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.7.0",
@@ -7,7 +9,7 @@
     "node": ">=24.14"
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.mjs && node scripts/artifacts.mjs",
     "dev": "pnpm build && node scripts/dev.mjs",
     "browser": "node --test scripts/browser/*.test.mjs",
     "package:webos": "pnpm build && ares-package dist/webos -o dist",
