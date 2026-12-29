@@ -2,6 +2,56 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { violations } from './architecture.mjs'
 
+test('200 physical lines include comments and blanks, with or without a final newline', () => {
+  for (const file of ['packages/testing/a.ts', 'apps/tv/a.tsx', 'apps/tv/a.css',
+    'scripts/build.js', 'scripts/browser/a.test.mjs']) {
+    const full = '/* comment */\r\n\r\n'.repeat(100)
+    const check = text => [...violations(new Map([[file, text]]))]
+    assert.deepEqual(check(full), [])
+    assert.deepEqual(check(`${full}\n`), [`${file}: 201 physical lines (maximum 200)`])
+    assert.deepEqual(check(`${full}/* end */`), [`${file}: 201 physical lines (maximum 200)`])
+  }
+})
+
+test('report the closed runtime path through side effects, re-exports and mixed imports', () => {
+  const files = new Map([
+    ['apps/tv/main.tsx', `import './a.ts'`],
+    ['apps/tv/a.ts', `export * from './ui/b.tsx'`],
+    ['apps/tv/ui/b.tsx', `import { type Card, show } from '../c.ts'`],
+    ['apps/tv/c.ts', `import './a.ts'`],
+  ])
+  assert.deepEqual([...violations(files)], [
+    'runtime cycle: apps/tv/a.ts -> apps/tv/ui/b.tsx -> apps/tv/c.ts -> apps/tv/a.ts',
+  ])
+})
+
+test('reject self-imports and cycles in scripts and shared modules', () => {
+  const files = new Map([
+    ['scripts/check.mjs', `import './check.mjs'`],
+    ['packages/home/index.ts', `export { type T, b } from './b.ts'`],
+    ['packages/home/b.ts', `import * as home from './index.ts'`],
+    ['packages/home/b.test.ts', `import './index.ts'; test('b', () => {})`],
+  ])
+  assert.deepEqual([...violations(files)], [
+    'runtime cycle: scripts/check.mjs -> scripts/check.mjs',
+    'runtime cycle: packages/home/index.ts -> packages/home/b.ts -> packages/home/index.ts',
+  ])
+})
+
+test('shared dependencies and type-only back references do not form runtime cycles', () => {
+  const files = new Map([
+    ['apps/tv/main.ts', `import './a.ts'; import './b.ts'`],
+    ['apps/tv/a.ts', `import './b.ts'`],
+    ['apps/tv/b.ts', `
+      import type { A } from './a.ts'
+      import { type B } from './a.ts'
+      export type * from './main.ts'
+      export { type C } from './main.ts'
+    `],
+  ])
+  assert.deepEqual([...violations(files)], [])
+})
+
 test('only the playback adapter can import HLS types; startup cannot bundle the engine', () => {
   const files = new Map([
     ['apps/tv/player/hls.ts', `import type Hls from 'hls.js'; import 'hls.js'`],

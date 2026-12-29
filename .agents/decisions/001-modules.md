@@ -11,6 +11,12 @@ graph and a second type check with host globals removed.
   `index.ts` of re-exports. Keep implementation details private and preserve
   the public path when splitting responsibilities. A second responsibility
   is sufficient reason to split even a small file.
+- Keep each handwritten source or test under `packages/`, `apps/` and
+  `scripts/` at 200 physical lines or fewer, including comments and blank
+  lines. Split by responsibility even when that adds imports.
+- Keep static runtime dependencies acyclic, including within a domain.
+  Import shared definitions directly to avoid initialization order
+  dependencies through the public index. Type-only references may cycle.
 - Keep shared decisions independent of the DOM, vendor SDKs and Node.
   Register a new module and its downward dependencies in the edge table.
   Add platform access with its first real consumer and a guard for the
@@ -26,11 +32,16 @@ graph and a second type check with host globals removed.
   direction, public entry points, test isolation, named test functions,
   sibling tests and exact duplicate function bodies of 60+ tokens ignoring
   whitespace and comments. `scripts/architecture.test.mjs` tests rejection.
+- `scripts/check.mjs` supplies TypeScript, JavaScript (including TSX and
+  MJS) and CSS to the physical line check. Generated data and build output
+  are outside this source set. `scripts/architecture-cycles.mjs` follows
+  relative static ES imports and re-exports with explicit file extensions,
+  including side-effect imports and mixed value/type declarations.
 - `scripts/check.mjs` stops at 10,000 production TypeScript lines. Before
   revising this checkpoint, record which features account for the growth,
   duplicated decisions and removal opportunities, and the measured impact
   on bundle size and device performance. Keep the tests intact.
-- `eslint.config.mjs` limits files to 250 code lines, functions to 50,
+- `eslint.config.mjs` additionally limits functions to 50 code lines,
   nesting to 3 and cyclomatic complexity to 10, including the guard scripts.
   Typed lint rejects unsafe escapes and floating promises in TypeScript.
 - `pnpm typecheck` compiles production without host types, then includes

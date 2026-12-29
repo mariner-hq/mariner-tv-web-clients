@@ -1,5 +1,6 @@
 import { posix as path } from 'node:path'
 import ts from 'typescript'
+import { cycles, runtimeTargets } from './architecture-cycles.mjs'
 
 // Each new production module must declare its permitted dependencies here.
 const edges = new Map([
@@ -113,7 +114,15 @@ function* checkNodes(file, source, bodies) {
 
 export function* violations(files) {
   const bodies = new Map()
+  const graph = new Map()
   for (const [file, text] of files) {
+    const parts = text.split(/\r\n?|\n/)
+    const lines = parts.at(-1) === '' ? parts.length - 1 : parts.length
+    if (lines > 200) yield `${file}: ${lines} physical lines (maximum 200)`
+    if (file.endsWith('.css')) continue
+    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest)
+    graph.set(file, runtimeTargets(file, source))
+    if (file.startsWith('scripts/')) continue
     const [root, owner] = file.split('/')
     const shell = /^apps\/tv\/.*\.tsx?$/.test(file)
     if (!shell && !registered(root, owner, file)) {
@@ -121,11 +130,11 @@ export function* violations(files) {
       continue
     }
     if (/(^|\/)(utils|helpers|common|misc)(\/|\.)/i.test(file)) yield `${file}: name the responsibility`
-    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest)
     if (!shell) yield* checkFile(file, source, files)
 
     yield* checkNodes(file, source, bodies)
   }
+  yield* cycles(graph)
 }
 
 function registered(root, owner, file) {

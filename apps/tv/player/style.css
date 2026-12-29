@@ -1,4 +1,5 @@
 @import '../party/style.css';
+@import './timeline.css';
 .player, .player video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: black }
 .player video:focus { outline: none }
 .player video::cue { font-size: 1.4rem; color: white; background: rgba(0,0,0,.8) }
@@ -88,56 +89,6 @@
   color: var(--ink);
 }
 .player .hud [data-row=settings] > span { position: absolute; bottom: 1vh; margin: 0 }
-
-.player .hud .seek-hint { text-align: center; color: var(--foam) }
-.player .seek-frame {
-  position: absolute; bottom: 88%; left: 50%; transform: translateX(-50%); max-height: 21vh;
-  border-radius: .6rem; box-shadow: 0 0 0 .11rem var(--foam), 0 .5rem 1rem #000; background-repeat: no-repeat;
-}
-.player .seek-preview {
-  text-align: center; font-weight: 700; font-variant-numeric: tabular-nums;
-  color: var(--accent); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-}
-.player .timeline i { position: absolute; top: 0; height: 100%; width: .12rem; background: #03070b }
-.player .timeline { margin: .48rem 0; min-height: 2.3rem; font-variant-numeric: tabular-nums; font-weight: 600 }
-.player .timeline > div {
-  position: relative;
-  flex: 1;
-  margin: 0 1.25rem;
-  height: .27rem;
-  border-radius: 1rem;
-  background: rgba(255,255,255,.4);
-}
-.player .played { height: 100%; position: relative; border-radius: inherit; background: var(--accent) }
-.player .played::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: 0;
-  transform: translate(50%, -50%);
-  width: .72rem;
-  height: .72rem;
-  border-radius: 50%;
-  background: white;
-}
-.player .seek-hint + .timeline > div { height: .4rem }
-.player .seek-hint + .timeline .played::after {
-  width: 1.15rem;
-  height: 1.15rem;
-  box-shadow: 0 0 0 .17rem var(--accent), 0 0 0 .32rem #03070b;
-}
-.player .timeline input {
-  position: absolute;
-  width: 100%;
-  left: 0;
-  top: 50%;
-  height: 2.3rem;
-  margin: -1.15rem 0 0;
-  padding: 0;
-  border: none;
-  opacity: 0;
-  cursor: pointer;
-}
 
 .player .picker::backdrop { background: transparent }
 .player .picker {
