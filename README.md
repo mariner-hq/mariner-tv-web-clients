@@ -66,10 +66,14 @@ review your playback activity, see viewing statistics or
 change playback, subtitle and Home preferences. Choose English, Spanish,
 French, German, Portuguese or Arabic. Save each changed setting individually.
 Reset restores the server default for that setting across devices.
+Open **TV guide** in your profile for remote shortcuts. **Easy reading**
+enlarges titles, descriptions and profile text on this TV. The setting
+applies to everyone using the TV and stays local.
 
 Choose **Watch Together** in the top navigation to join a party or
 find a movie or episode to watch together. You can also start a party
-from the title's details. Mark yourself ready in the lobby.
+from the title's details. The directory checks for new rooms every
+15 seconds while visible. Mark yourself ready in the lobby.
 Once at least two viewers are present and everyone is ready, select **Start**.
 Play, pause and seeking affect the group. Text subtitles are local to your TV.
 Open **Chat** during playback to send a message or reaction. Press Back
