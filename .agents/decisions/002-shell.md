@@ -17,9 +17,16 @@ Measure on hardware before publishing performance claims.
 
 The shared package compiler excludes browser globals. `scripts/architecture.mjs`
 checks shell imports. `scripts/build.mjs` caps minified startup JavaScript at
-100 KiB per target. Playwright runs against built files; test user journeys
+100 KiB and initial CSS at 32 KiB per target. Playwright runs against built files; test user journeys
 in `scripts/browser` and keep shared fixtures there. Node coverage applies to
 shared decisions. Review the [device checklist](../../docs/tv-ux.md) separately.
+
+Load sign-in only when a session needs it. Fetch the local stylesheet and
+script for a deferred screen in parallel. Show the screen only after both
+are ready. Solo and shared playback use one stylesheet so the same remote
+controls have consistent focus and layout. Retry failed resources without
+reinitializing scripts or styles already loaded. Exercise this with
+`scripts/browser/screen-loading.test.mjs`.
 
 The TV compiler excludes Node globals. Only `api/transport.ts` issues
 network requests. The API layer owns response validation and cannot import

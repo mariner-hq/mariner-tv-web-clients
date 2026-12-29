@@ -26,6 +26,7 @@
 .welcome input::placeholder { color: #adbcd8 }
 .welcome button { border-radius: 2rem }
 .welcome [data-row=connect] button { width: 100%; font-size: 1rem }
+.welcome [data-row=connect] .icon { margin-inline-end: .5rem }
 .welcome [data-row=connect] button:not(:focus) { color: var(--accent); background: #103039; border-color: currentColor }
 .welcome [data-row=connect] { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: .07rem solid var(--edge) }
 .welcome form > div:last-child { display: flex; align-items: center }

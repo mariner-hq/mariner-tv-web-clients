@@ -16,7 +16,7 @@ async function open(t) {
   await respond(page, 'me/stats', { total_watched_seconds: 54000, total_plays: 1200, total_completed_items: 10, monthly })
   await withSession(page, 'browser', viewer)
   await page.locator('#viewer').waitFor()
-  const sheet = page.locator('link[href="profile.css"]')
+  const sheet = page.locator('link[href="Account.css"]')
   assert.equal(await sheet.count(), 0)
   await page.locator('#viewer').click()
   await page.locator('.months').waitFor()

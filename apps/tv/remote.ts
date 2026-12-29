@@ -169,10 +169,12 @@ export function listenRemote(back: () => boolean) {
     }
   }
   document.addEventListener('keydown', listener)
-  if (document.documentElement.dataset.platform === 'webos') document.addEventListener('mousemove', hover)
+  // An outgoing screen can clean up after the incoming screen has mounted.
+  const pointer = (event: MouseEvent) => { hover(event) }
+  if (document.documentElement.dataset.platform === 'webos') document.addEventListener('mousemove', pointer)
   return () => {
     document.removeEventListener('keydown', listener)
-    document.removeEventListener('mousemove', hover)
+    document.removeEventListener('mousemove', pointer)
   }
 }
 

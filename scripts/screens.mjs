@@ -12,9 +12,10 @@ const shared = new Map([
   [resolve('apps/tv/language.ts'), 'localized,switchLanguage'],
   [resolve('apps/tv/Icon.tsx'), 'Icon'],
   [resolve('apps/tv/Artwork.tsx'), 'Artwork'],
-  [resolve('apps/tv/remote.ts'), 'focusControl,mediaKeys,remoteCode'],
-  [resolve('apps/tv/api/transport.ts'), 'RequestError,transport'],
-  [resolve('apps/tv/api/session.ts'), 'authentication,logout'],
+  [resolve('apps/tv/remote.ts'), 'focusControl,mediaKeys,remoteCode,listenRemote'],
+  [resolve('apps/tv/deferred.tsx'), 'Connect'],
+  [resolve('apps/tv/api/transport.ts'), 'RequestError,transport,proxyOrigin,serverOrigin'],
+  [resolve('apps/tv/api/session.ts'), 'authentication,logout,login,remember'],
   [resolve('apps/tv/api/captions.ts'), 'captionTracks,captionBlob,primaryAudio'],
   [resolve('apps/tv/api/technical.ts'), 'technical'],
   [resolve('packages/playback/index.ts'), 'clock,clampSeek,resumePoint'],
@@ -44,6 +45,7 @@ const shell = {
 
 export async function screens(options) {
   const entries = { Discover: 'apps/tv/discovery/Discover.tsx',
+    SignIn: 'apps/tv/SignIn.tsx',
     MediaInfo: 'apps/tv/browse/MediaInfo.tsx',
     Pairing: 'apps/tv/Pairing.tsx', Player: 'apps/tv/player/Player.tsx', Editor: 'apps/tv/browse/Editor.tsx',
     Account: 'apps/tv/account/Account.tsx', Party: 'apps/tv/party/Party.tsx' }

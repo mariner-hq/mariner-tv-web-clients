@@ -155,7 +155,6 @@ export function Account(props: Props) {
     onMouseMove={() => { keyboard.current = false }}
     onMouseDown={() => { keyboard.current = false }}
     onFocusIn={event => { if (keyboard.current) reveal(event.currentTarget, event.target) }}>
-    <link rel="stylesheet" href="profile.css" />
     <div class="panel">
       <header class="profile-banner">
         <div class="persona">

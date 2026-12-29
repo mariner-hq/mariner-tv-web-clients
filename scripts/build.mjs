@@ -45,9 +45,14 @@ for (const platform of ['browser', 'webos', 'tizen']) {
   }
   await build({ ...options, globalName: 'MarinerShell', banner: { js: legacy },
     define: { POSTER_WORKER: JSON.stringify(worker.outputFiles[0].text) }, stdin: startup, entryNames: 'main' })
-  await build({ ...options, entryPoints: ['apps/tv/style.css', 'apps/tv/account/profile.css'], entryNames: '[name]' })
+  await build({ ...options, entryPoints: {
+    style: 'apps/tv/style.css', Account: 'apps/tv/account/screen.css', Discover: 'apps/tv/discovery/style.css',
+    Theater: 'apps/tv/player/screen.css', Editor: 'apps/tv/browse/editor.css',
+  } })
   await screens(options)
   const { size } = await stat(`${dir}/main.js`)
   if (size > 100 * 1024) throw Error(`${platform}: review the 100 KiB startup budget`)
-  console.log(`${platform}: ${size} bytes of JavaScript`)
+  const css = await stat(`${dir}/style.css`)
+  if (css.size > 32 * 1024) throw Error(`${platform}: review the 32 KiB startup CSS budget`)
+  console.log(`${platform}: ${size} bytes of JavaScript, ${css.size} bytes of CSS at startup`)
 }

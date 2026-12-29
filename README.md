@@ -33,7 +33,8 @@ a Home row returns to the navigation bar.
 Open a library directly from Home to search
 within it. Page Up and Page Down move between result pages on keyboards.
 
-Search by title or person, browse genres, and follow cast and crew credits
+Use the shortcuts in Search to find recently added, highly rated or
+unwatched titles. Search by title or person, browse genres, and follow cast and crew credits
 to other titles. Filter People by role or sort by name, credit count or
 latest credit. Movies show related titles ranked by the server, with a
 genre fallback on older servers. **Media info** shows the source format,
@@ -45,11 +46,14 @@ its first screen.
 Use **Collections** to group movies, shows and episodes or create a smart
 playlist. Set rules for watch status, year, genre, title or days since a
 title was added. Match all or any rules. Playlists with rules the TV
-cannot edit remain available to browse.
+cannot edit remain available to browse. If a rule is incomplete, saving
+returns focus to that rule.
 
 Play or resume video through Mariner's HLS service. Press Up from the
 player controls to scrub, Left or Right to preview a position, and Select
-to jump. The timeline shows chapter names and preview images when available.
+to jump. The timeline shows buffered video, chapter names and preview images
+when available. If playback stalls for eight seconds, **Try again** lets you
+restart the stream.
 Press Down from the playback buttons to change speed or choose
 from the stream's available quality levels. Auto lets the player adjust
 quality as bandwidth changes. Back closes an open menu or stops playback.
@@ -65,6 +69,7 @@ Open your profile to change your avatar, display name, theme or password, manage
 review your playback activity, see viewing statistics or
 change playback, subtitle and Home preferences. Choose English, Spanish,
 French, German, Portuguese or Arabic. Save each changed setting individually.
+Back discards the unsaved change on the focused setting.
 Reset restores the server default for that setting across devices.
 Open **TV guide** in your profile for remote shortcuts. **Easy reading**
 enlarges titles, descriptions and profile text on this TV. The setting

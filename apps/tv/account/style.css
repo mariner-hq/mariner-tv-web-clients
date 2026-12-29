@@ -1,7 +1,3 @@
-.account {
-  position: fixed; z-index: 4; left: 0; top: 0; width: 100%; height: 100%;
-  background: rgba(0,0,0,.76); padding: 6vh 6vw; overflow-y: auto; overscroll-behavior: contain;
-}
 .account .panel { background: var(--surface); padding: 1.8rem; border-radius: 1rem; border: .08rem solid var(--edge) }
 .account [data-row=name] { margin: .8rem 0 }
 .account [data-row=name] input { margin: 0 .8rem; width: 20rem }

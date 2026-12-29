@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
 import { logout, remember, restore, savedSession, type Session } from './api/session.ts'
 import { RequestError } from './api/transport.ts'
 import { focusControl, listenRemote } from './remote.ts'
-import { SignIn } from './SignIn.tsx'
+import { Welcome } from './deferred.tsx'
 import { Browser } from './browse/Browser.tsx'
 import { strings as s } from './strings.ts'
 import { switchLanguage } from './language.ts'
@@ -54,7 +54,7 @@ function App() {
   if (busy) return <main class="welcome" role="status">{s.working}</main>
   if (session) return <Browser language={language} session={session} message={message} signOut={signOut} expire={() => { clear(s.expired) }} />
   if (saved) return <Unavailable retry={() => { setBusy(true) }} forget={() => { clear() }} />
-  return <SignIn initial={address} message={message} connected={connected} />
+  return <Welcome initial={address} message={message} connected={connected} />
 }
 
 function Unavailable({ retry, forget }: { retry: () => void; forget: () => void }) {

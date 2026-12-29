@@ -71,7 +71,7 @@ export function SignIn({ initial, message, connected }: Props) {
       }}>
         <Server address={address} change={setAddress} />
         <div data-row="connect"><button type="button" disabled={busy} onClick={() => { pair(validate()) }}>
-          <Icon name="quality" /> {s.connect}</button></div>
+          <Icon name="quality" />{s.connect}</button></div>
         <label data-row="">{s.username}<input name="username" required autoComplete="username" /></label>
         <label data-row="">{s.password}<input type="password" name="password" required autoComplete="off" /></label>
         <label data-row=""><input type="checkbox" checked={stay} disabled={busy}
