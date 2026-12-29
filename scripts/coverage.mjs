@@ -48,7 +48,8 @@ if (import.meta.main) {
   const hits = `${dir}/hits`
   try {
     mkdirSync(hits)
-    const concurrency = Math.max(1, Math.min(6, availableParallelism() - 1))
+    // V8 coverage retains scripts across reloads. Bound concurrent Chrome instances.
+    const concurrency = Math.max(1, Math.min(3, availableParallelism() - 1))
     execFileSync(process.execPath, ['--test', `--test-concurrency=${concurrency}`, 'scripts/browser/*.test.mjs'], {
       stdio: 'inherit', env: { ...process.env, TV_COVERAGE: hits },
     })
