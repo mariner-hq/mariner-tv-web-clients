@@ -27,6 +27,12 @@ changes, failure recovery, empty pages and artwork disposal. A successful
 test against a packaged directory verifies desktop execution of its scripts.
 It cannot establish vendor signing, network access or hardware compatibility.
 
+The LG CLI may minify JavaScript a second time. After packaging, extract
+the IPK's `data.tar.gz` into a temporary directory. Set `MARINER_WEBOS_APP`
+to the extracted `usr/palm/applications/blue.mariner.tv` directory and run
+`pnpm browser` to exercise those exact files for the default and webOS
+journeys. Tizen-specific checks still use `dist/tizen`.
+
 Playback tests decode a silent five-second H.264 transport stream, generated
 with `ffmpeg -f lavfi -i color=c=teal:s=160x90:r=5:d=5 -c:v libx264 -pix_fmt yuv420p -f mpegts scripts/browser/teal.bin`.
 The fixture represents one segment of a longer title. Check that the player

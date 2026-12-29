@@ -1,6 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { remoteCode } from '../remote.ts'
-import { strings as s } from '../strings.ts'
+import { useState } from 'preact/hooks'
+import { Drawer } from './Drawer.tsx'
 import type { Quality } from './hls.ts'
 import { labels } from './strings.ts'
 
@@ -14,51 +13,11 @@ interface PickerProps {
 }
 
 function Picker({ title, value, choices, selected, select, pin }: PickerProps) {
-  const [open, show] = useState(false)
-  const trigger = useRef<HTMLButtonElement>(null)
-  const panel = useRef<HTMLDivElement>(null)
-  const dismiss = () => {
-    show(false)
-    trigger.current?.focus()
-  }
-  useLayoutEffect(() => {
-    if (!open) return
-    pin(true)
-    panel.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus()
-    const back = (event: KeyboardEvent) => {
-      if (![27, 461, 10009].includes(remoteCode(event))) return
-      event.preventDefault()
-      event.stopImmediatePropagation()
-      dismiss()
-    }
-    document.addEventListener('keydown', back, true)
-    return () => {
-      pin(false)
-      document.removeEventListener('keydown', back, true)
-    }
-  }, [open, pin])
-  return <>
-    <button ref={trigger} aria-haspopup="dialog" aria-expanded={open} onClick={() => { show(true) }}>
-      {title}: {value}
-    </button>
-    {open && <div class="picker" role="dialog" aria-modal="true" aria-label={title} ref={panel}>
-      <div class="choices" onFocusIn={event => {
-        const list = event.currentTarget
-        const item = event.target
-        if (!(item instanceof HTMLElement)) return
-        const margin = item.offsetHeight / 3
-        const bottom = item.offsetTop + item.offsetHeight + margin
-        if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight
-        else if (item.offsetTop < list.scrollTop + margin) list.scrollTop = item.offsetTop - margin
-      }}>
-        <h2>{title}</h2>
-        {choices.map(({ index, name }) => <div data-row="choice" key={index}>
-          <button aria-pressed={selected === index} onClick={() => { select(index); dismiss() }}>{name}</button>
-        </div>)}
-        <div data-row="dismiss"><button onClick={dismiss}>{s.back}</button></div>
-      </div>
-    </div>}
-  </>
+  return <Drawer title={title} label={`${title}: ${value}`} pin={pin}>
+    {dismiss => choices.map(({ index, name }) => <div data-row="choice" key={index}>
+      <button aria-pressed={selected === index} onClick={() => { select(index); dismiss() }}>{name}</button>
+    </div>)}
+  </Drawer>
 }
 
 type Props = Pick<PickerProps, 'pin'>

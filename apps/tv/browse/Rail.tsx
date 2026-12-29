@@ -21,7 +21,9 @@ function start(row: Row, nav: Navigation) {
   return Math.max(0, Math.floor(index / limit) * limit)
 }
 
-export function Rail({ row, nav }: { row: Row; nav: Navigation }) {
+interface Props { row: Row; nav: Navigation; preview?: ((id: string) => void) | undefined }
+
+export function Rail({ row, nav, preview }: Props) {
   const [offset, setOffset] = useState(() => start(row, nav))
   const first = offset < row.cards.length ? offset : 0
   const rail = useRef<HTMLDivElement>(null)
@@ -42,6 +44,7 @@ export function Rail({ row, nav }: { row: Row; nav: Navigation }) {
       {first > 0 && <button class="step" onClick={() => { move(-limit) }}>{s.earlier}</button>}
       {row.cards.slice(first, first + limit).map(card =>
         <button class="tile" data-key={cardId(card)} key={cardId(card)} data-kind={card.kind}
+          onFocus={() => { preview?.(cardId(card)) }}
           onClick={() => { nav.open(card) }}>
           {card.favorite && <span class="heart" aria-label={s.favorites}>♥</span>}
           {poster(card, !!row.wide)}

@@ -26,11 +26,17 @@ favorites. Back returns to the selected card even when its row has changed.
 
 Home features a title from Continue Watching or Up Next, then falls back
 to a daily selection of featured movies and shows. The highlighted title
-stays in its original row. Open a library directly from Home to search
+stays in its original row. Move along the top Continue Watching or Up Next
+row to preview a title. Press Up to reach its playback controls. Back from
+a Home row returns to the navigation bar.
+
+Open a library directly from Home to search
 within it. Page Up and Page Down move between result pages on keyboards.
 
 Search by title or person, browse genres, and follow cast and crew credits
-to other titles. Filter by year, watch status or favorites. Switching tabs
+to other titles. Filter People by role or sort by name, credit count or
+latest credit. Movies can show related titles from a shared genre.
+Filter libraries by year, watch status or favorites. Switching tabs
 keeps your place during the session. Select the current tab to return to
 its first screen.
 
@@ -44,11 +50,16 @@ player controls to scrub, Left or Right to preview a position, and Select
 to jump. Press Down from the playback buttons to change speed or choose
 from the stream's available quality levels. Auto lets the player adjust
 quality as bandwidth changes. Back closes an open menu or stops playback.
-Text subtitles, Skip intro and Next episode
-appear when available. Series and season pages offer the matching episode
+Choose a text subtitle track and preview its size during playback. Size
+applies to the current video. Skip intro and Next episode appear when
+available. Series and season pages offer the matching episode
 from Continue Watching or Up Next, falling back to the first available
 episode for a new series. When enabled in viewer preferences,
 autoplay offers a countdown at the end of an episode. Press Back to cancel.
+Open your profile to change autoplay, its countdown and where to go after
+playback ends without autoplay. Save each changed setting individually.
+Reset restores the server default for that setting across devices.
+
 Playback requires Media Source Extensions and a
 server capable of starting HLS sessions. Direct play, alternate audio and
 bitmap subtitles are still pending.

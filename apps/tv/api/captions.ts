@@ -5,6 +5,7 @@ import type { transport } from './transport.ts'
 const label = v.exactOptional(v.nullable(v.string()))
 const schema = v.array(v.object({
   id: v.string(), servable: v.boolean(), language: label, title: label, format: v.string(),
+  forced: v.exactOptional(v.boolean()), hearing_impaired: v.exactOptional(v.boolean()),
 }))
 
 type Client = ReturnType<typeof transport>

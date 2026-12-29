@@ -3,6 +3,7 @@ import { pageSize } from '../api/catalog.ts'
 import { Discover } from '../discovery/Discover.tsx'
 import { strings as s } from '../strings.ts'
 import type { Navigation } from './navigation.ts'
+import { PeopleControls } from './People.tsx'
 import type { Viewer } from './viewer.ts'
 
 const orders = [
@@ -26,6 +27,7 @@ export function Toolbar({ nav, viewer }: { nav: Navigation; viewer: Viewer }) {
   const { destination, term, filters } = route
   const { kind } = destination
   if (kind === 'favorites') return <FavoriteSort nav={nav} />
+  if (kind === 'people') return <PeopleControls nav={nav} />
   if (kind === 'search' || kind === 'library') {
     return <>
       <Discover libraryId={kind === 'library' ? destination.id : undefined} api={viewer.discovery}

@@ -49,7 +49,7 @@ export function SignIn({ initial, message, connected }: Props) {
 
   return <main class="welcome">
     <header><img class="mark" src="logo.svg" alt="" /><h1>Mariner</h1><p>{s.tagline}</p></header>
-    {info ? <section><h2>{s.device}</h2><p>{navigator.userAgent}</p>
+    {info ? <section><h2>{s.device}</h2><p>Mariner {document.documentElement.dataset.version}</p><p>{navigator.userAgent}</p>
       <div data-row=""><button id="back" onClick={() => { setInfo(false) }}>{s.back}</button></div></section>
       : <form onSubmit={event => {
         event.preventDefault()

@@ -2,12 +2,14 @@ import { useLayoutEffect, useState } from 'preact/hooks'
 import { captionBlob, captionTracks } from '../api/captions.ts'
 import type { transport } from '../api/transport.ts'
 import { strings as s } from '../strings.ts'
+import { CaptionPicker } from './captionsPicker.tsx'
 
 interface Props {
   client: ReturnType<typeof transport>
   id: string
   video: HTMLVideoElement
   anchor: number
+  pin: (open: boolean) => void
 }
 
 type Tracks = Awaited<ReturnType<typeof captionTracks>>
@@ -26,7 +28,7 @@ function show(track: TextTrack, anchor: number) {
   track.mode = 'showing'
 }
 
-function useCaption({ client, id, video, anchor }: Props, selected?: Tracks[number]) {
+function useCaption({ client, id, video, anchor }: Props, attempt: number, selected?: Tracks[number]) {
   const [source, setSource] = useState<{ track: Tracks[number]; blob: Blob }>()
   const [failed, setFailed] = useState(false)
   useLayoutEffect(() => {
@@ -38,13 +40,14 @@ function useCaption({ client, id, video, anchor }: Props, selected?: Tracks[numb
       if (active) setSource({ track: selected, blob })
     }, () => { if (active) setFailed(true) })
     return () => { active = false }
-  }, [client, id, selected])
+  }, [client, id, selected, attempt])
 
   useLayoutEffect(() => {
     if (!source || source.track !== selected || failed) return
     const element = document.createElement('track')
     const url = URL.createObjectURL(source.blob)
     element.kind = 'subtitles'
+    element.label = selected.title || selected.language || selected.format
     element.srclang = selected.language || 'und'
     element.onload = () => { show(element.track, anchor) }
     element.onerror = () => { setFailed(true) }
@@ -61,17 +64,12 @@ function useCaption({ client, id, video, anchor }: Props, selected?: Tracks[numb
   return failed
 }
 
-function captionLabel(track: Tracks[number] | undefined, index: number, count: number) {
-  if (!track) return s.off
-  const name = track.title || track.language || track.format
-  return count > 1 ? `${name} (${String(index + 1)}/${String(count)})` : name
-}
-
 export function Captions(props: Props) {
   const { client, id } = props
   const [list, setList] = useState<{ client: Props['client']; id: string; tracks: Tracks | null }>()
   const [attempt, retry] = useState(0)
   const [index, select] = useState(-1)
+  const [reload, refresh] = useState(0)
   useLayoutEffect(() => {
     let active = true
     select(-1)
@@ -82,11 +80,12 @@ export function Captions(props: Props) {
   }, [client, id, attempt])
   const tracks = list?.client === client && list.id === id ? list.tracks : undefined
   const selected = tracks?.[index]
-  const failed = useCaption(props, selected)
+  const failed = useCaption(props, reload, selected)
   if (tracks === null) return <button onClick={() => { retry(attempt + 1) }}>{s.captionFailed} {s.retry}</button>
   if (!tracks?.length) return null
-  const label = captionLabel(selected, index, tracks.length)
-  return <button onClick={() => { select(index + 1 < tracks.length ? index + 1 : -1) }}>
-    {failed ? s.captionFailed : `${s.captions}: ${label}`}
-  </button>
+  return <CaptionPicker tracks={tracks} video={props.video} pin={props.pin} index={index} failed={failed}
+    select={next => {
+      if (failed && next === index) refresh(reload + 1)
+      select(next)
+    }} />
 }

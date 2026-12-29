@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { FocusTarget } from '../../../packages/navigation/index.ts'
 import type { Selection } from '../player/Player.tsx'
+import type { FinishTarget } from '../api/preferences.ts'
 import { focusControl, listenRemote } from '../remote.ts'
 import type { Target } from './cards.ts'
 import { currentFocus } from './focus.ts'
@@ -9,6 +10,7 @@ import type { Route, Tab } from './pages.ts'
 interface Frame {
   route: Route
   focus?: FocusTarget | undefined
+  preview?: string | undefined
 }
 
 export type Edit =
@@ -34,7 +36,11 @@ function useHistory() {
   const parents = stack.slice(0, -1)
   useLayoutEffect(() => { last.current = current.focus }, [current.route])
   const track = () => { last.current = currentFocus() }
-  const remember = () => [...parents, { ...current, focus: currentFocus() ?? last.current ?? current.focus }]
+  function remember() {
+    const focus = currentFocus() ?? last.current ?? current.focus
+    const preview = document.querySelector<HTMLElement>('[data-row=spotlight]')?.dataset.preview
+    return [...parents, { ...current, focus, preview }]
+  }
   function select(kind: Tab) {
     history.current.set(tab, remember())
     setTab(kind)
@@ -43,11 +49,19 @@ function useHistory() {
   function pop() {
     if (parents.length) setStack(parents)
     else if (tab !== 'home') select('home')
+    else if (document.activeElement?.closest('article') && currentFocus()?.row !== 'spotlight') {
+      focusControl(document.querySelector<HTMLElement>('nav [aria-current=page]'))
+    }
     else return false
     return true
   }
+  function home() {
+    if (tab !== 'home') history.current.set(tab, stack)
+    setTab('home')
+    setStack([root('home')])
+  }
   const parent = parents[parents.length - 1]?.route.destination
-  return { tab, current, parent, select, pop, track, save: () => { setStack(remember()) },
+  return { tab, current, parent, select, pop, home, track, save: () => { setStack(remember()) },
     replace: (route: Route) => { setStack([...parents, { route }]) },
     open: (target: Target) => { setStack([...remember(), destination(target)]) },
     edited: (target: Target, replace: boolean) => { setStack([...(replace ? parents : stack), destination(target)]) },
@@ -86,7 +100,14 @@ export function useNavigation() {
     }
     play(selection)
   }
-  return { ...history, back, playing, next, editor, account, setAccount, done, busy,
+  function finish(target: FinishTarget) {
+    if (target === 'home') history.home()
+    if (target === 'details' && playing && history.current.route.destination.kind !== 'item') {
+      history.open({ kind: 'item', id: playing.id, title: playing.title })
+    }
+    play(undefined)
+  }
+  return { ...history, back, playing, next, finish, editor, account, setAccount, done, busy,
     open: (target: Target) => { setAccount(false); history.open(target) },
     select: (tab: Tab) => { setAccount(false); history.select(tab) },
     launch: (selection: Selection) => { history.save(); play(selection) },

@@ -1,0 +1,18 @@
+.player .captions .choices { width: 29rem }
+.player .captions h3 { margin: .85rem 0 .45rem; font-size: 1rem }
+.player .captions [data-row=sizes] { margin-bottom: 1.15rem }
+.player .hud .captions [data-row=sizes] button { flex: 1; text-align: center; padding: .5rem .3rem }
+.caption-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4rem;
+  background: black;
+  color: white;
+  font: 1.4rem Arial, sans-serif;
+  border-radius: .55rem;
+}
+.player video[data-caption-size="0"]::cue { font-size: 1.1rem }
+.player video[data-caption-size="2"]::cue { font-size: 1.85rem }
+.caption-preview[data-caption-size="0"] { font-size: 1.1rem }
+.caption-preview[data-caption-size="2"] { font-size: 1.85rem }

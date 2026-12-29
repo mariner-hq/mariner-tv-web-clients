@@ -1,3 +1,4 @@
+import type { PeopleOptions } from '../api/catalog.ts'
 import type { Filters } from '../api/discovery.ts'
 import { strings as s } from '../strings.ts'
 import { entryCard, itemCard, libraryCard, type Card, type Target, type View } from './cards.ts'
@@ -14,6 +15,7 @@ export interface Route {
   term: string
   filters?: Filters
   sort?: string
+  people?: PeopleOptions
 }
 
 async function saved({ groups, lists }: Viewer): Promise<View> {
@@ -41,12 +43,12 @@ async function search({ discovery }: Viewer, { term, offset, filters }: Route): 
   return { rows, total: page.total, suggestion: page.suggestion }
 }
 
-async function browse(viewer: Viewer, target: Target, { offset, filters, term }: Route): Promise<View> {
+async function browse(viewer: Viewer, target: Target, { offset, filters, term, people }: Route): Promise<View> {
   const { kind, id } = target
   const { catalog, discovery, lists } = viewer
   if (kind === 'item' || kind === 'show' || kind === 'season') return details(catalog, target, offset)
   if (kind === 'people') {
-    const page = await catalog.people(offset)
+    const page = await catalog.people(offset, people)
     return { rows: grid(page.people.map(personCard)), total: page.total }
   }
   if (kind === 'genres') {

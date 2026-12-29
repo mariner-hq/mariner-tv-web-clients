@@ -14,6 +14,7 @@ export interface Card extends Target {
   overview?: string | null | undefined
   caption?: string
   fraction?: number
+  resumeSeconds?: number
   unavailable?: boolean
   favorite?: boolean
 }
@@ -31,6 +32,7 @@ export function libraryCard(group: Feed['libraries'][number]): Card {
 }
 
 export interface View {
+  relatedGenre?: string
   seasons?: string[]
   firstEpisode?: Card
   hero?: Card
@@ -79,7 +81,10 @@ export function itemCard(item: VideoItem) {
   const card = titleCard('item', item)
   if (item.favorited) card.favorite = true
   const saved = progress(item)
-  if (saved) card.fraction = saved.fraction
+  if (saved) {
+    card.fraction = saved.fraction
+    card.resumeSeconds = saved.position
+  }
   return card
 }
 

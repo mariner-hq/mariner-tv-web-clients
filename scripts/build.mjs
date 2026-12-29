@@ -5,6 +5,11 @@ import { screens, startup } from './screens.mjs'
 
 // esbuild's spread helper captures this ES2017 built-in before app startup.
 const legacy = await readFile('platforms/legacy.js', 'utf8')
+const { version } = JSON.parse(await readFile('platforms/webos/appinfo.json', 'utf8'))
+const manifest = await readFile('platforms/tizen/config.xml', 'utf8')
+if (!/^\d+\.\d+\.\d+$/.test(version) || !manifest.includes(`version="${version}"`)) {
+  throw Error('TV package versions must match')
+}
 
 for (const platform of ['browser', 'webos', 'tizen']) {
   const dir = `dist/${platform}`
@@ -16,7 +21,7 @@ for (const platform of ['browser', 'webos', 'tizen']) {
   await cp('node_modules/hls.js/LICENSE', `${dir}/hls-license.txt`)
   await cp('.github/assets/logo.svg', `${dir}/logo.svg`)
   await writeFile(`${dir}/index.html`, `<!doctype html>
-<html lang="en" data-platform="${platform}">
+<html lang="en" data-platform="${platform}" data-version="${version}">
 <head><meta charset="utf-8"><title>Mariner</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http: https:; media-src blob:; img-src 'self' blob:; object-src 'none'; base-uri 'none'">

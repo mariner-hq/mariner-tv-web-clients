@@ -45,6 +45,17 @@ export type Details = v.InferOutput<typeof item>
 export type Show = v.InferOutput<typeof show>
 export type Season = v.InferOutput<typeof season>
 export const pageSize = 24
+export interface PeopleOptions {
+  role: '' | 'actor' | 'director' | 'writer'
+  sort: 'credits' | 'name' | 'recent'
+}
+
+function peopleQuery(options?: PeopleOptions) {
+  if (!options) return ''
+  const role = options.role ? `&role=${options.role}` : ''
+  const direction = options.sort === 'name' ? 'asc' : 'desc'
+  return `${role}&sort=${options.sort}&direction=${direction}`
+}
 
 export function catalog({ read, request }: ReturnType<typeof transport>) {
   const paging = (offset: number) => `?offset=${String(offset)}&limit=${String(pageSize)}`
@@ -52,13 +63,15 @@ export function catalog({ read, request }: ReturnType<typeof transport>) {
     home: () => read(home, api.home),
     libraries: () => read(v.array(library), api.libraries),
     genres: () => read(v.array(v.object({ ...group, image_url: optional })), api.genres),
-    people: (offset: number) => read(v.object({ ...page, people: v.array(person) }), api.people, { query: paging(offset) }),
+    people: (offset: number, options?: PeopleOptions) =>
+      read(v.object({ ...page, people: v.array(person) }), api.people, { query: paging(offset) + peopleQuery(options) }),
+    person: (id: string) => read(person, api.personDetail, { id }),
     list: (kind: 'person' | 'genre' | 'collection', id: string, offset: number) =>
       read(entries, api[kind], { id, query: paging(offset) }),
     favorites: (offset: number, sort?: string) => sort
       ? read(items, api.browseFavorites, { body: { scope: { kind: 'favorites' }, offset, limit: pageSize, sorts: [sort] } })
       : read(items, api.favorites, { query: paging(offset) }),
-    item: (id: string) => read(v.object({ ...item.entries, ...credits }), api.item, { id }),
+    item: (id: string) => read(v.object({ ...item.entries, ...credits, album_id: optional, track_number: numeric }), api.item, { id }),
     show: (id: string) => read(v.object({ show, seasons: v.array(season), ...credits }), api.show, { id }),
     season: (id: string) => read(v.object({ season, show: v.object({ id: optional, title: text }), ...credits }), api.season, { id }),
     episodes: (id: string, offset: number) => read(items, api.episodes, { id, query: paging(offset) }),

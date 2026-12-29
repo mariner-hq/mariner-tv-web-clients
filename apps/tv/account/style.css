@@ -1,0 +1,13 @@
+.account {
+  position: fixed; z-index: 4; left: 0; top: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,.76); padding: 6vh 6vw; overflow-y: auto;
+}
+.account .panel { background: var(--surface); padding: 1.8rem; border-radius: 1rem; border: .08rem solid var(--edge) }
+.account [data-row] { display: flex; align-items: center }
+.account section { border-top: .08rem solid var(--edge); padding: .8rem 0 }
+.account strong { flex: 1; padding-right: 1rem }
+.account small { display: block; font-weight: normal; color: var(--muted) }
+.account output { width: 7rem; text-align: center; font-variant-numeric: tabular-nums }
+.account [aria-disabled=true]:not(:focus) { color: var(--muted); background: transparent }
+.account [data-row=retry] button { margin-left: 1rem }
+.account [data-row=account] button:last-child { margin-left: auto }

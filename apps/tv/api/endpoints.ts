@@ -1,9 +1,12 @@
 // Method and path are checked against the server's published specification.
 export const endpoints = {
   preferences: 'GET /api/v1/me/preferences',
+  setPreference: 'PUT /api/v1/me/preferences/{key}',
+  resetPreference: 'DELETE /api/v1/me/preferences/{key}',
   browse: 'POST /api/v1/browse',
   browseFavorites: 'POST /api/v1/browse/favorites',
   people: 'GET /api/v1/people',
+  personDetail: 'GET /api/v1/people/{id}',
   person: 'GET /api/v1/people/{id}/credits',
   genres: 'GET /api/v1/genres',
   genre: 'GET /api/v1/genres/{id}/items',

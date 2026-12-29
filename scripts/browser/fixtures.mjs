@@ -1,5 +1,7 @@
 import { chromium } from 'playwright-core'
 import { resolve } from 'node:path'
+import process from 'node:process'
+import { pathToFileURL } from 'node:url'
 
 export async function screen(t, options = {}) {
   const browser = await chromium.launch({ channel: 'chrome' })
@@ -12,7 +14,10 @@ export async function screen(t, options = {}) {
   return page
 }
 
-export const packaged = platform => `file://${resolve(`dist/${platform}/index.html`)}`
+export function packaged(platform) {
+  const directory = platform !== 'tizen' && process.env.MARINER_WEBOS_APP
+  return pathToFileURL(resolve(directory || `dist/${platform}`, 'index.html')).href
+}
 export const server = 'https://media.example.test'
 export const user = () => ({ id: 'viewer', username: 'sam', profile: { id: 'profile', display_name: 'Sam' } })
 
@@ -25,10 +30,10 @@ export async function signIn(page, address = server) {
   await page.getByRole('button', { name: 'Sign in' }).click()
 }
 
-export async function withSession(page) {
+export async function withSession(page, platform = 'browser') {
   await page.route(`${server}/api/v1/auth/login`, route => route.fulfill({ json: { user: user(), token: 'test-token' } }))
   await page.route(`${server}/api/v1/auth/me`, route => route.fulfill({ json: user() }))
   await page.route(`${server}/api/v1/auth/logout`, route => route.fulfill({ json: { status: 'logged_out' } }))
-  await page.goto(packaged('browser'))
+  await page.goto(packaged(platform))
   await signIn(page)
 }

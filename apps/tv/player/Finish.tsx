@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from 'preact/hooks'
 import { remoteCode } from '../remote.ts'
 import { strings as s } from '../strings.ts'
 import type { Selection } from './session.ts'
+import type { FinishTarget } from '../api/preferences.ts'
 import { labels } from './strings.ts'
 
 interface Props {
@@ -10,13 +11,18 @@ interface Props {
   next: (selection: Selection) => void
   restart: () => void
   close: () => void
+  finish: (target: FinishTarget) => void
+  target: FinishTarget
 }
 
-export function Finish({ following, delay, next, restart, close }: Props) {
+export function Finish({ following, delay, next, restart, close, finish, target }: Props) {
   // Only settings already confirmed when playback ended can start a countdown.
   const [seconds, setSeconds] = useState(following && !document.hidden ? delay : undefined)
   const counting = seconds !== undefined
   const cancel = () => { setSeconds(undefined) }
+  useLayoutEffect(() => {
+    if (!counting && !document.hidden && target !== 'stay') finish(target)
+  }, [])
   useLayoutEffect(() => {
     document.querySelector<HTMLButtonElement>('.finish button')?.focus()
   }, [counting])

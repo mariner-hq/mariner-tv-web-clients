@@ -116,6 +116,8 @@ await test('resume decodes HLS, offsets captions, saves on Back and releases onl
   await page.waitForFunction(() => globalThis.document.querySelector('video')?.currentTime > 0.4)
   assert.equal(await page.locator('video').evaluate(video => video.videoWidth), 160)
   await page.getByText('Subtitles: Off').click()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
   await page.waitForFunction(() => globalThis.document.querySelector('video').textTracks[0]?.activeCues?.[0]?.text === 'Hello')
   assert.equal(log.starts[0].start_seconds, 45)
   await page.keyboard.press('Escape')

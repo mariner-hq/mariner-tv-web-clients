@@ -15,7 +15,7 @@ await test('speed changes leave playback paused and Back restores the settings t
   await paused(page)
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
-  const focused = page.locator('[role=dialog] button:focus')
+  const focused = page.getByRole('dialog').locator('button:focus')
   assert.equal(await focused.textContent(), '1×')
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')

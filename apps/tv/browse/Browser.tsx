@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { ArtworkProvider } from '../Artwork.tsx'
+import { Account } from '../account/Account.tsx'
 import type { Session } from '../api/session.ts'
 import { transport } from '../api/transport.ts'
 import { Video, Editing } from '../deferred.tsx'
@@ -32,7 +33,7 @@ export function Browser(props: Props) {
   const style = contrast ? 'browse contrast' : 'browse'
   return <ArtworkProvider load={client.image}>
     {nav.playing ? <Video key={nav.playing.id} selection={nav.playing} api={client.media} close={nav.back}
-      next={nav.next} contrast={contrast} /> :
+      next={nav.next} finish={nav.finish} contrast={contrast} /> :
       nav.editor ? <main class={style}><Editing viewer={client} nav={nav} action={nav.editor} /></main> :
       <main class={style}>
         <nav data-row="nav">
@@ -45,11 +46,8 @@ export function Browser(props: Props) {
           </button>
         </nav>
         {message && <p role="alert">{message}</p>}
-        {nav.account && <div data-row="account">
-          <button onClick={() => { setContrast(!contrast) }}>{contrast ? s.dark : s.contrast}</button>
-          <button onClick={signOut}>{s.signOut}</button>
-          <small>{session.origin}</small>
-        </div>}
+        {nav.account && <Account nav={nav} viewer={client} origin={session.origin}
+          contrast={contrast} toggle={() => { setContrast(!contrast) }} signOut={signOut} />}
         <Page key={JSON.stringify(nav.current.route)} nav={nav} viewer={client} />
       </main>}
   </ArtworkProvider>

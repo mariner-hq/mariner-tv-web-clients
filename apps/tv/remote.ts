@@ -57,7 +57,12 @@ function center(control: HTMLElement) {
 }
 
 function vertical(source: HTMLElement, adjacent: HTMLElement[], index: number) {
-  if (!source.closest('.rail') || !adjacent[0]?.closest('.rail')) {
+  const first = adjacent[0]
+  if (!first) return
+  const preview = source.parentElement?.dataset.preview
+  if (preview && first.closest('.rail')) return adjacent.find(button => button.dataset.key === preview) ?? first
+  if (!source.closest('.rail') || !first.closest('.rail')) {
+    if (first.parentElement?.dataset.preview) return first
     return adjacent[Math.min(index, adjacent.length - 1)]
   }
   const column = center(source)

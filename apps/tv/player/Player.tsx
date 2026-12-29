@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { clock } from '../../../packages/playback/index.ts'
 import type { Playback } from '../api/playback.ts'
+import type { FinishTarget } from '../api/preferences.ts'
 import { strings as s } from '../strings.ts'
 import { mediaKeys, remoteCode } from '../remote.ts'
 import { Captions } from './Captions.tsx'
@@ -14,26 +15,28 @@ interface Props {
   selection: Selection
   api: Playback
   close: () => void
+  finish: (target: FinishTarget) => void
   next: (selection: Selection) => void
   contrast: boolean
 }
 
 function useExtras(api: Playback, id: string, position: number) {
   const [following, setFollowing] = useState<Selection>()
-  const [delay, setDelay] = useState<number>()
+  const [settings, setSettings] = useState<Awaited<ReturnType<Playback['preferences']['playback']>>>()
   const [segments, setSegments] = useState<Awaited<ReturnType<Playback['markers']>>>()
   useEffect(() => {
     let active = true
     void api.markers(id).then(setSegments).catch(() => undefined)
+    void api.preferences.playback().then(data => { if (active) setSettings(data) }).catch(() => undefined)
     void api.next(id).then(item => {
       if (!active || !item?.id || item.id === id) return
       setFollowing({ id: item.id, title: item.title || s.nextEpisode, restart: false })
-      return api.autoplayDelay().then(setDelay)
     }).catch(() => undefined)
     return () => { active = false }
   }, [api, id])
   const segment = segments?.markers.find(m => m.start_seconds <= position && m.end_seconds && position < m.end_seconds)
-  return { following, delay, intro: segment?.kind === 'intro' ? segment.end_seconds : undefined }
+  const intro = segment?.kind === 'intro' ? segment.end_seconds : undefined
+  return { following, intro, delay: settings?.delay, target: settings?.finish ?? 'stay' }
 }
 
 function useSuspend(video: HTMLVideoElement | null) {
@@ -135,7 +138,8 @@ function Settings({ session, controls, props, video }: Omit<ButtonsProps, 'extra
   return <div data-row="settings">
     <SpeedPicker video={video} pin={controls.pin} />
     {!!session.quality?.levels.length && <QualityPicker quality={session.quality} pin={controls.pin} />}
-    <Captions client={props.api.client} id={props.selection.id} video={video} anchor={session.stream?.start_seconds ?? 0} />
+    <Captions client={props.api.client} id={props.selection.id} video={video} pin={controls.pin}
+      anchor={session.stream?.start_seconds ?? 0} />
   </div>
 }
 
@@ -202,7 +206,8 @@ export function Player(props: Props) {
     <section class={controls.hidden ? 'hud quiet' : 'hud'}>
       {ended ? <>
         {session.warning && <p role="alert">{s.saveFailed}</p>}
-        <Finish following={extras.following} delay={extras.delay} next={props.next} restart={session.restart} close={close} />
+        <Finish following={extras.following} delay={extras.delay} next={props.next}
+          restart={session.restart} close={close} finish={props.finish} target={extras.target} />
       </> : <>
         <h1>{selection.title}</h1>
         <Status session={session} waiting={waiting} />

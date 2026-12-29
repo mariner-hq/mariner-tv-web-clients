@@ -27,7 +27,7 @@ function media(route, log, duration_seconds) {
   return route.fulfill({ body: url.pathname.endsWith('master.m3u8') ? master : playlist })
 }
 
-export async function player(t, duration = 120) {
+export async function player(t, duration = 120, platform = 'browser') {
   const page = await screen(t)
   const log = { starts: [], stops: [], saves: [] }
   const item = `${server}/api/v1/items/m`
@@ -48,18 +48,19 @@ export async function player(t, duration = 120) {
   })
   await page.route(`${item}/hls?*`, route => media(route, log, duration))
   await page.route(`${server}/api/v1/hls/**`, route => media(route, log))
-  await withSession(page)
+  await withSession(page, platform)
   await page.getByText('Resume', { exact: true }).waitFor()
   return { page, log, item }
 }
 
-export async function finish(t, autoplay, duration = 50) {
+export async function finish(t, autoplay, duration = 50, target = 'stay') {
   const fixture = await player(t, duration)
   const { page } = fixture
   if (autoplay !== undefined) {
     await respond(page, 'me/preferences', { preferences: [
       { key: 'playback.autoplay_next', value: autoplay },
       { key: 'playback.next_up_wait', value: 1 },
+      { key: 'playback.on_finish', value: target },
     ] })
   }
   const settings = page.waitForResponse(response => response.url().endsWith('/me/preferences'))

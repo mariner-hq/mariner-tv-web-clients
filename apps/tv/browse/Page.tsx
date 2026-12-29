@@ -2,12 +2,13 @@ import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
 import { resumePoint } from '../../../packages/playback/index.ts'
 import { pageSize } from '../api/catalog.ts'
 import { strings as s } from '../strings.ts'
-import type { View } from './cards.ts'
+import { cardId, type View } from './cards.ts'
 import { Content } from './Content.tsx'
 import { focusPage, turnPage } from './focus.ts'
 import type { Navigation } from './navigation.ts'
 import { loadPage, type Route } from './pages.ts'
 import { Paging, Toolbar } from './Toolbar.tsx'
+import { PersonHeader, RelatedTitles } from './People.tsx'
 import type { Viewer } from './viewer.ts'
 
 interface Props { viewer: Viewer; nav: Navigation }
@@ -50,8 +51,8 @@ function emptyMessage({ destination, term, filters }: Route) {
   }
 }
 
-function Results({ view, nav, viewer }: Props & { view: View }) {
-  const { route, focus } = nav.current
+function usePosition({ view, nav, viewer }: Props & { view: View }) {
+  const { focus } = nav.current
   const [state, setState] = useState<Awaited<ReturnType<Viewer['media']['state']>>>()
   const hero = view.hero
   useEffect(() => {
@@ -68,6 +69,25 @@ function Results({ view, nav, viewer }: Props & { view: View }) {
       focusPage(focus)
     }
   }, [position, focus])
+  return { resumeSeconds: position, duration: state?.duration_seconds, watched: !!state?.completed }
+}
+
+function Media(props: Props & { view: View }) {
+  const { view, nav } = props
+  const [preview, select] = useState(nav.current.preview)
+  const position = usePosition(props)
+  const first = view.rows[0]
+  const heroId = view.hero?.id
+  if (!first?.wide || !first.cards.some(card => card.id === heroId) || !view.hero) return <Content {...props} {...position} />
+  const hero = first.cards.find(card => cardId(card) === preview) ?? view.hero
+  const progress = hero.id === view.hero.id ? position
+    : { duration: undefined, resumeSeconds: hero.resumeSeconds ?? 0, watched: false }
+  return <Content {...props} view={{ ...view, hero }} {...progress} preview={select} />
+}
+
+function Results(props: Props & { view: View }) {
+  const { view, nav, viewer } = props
+  const { route } = nav.current
   return <>
     {view.warning && <p role="alert">{view.warning}</p>}
     {view.suggestion && <div data-row="suggestion">
@@ -75,18 +95,24 @@ function Results({ view, nav, viewer }: Props & { view: View }) {
         {s.suggestion} “{view.suggestion}”
       </button>
     </div>}
-    {!!view.total && !hero && <small class="count">{view.total} {s.results}</small>}
-    <Content view={view} nav={nav} viewer={viewer} resumeSeconds={position} duration={state?.duration_seconds}
-      watched={!!state?.completed} />
-    {!hero && !view.rows.length && <p>{emptyMessage(route)}</p>}
+    {!!view.total && !view.hero && route.destination.kind !== 'person' && <small class="count">{view.total} {s.results}</small>}
+    <Media {...props} />
+    {view.relatedGenre && <RelatedTitles api={viewer.catalog} view={view} nav={nav} />}
+    {!view.hero && !view.rows.length && <p>{emptyMessage(route)}</p>}
     {view.total !== undefined && <Paging nav={nav} total={view.total} />}
   </>
 }
 
+function Heading({ nav, viewer, view }: Props & { view: View | undefined }) {
+  const { destination } = nav.current.route
+  if (view?.hero) return null
+  if (view && destination.kind === 'person') return <PersonHeader api={viewer.catalog} target={destination} view={view} />
+  return <h1>{'title' in destination ? destination.title : s[destination.kind]}</h1>
+}
+
 export function Page({ nav, viewer }: Props) {
-  const { route, focus } = nav.current
+  const { focus } = nav.current
   const { view, failed, loading, refresh } = usePage(viewer, nav)
-  const { destination } = route
   useLayoutEffect(() => {
     if (loading || nav.account) return
     if (failed) focusPage({ row: 'refresh', item: 'retry' })
@@ -95,7 +121,7 @@ export function Page({ nav, viewer }: Props) {
     } else focusPage(focus)
   }, [view, focus, loading, failed])
   return <article onFocusIn={nav.track} onKeyDown={event => { turnPage(nav, view, event) }}>
-    {!view?.hero && <h1>{'title' in destination ? destination.title : s[destination.kind]}</h1>}
+    <Heading nav={nav} viewer={viewer} view={view} />
     <Toolbar nav={nav} viewer={viewer} />
     {view && <Results key={view.hero?.id} view={view} nav={nav} viewer={viewer} />}
     {failed && <p role="alert">{s.failed}</p>}
