@@ -28,6 +28,8 @@ Cover remote-only navigation, focus after refresh, stale responses, account
 changes, failure recovery, empty pages and artwork disposal. A successful
 test against a packaged directory verifies desktop execution of its scripts.
 It cannot establish vendor signing, network access or hardware compatibility.
+See [Home browsing budgets](performance.md) for poster limits, cleanup
+checks and repeatable frame measurements.
 
 The LG CLI may minify JavaScript a second time. After packaging, extract
 the IPK's `data.tar.gz` into a temporary directory. Set `MARINER_WEBOS_APP`
