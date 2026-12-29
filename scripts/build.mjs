@@ -23,6 +23,8 @@ for (const platform of ['browser', 'webos', 'tizen']) {
   await cp('apps/tv/fonts', `${dir}/fonts`, { recursive: true })
   await cp('node_modules/hls.js/dist/hls.light.min.js', `${dir}/hls.js`)
   await cp('node_modules/hls.js/LICENSE', `${dir}/hls-license.txt`)
+  await cp('node_modules/qrcode-generator/dist/qrcode.js', `${dir}/qr.js`)
+  await cp('platforms/qr-license.txt', `${dir}/qr-license.txt`)
   await cp('.github/assets/logo.svg', `${dir}/logo.svg`)
   await writeFile(`${dir}/index.html`, `<!doctype html>
 <html lang="en" data-platform="${platform}" data-version="${version}">

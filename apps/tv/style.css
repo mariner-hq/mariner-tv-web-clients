@@ -73,6 +73,12 @@ button:focus { background: var(--accent); color: #0b1220 }
 }
 .welcome header { flex: 1; padding-right: 3rem }
 .welcome form { width: 27rem; font-size: .92rem }
+.welcome [data-row=connect] button { margin-bottom: 1.2rem; width: 100%; border-color: var(--accent) }
+.welcome .pairing { position: relative; width: 100%; max-width: 100%; padding-right: 22rem }
+.pairing canvas { position: absolute; width: 18rem; height: 18rem; right: 0; top: 0; border-radius: .75rem }
+.pairing strong { display: block; text-align: left; overflow-wrap: break-word }
+.pairing .code { color: var(--accent); font-size: 2.8rem; letter-spacing: .12em; font-weight: bold; margin-top: 1rem }
+.pairing [role=timer] { color: var(--muted); margin-bottom: 1.4rem }
 .welcome label { display: block; margin-bottom: .95rem }
 .welcome input:not([type=checkbox]) { display: block; width: 100%; margin-top: .32rem }
 input[type=checkbox] { width: 1.05rem; height: 1.05rem; vertical-align: middle }

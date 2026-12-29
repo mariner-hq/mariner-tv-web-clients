@@ -120,41 +120,28 @@ function renditions(engine: Hls, Engine: typeof Hls, { preferred, update }: Qual
   engine.on(Engine.Events.LEVEL_SWITCHED, report)
 }
 
-export function attach(api: Playback, video: HTMLVideoElement, id: string, position: Promise<number>,
-  bitmap: string | undefined,
-  started: (stream: Stream) => void, failed: () => void, quality: QualityEvents) {
-  const reader = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
+function decode(api: Playback, video: HTMLVideoElement, prepare: (active: () => boolean) => Promise<Stream | undefined>,
+  started: (stream: Stream) => void, failed: () => void, quality?: QualityEvents, offset = 0) {
   let active = true
-  const current = () => active
   let engine: Hls | undefined
-  let session: Stream | undefined
-  function release() {
-    if (session) void api.stop(session.session_id, reader).catch(() => undefined)
-    session = undefined
-  }
-  async function prepare() {
-    const at = await position
-    if (!active) return
-    const stream = await api.start(id, at, reader, bitmap)
-    session = stream
-    if (!current()) {
-      release()
-      return
-    }
+  const current = () => active
+  async function source() {
+    const stream = await prepare(current)
+    if (!stream || !active) return
     const manifest = await ready(api, stream, current)
     return { stream, manifest }
   }
   async function connect() {
-    const [Engine, source] = await Promise.all([library(window), prepare()])
-    if (!current() || !source) return
-    const { stream, manifest } = source
+    const [Engine, input] = await Promise.all([library(window), source()])
+    if (!current() || !input) return
+    const { stream, manifest } = input
     if (!manifest) throw Error('Empty manifest')
     started(stream)
     engine = new Engine({
-      loader: mediaLoader(api.client, stream, manifest), enableWorker: false, startPosition: 0,
+      loader: mediaLoader(api.client, stream, manifest), enableWorker: false, startPosition: offset,
       backBufferLength: 30, maxBufferLength: 24, maxMaxBufferLength: 45, capLevelToPlayerSize: true,
     })
-    renditions(engine, Engine, quality)
+    if (quality) renditions(engine, Engine, quality)
     engine.on(Engine.Events.ERROR, (_, data) => { if (active && data.fatal) failed() })
     engine.attachMedia(video)
     engine.loadSource(new URL(stream.master_playlist_url, api.client.base).href)
@@ -163,6 +150,37 @@ export function attach(api: Playback, video: HTMLVideoElement, id: string, posit
   return () => {
     active = false
     engine?.destroy()
+  }
+}
+
+// Only the party service owns this session and its watch history.
+export function attachParty(api: Playback, video: HTMLVideoElement, stream: Stream, offset: number, failed: () => void) {
+  return decode(api, video, () => Promise.resolve(stream), () => undefined, failed, undefined, offset)
+}
+
+export function attach(api: Playback, video: HTMLVideoElement, id: string, position: Promise<number>,
+  bitmap: string | undefined,
+  started: (stream: Stream) => void, failed: () => void, quality: QualityEvents) {
+  const reader = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
+  let session: Stream | undefined
+  function release() {
+    if (session) void api.stop(session.session_id, reader).catch(() => undefined)
+    session = undefined
+  }
+  async function prepare(current: () => boolean) {
+    const at = await position
+    if (!current()) return
+    const stream = await api.start(id, at, reader, bitmap)
+    session = stream
+    if (!current()) {
+      release()
+      return
+    }
+    return stream
+  }
+  const stop = decode(api, video, prepare, started, failed, quality)
+  return () => {
+    stop()
     release()
   }
 }

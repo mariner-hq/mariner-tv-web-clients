@@ -5,12 +5,15 @@ import { resolve } from 'node:path'
 // Share the shell's Preact instance (including hooks) and transport types.
 const shared = new Map([
   ['preact', 'h,Fragment'],
+  ['valibot', 'array,object,string,number,boolean,nullish,parse,pipe,regex'],
+  [resolve('apps/tv/api/endpoints.ts'), 'endpoints'],
   ['preact/hooks', 'useState,useLayoutEffect,useEffect,useRef,useMemo,useCallback'],
   [resolve('apps/tv/strings.ts'), 'strings'],
   [resolve('apps/tv/language.ts'), 'localized,switchLanguage'],
   [resolve('apps/tv/Icon.tsx'), 'Icon'],
   [resolve('apps/tv/remote.ts'), 'focusControl,mediaKeys,remoteCode'],
-  [resolve('apps/tv/api/transport.ts'), 'RequestError'],
+  [resolve('apps/tv/api/transport.ts'), 'RequestError,transport'],
+  [resolve('apps/tv/api/session.ts'), 'authentication,logout'],
   [resolve('apps/tv/api/captions.ts'), 'captionTracks,captionBlob,primaryAudio'],
   [resolve('packages/playback/index.ts'), 'clock,clampSeek,resumePoint'],
 ])
@@ -38,7 +41,8 @@ const shell = {
 }
 
 export async function screens(options) {
-  const entries = { Player: 'apps/tv/player/Player.tsx', Editor: 'apps/tv/browse/Editor.tsx', Account: 'apps/tv/account/Account.tsx' }
+  const entries = { Pairing: 'apps/tv/Pairing.tsx', Player: 'apps/tv/player/Player.tsx', Editor: 'apps/tv/browse/Editor.tsx',
+    Account: 'apps/tv/account/Account.tsx', Party: 'apps/tv/party/Party.tsx' }
   for (const [name, entry] of Object.entries(entries)) {
     const result = await build({ ...options, entryPoints: [entry], globalName: `Mariner${name}`,
       plugins: [shell], metafile: true })

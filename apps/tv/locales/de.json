@@ -1,5 +1,8 @@
 {
   "main": {
+    "connect": "Gerät verbinden", "instructions": "Scanne den QR-Code oder öffne diese Adresse auf dem Handy oder Computer. Melde dich an und gib den Code ein.",
+    "unsupportedPair": "Dieser Server unterstützt keine Gerätecodes. Gehe zurück und melde dich mit deinem Passwort an.",
+    "codeExpired": "Dieser Code ist ungültig. Versuche es erneut, um einen neuen Code zu erhalten.",
     "exitPrompt": "Mariner beenden?", "exit": "Beenden",
     "searchLibrary": "Diese Mediathek durchsuchen",
     "findEpisode": "Erste Folge suchen",
@@ -201,6 +204,7 @@
     "hint": "Bei aktiven Filtern oder aktiver Sortierung wird im Titel gesucht. Mit „Person“ filterst du nach Besetzung oder Filmteam."
   },
   "account": {
+    "sessions": "Sitzungen", "current": "Dieser Fernseher", "seen": "Zuletzt aktiv",
     "name": "Anzeigename", "limit": "Altersfreigabe", "hours": "Stunden angesehen", "plays": "Wiedergaben", "completed": "Abgeschlossen",
     "title": "Profileinstellungen",
     "reset": "Zurücksetzen",

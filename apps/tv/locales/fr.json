@@ -1,5 +1,8 @@
 {
   "main": {
+    "connect": "Connecter un appareil", "instructions": "Scannez le QR code ou ouvrez cette adresse sur votre téléphone ou ordinateur. Connectez-vous et saisissez le code.",
+    "unsupportedPair": "Ce serveur ne prend pas en charge les codes. Revenez en arrière pour utiliser votre mot de passe.",
+    "codeExpired": "Ce code n’est plus valide. Réessayez pour en obtenir un nouveau.",
     "exitPrompt": "Quitter Mariner ?", "exit": "Quitter",
     "searchLibrary": "Rechercher dans cette bibliothèque",
     "findEpisode": "Trouver le premier épisode",
@@ -201,6 +204,7 @@
     "hint": "Avec un filtre ou un tri, la recherche porte sur les titres. Utilisez « Personne » pour filtrer par acteur ou membre de l’équipe."
   },
   "account": {
+    "sessions": "Sessions", "current": "Ce téléviseur", "seen": "Dernière activité",
     "name": "Nom affiché", "limit": "Classification maximale", "hours": "Heures de visionnage", "plays": "Lectures", "completed": "Terminés",
     "title": "Paramètres du profil",
     "reset": "Réinitialiser",

@@ -22,3 +22,7 @@
 .account [aria-disabled=true]:not(:focus) { color: var(--muted); background: transparent }
 .account [data-row=retry] button { margin-left: 1rem }
 .account [data-row=account] button:last-child { margin-left: auto }
+.account [data-row=account] > button { padding: .65rem .85rem; font-size: .92rem }
+.account .sessions { background: transparent; color: var(--ink); width: 65vw; max-height: 82vh; border: 0 }
+.account .sessions::backdrop { background: rgba(3,8,15,.88) }
+.account .sessions [data-row=sessions] { margin-bottom: 1.1rem }

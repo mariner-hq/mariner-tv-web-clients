@@ -6,6 +6,7 @@ import { strings as s } from '../strings.ts'
 import { Rail } from './Rail.tsx'
 import { EpisodeAction } from './EpisodeAction.tsx'
 import { Synopsis } from './Synopsis.tsx'
+import { together } from '../party/title.ts'
 import type { Viewer } from './viewer.ts'
 import { clock } from '../../../packages/playback/index.ts'
 import { cardId, type Card, type View } from './cards.ts'
@@ -73,6 +74,11 @@ function Playback({ card, nav, resumeSeconds, checked, viewer }: HeroProps) {
   </>
 }
 
+function PartyAction({ nav, card }: Pick<HeroProps, 'nav' | 'card'>) {
+  if (card.kind !== 'item' || card.unavailable) return null
+  return <button data-key="party" onClick={() => { nav.together({ item: card.id }) }}>{together()}</button>
+}
+
 function Organize({ nav, card, view }: HeroProps) {
   const { kind, id, title } = card
   const { parent } = nav
@@ -87,6 +93,7 @@ function Organize({ nav, card, view }: HeroProps) {
       {link.kind === 'show' ? s.goShow : s.goSeason}
     </button>}
     {card.overview && card.overview.length > 150 && <Synopsis title={title} text={card.overview} />}
+    <PartyAction nav={nav} card={card} />
   </div>
 }
 

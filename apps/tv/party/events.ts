@@ -1,0 +1,82 @@
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { roomUpdate, type Parties, type Room } from '../api/party.ts'
+import { RequestError } from '../api/transport.ts'
+
+async function consume(reader: ReadableStreamDefaultReader<Uint8Array>, receive: (line: string) => void) {
+  const decoder = new TextDecoder()
+  let buffer = ''
+  for (;;) {
+    const timer = window.setTimeout(() => { void reader.cancel().catch(() => undefined) }, 45000)
+    let chunk
+    try { chunk = await reader.read() } finally { window.clearTimeout(timer) }
+    if (chunk.done) return
+    buffer += decoder.decode(chunk.value, { stream: true })
+    if (buffer.length > 1024 * 1024) throw Error('Oversized party event')
+    const lines = buffer.split('\n')
+    buffer = lines.pop() ?? ''
+    for (const line of lines) {
+      if (line.startsWith('data:')) receive(line.slice(5))
+    }
+  }
+}
+
+function subscribe(api: Parties, id: string, viewer: string, current: { current: Room | undefined },
+  set: (value: Room | undefined) => void, disconnect: (value: boolean) => void) {
+  let active = true
+  const stopped = () => !active
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
+  let timer: number | undefined
+  function accept(next?: Room) {
+    if (!active) return
+    if (!next?.seats.some(seat => seat.user_id === viewer)) {
+      active = false
+      void reader?.cancel().catch(() => undefined)
+      set(undefined)
+    } else set(next)
+  }
+  async function connect() {
+    try {
+      const response = await api.events(id)
+      reader = response.body?.getReader()
+      if (!reader || !active) return
+      // Subscribe first so changes during the snapshot are queued.
+      const snapshot = await api.get(id)
+      if (stopped()) return
+      disconnect(false)
+      accept(snapshot)
+      await consume(reader, line => {
+        if (current.current) accept(roomUpdate(line)(current.current))
+      })
+    } catch (error) {
+      if (error instanceof RequestError && [403, 404].includes(error.status)) accept()
+    } finally {
+      void reader?.cancel().catch(() => undefined)
+      if (active) {
+        disconnect(true)
+        timer = window.setTimeout(() => { void connect() }, 2000)
+      }
+    }
+  }
+  void connect()
+  return () => {
+    active = false
+    window.clearTimeout(timer)
+    void reader?.cancel().catch(() => undefined)
+  }
+}
+
+export function useRoom(api: Parties, initial: Room, viewer: string) {
+  const [room, render] = useState<Room | undefined>(initial)
+  const current = useRef<Room | undefined>(initial)
+  function set(value: Room | undefined) {
+    current.current = value
+    render(value)
+  }
+  const [offline, disconnect] = useState(false)
+  useLayoutEffect(() => subscribe(api, initial.id, viewer, current, set, disconnect), [api, initial, viewer])
+  // A delayed lobby response must never rewind a live or ended room.
+  function applyLobby(next: Room) {
+    if (current.current?.state === 'lobby') set(next)
+  }
+  return { room, set: applyLobby, offline }
+}

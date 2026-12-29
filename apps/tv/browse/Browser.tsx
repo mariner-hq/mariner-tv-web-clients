@@ -4,7 +4,7 @@ import { Icon } from '../Icon.tsx'
 import { switchLanguage } from '../language.ts'
 import type { Session } from '../api/session.ts'
 import { transport } from '../api/transport.ts'
-import { Video, Editing, Profile } from '../deferred.tsx'
+import { Video, Editing, Profile, Together } from '../deferred.tsx'
 import { strings as s } from '../strings.ts'
 import { useNavigation } from './navigation.ts'
 import { Page } from './Page.tsx'
@@ -44,6 +44,8 @@ export function Browser(props: Props) {
   const [profile, update] = useState(session.user.profile)
   const [contrast, setContrast] = useState(session.user.profile.theme_id === 'high-contrast')
   const style = contrast ? 'browse contrast' : 'browse'
+  if (nav.party) return <Together media={client.media} viewer={session.id} close={nav.back}
+    item={nav.party.item} contrast={contrast} />
   return <ArtworkProvider load={client.image} catalog={client.catalog}>
     {nav.playing ? <Video key={nav.playing.id} selection={nav.playing} api={client.media} close={nav.back}
       next={nav.next} finish={nav.finish} contrast={contrast} /> :

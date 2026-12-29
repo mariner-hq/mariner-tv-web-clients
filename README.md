@@ -50,8 +50,8 @@ player controls to scrub, Left or Right to preview a position, and Select
 to jump. Press Down from the playback buttons to change speed or choose
 from the stream's available quality levels. Auto lets the player adjust
 quality as bandwidth changes. Back closes an open menu or stops playback.
-Choose a text subtitle track and preview its size during playback. Size
-applies to the current video. Selecting a supported bitmap track restarts
+Choose a text subtitle track and adjust size, color and timing for the
+current video. Selecting a supported bitmap track restarts
 the stream at the current position with subtitles burned into the video.
 Chapters, Skip intro, Skip credits and Next episode appear when available.
 Series and season pages offer the matching episode
@@ -62,6 +62,12 @@ Open your profile to edit your display name, see viewing statistics or
 change playback, subtitle and Home preferences. Choose English, Spanish,
 French, German, Portuguese or Arabic. Save each changed setting individually.
 Reset restores the server default for that setting across devices.
+
+Choose **Watch Together** on a movie or episode to create a party, or
+join one from **Search → Watch Together**. Mark yourself ready in the lobby.
+Once at least two viewers are present and everyone is ready, select **Start**.
+Play, pause and seeking affect the group. Text subtitles are local to your TV.
+Open **Chat** during playback or press Back from the controls to leave.
 
 Playback requires Media Source Extensions and a
 server capable of starting HLS sessions. Direct play and alternate audio
@@ -90,6 +96,11 @@ Use HTTPS outside a trusted network. See [server access](docs/platforms.md#conne
 before trying a packaged build.
 
 The interface follows the TV language unless you choose a profile language.
+On servers with device pairing, enter the server address and choose
+**Connect a device**. Scan the QR code or open the displayed address on
+your phone. Sign in, enter the TV code and approve the connection within
+five minutes. The QR code contains only the address. Password sign-in
+remains available. Use **Sessions** in your profile to sign out another session.
 Open your account menu to switch between dark and high contrast or sign out.
 **Stay signed in** is on by default in the TV packages. Turn it off on a
 shared TV. The app saves an origin-bound session token in local storage and

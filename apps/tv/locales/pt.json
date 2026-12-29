@@ -1,5 +1,8 @@
 {
   "main": {
+    "connect": "Conectar dispositivo", "instructions": "Escaneie o código QR ou abra este endereço no celular ou computador. Entre na sua conta e digite o código.",
+    "unsupportedPair": "Este servidor não aceita códigos de dispositivo. Volte e entre com sua senha.",
+    "codeExpired": "Este código não é mais válido. Tente novamente para receber outro.",
     "exitPrompt": "Sair do Mariner?", "exit": "Sair",
     "searchLibrary": "Buscar nesta biblioteca",
     "findEpisode": "Encontrar o primeiro episódio",
@@ -201,6 +204,7 @@
     "hint": "Com filtros ou ordenação, a busca considera apenas títulos. Use “Pessoa” para filtrar por elenco ou equipe."
   },
   "account": {
+    "sessions": "Sessões", "current": "Esta TV", "seen": "Última atividade",
     "name": "Nome de exibição", "limit": "Classificação máxima", "hours": "Horas assistidas", "plays": "Reproduções", "completed": "Concluídos",
     "title": "Configurações do perfil",
     "reset": "Redefinir",

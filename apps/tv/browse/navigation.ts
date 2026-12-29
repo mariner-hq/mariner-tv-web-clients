@@ -72,11 +72,13 @@ export function useNavigation() {
   const history = useHistory()
   const [account, setAccount] = useState(false)
   const [playing, play] = useState<Selection>()
+  const [party, enter] = useState<{ item?: string }>()
   const [editor, edit] = useState<Edit>()
   const busy = useRef(false)
   function back() {
     if (busy.current) return true
-    if (playing) play(undefined)
+    if (party) enter(undefined)
+    else if (playing) play(undefined)
     else if (editor) edit(undefined)
     else if (account) {
       setAccount(false)
@@ -105,6 +107,7 @@ export function useNavigation() {
     play(undefined)
   }
   return { ...history, back, playing, next, finish, editor, account, setAccount, done, busy,
+    party, together: (request: { item?: string }) => { history.save(); enter(request) },
     open: (target: Target) => { setAccount(false); history.open(target) },
     select: (tab: Tab) => { setAccount(false); history.select(tab) },
     launch: (selection: Selection) => { history.save(); play(selection) },

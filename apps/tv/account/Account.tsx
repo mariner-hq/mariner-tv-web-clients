@@ -5,6 +5,7 @@ import { switchLanguage } from '../language.ts'
 import { strings as s } from '../strings.ts'
 import { controls, labels as l, type Option } from './options.ts'
 import { Identity, type IdentityProps } from './Identity.tsx'
+import { Sessions } from './Sessions.tsx'
 
 interface Props extends IdentityProps {
   origin: string
@@ -97,6 +98,13 @@ function group(key?: string) {
 
 function reveal(panel: HTMLElement, target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return
+  const popup = target.closest('dialog')
+  if (popup) {
+    const box = target.getBoundingClientRect()
+    const bounds = popup.getBoundingClientRect()
+    if (box.bottom > bounds.bottom || box.top < bounds.top) target.scrollIntoView({ block: 'center' })
+    return
+  }
   const section = target.closest('section')
   if (!section) {
     panel.scrollTop = 0
@@ -128,6 +136,7 @@ export function Account(props: Props) {
         <button onClick={nav.back}>{s.back}</button>
         <button onClick={toggle}>{contrast ? s.dark : s.contrast}</button>
         <button data-key="identity" aria-expanded={editing} onClick={() => { if (!nav.busy.current) edit(!editing) }}>{l.name}</button>
+        <Sessions viewer={props.viewer} />
         <button onClick={() => { if (!nav.busy.current) signOut() }}>{s.signOut}</button>
       </div>
       <small>Mariner {document.documentElement.dataset.version} · {origin}</small>

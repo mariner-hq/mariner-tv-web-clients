@@ -2,9 +2,13 @@ import { useLayoutEffect, useState } from 'preact/hooks'
 import type { Player } from './player/Player.tsx'
 import type { Editor } from './browse/Editor.tsx'
 import type { Account } from './account/Account.tsx'
+import type { Pairing } from './Pairing.tsx'
+import type { Party } from './party/Party.tsx'
 import { strings as s } from './strings.ts'
 
 interface Screens {
+  Pairing: typeof Pairing
+  Party: typeof Party
   Account: typeof Account
   Player: typeof Player
   Editor: typeof Editor
@@ -14,6 +18,8 @@ type Host = Window & { [K in keyof Screens as `Mariner${K}`]?: Pick<Screens, K> 
 
 const host: Host = window
 const loaded = {
+  Pairing: () => host.MarinerPairing?.Pairing,
+  Party: () => host.MarinerParty?.Party,
   Account: () => host.MarinerAccount?.Account,
   Player: () => host.MarinerPlayer?.Player,
   Editor: () => host.MarinerEditor?.Editor,
@@ -61,6 +67,18 @@ function useScreen(name: keyof Screens) {
 export function Video(props: Parameters<typeof Player>[0]) {
   const waiting = useScreen('Player')
   const Screen = loaded.Player()
+  return Screen ? <Screen {...props} /> : <main class="browse">{waiting}</main>
+}
+
+export function Connect(props: Parameters<typeof Pairing>[0]) {
+  const waiting = useScreen('Pairing')
+  const Screen = loaded.Pairing()
+  return Screen ? <Screen {...props} /> : waiting
+}
+
+export function Together(props: Parameters<typeof Party>[0]) {
+  const waiting = useScreen('Party')
+  const Screen = loaded.Party()
   return Screen ? <Screen {...props} /> : <main class="browse">{waiting}</main>
 }
 

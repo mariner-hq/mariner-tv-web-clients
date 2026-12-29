@@ -1,6 +1,9 @@
 import { localized } from './language.ts'
 
 const en = {
+  connect: 'Connect a device', instructions: 'On your phone or computer, scan or open this address. Sign in and enter the code.',
+  unsupportedPair: 'This server does not support device codes. Go back to sign in with your password.',
+  codeExpired: 'This code is no longer valid. Try again for a new code.',
   exitPrompt: 'Exit Mariner?', exit: 'Exit',
   searchLibrary: 'Search this library', findEpisode: 'Find first episode',
   myLibraries: 'Your libraries', seasons: 'Seasons', episodeList: 'Episodes',
@@ -46,6 +49,9 @@ const en = {
 }
 
 const es: typeof en = {
+  connect: 'Conectar un dispositivo', instructions: 'Escanea o abre esta dirección en tu móvil u ordenador. Inicia sesión e introduce el código.',
+  unsupportedPair: 'Este servidor no admite códigos. Vuelve para iniciar sesión con tu contraseña.',
+  codeExpired: 'Este código ya no es válido. Inténtalo de nuevo para obtener otro.',
   searchLibrary: 'Buscar en esta biblioteca', findEpisode: 'Buscar primer episodio',
   myLibraries: 'Tus bibliotecas', seasons: 'Temporadas', episodeList: 'Episodios',
   browseAll: 'Ver biblioteca',

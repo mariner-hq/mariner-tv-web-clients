@@ -13,7 +13,7 @@ interface Props {
   pin: (open: boolean) => void
   defaults: Defaults | undefined
   bitmap: string | undefined
-  burn: (track?: string) => void
+  burn?: (track?: string) => void
 }
 
 type Tracks = Awaited<ReturnType<typeof captionTracks>>
@@ -84,16 +84,17 @@ function useDefault({ client, id, defaults }: Props, tracks?: Tracks | null) {
   return index
 }
 
-function useTracks({ client, id }: Props) {
+function useTracks({ client, id, burn }: Props) {
+  const textOnly = !burn
   const [list, setList] = useState<{ client: Props['client']; id: string; tracks: Tracks | null }>()
   const [attempt, retry] = useState(0)
   useLayoutEffect(() => {
     let active = true
     void captionTracks(client, id).then(tracks => {
-      if (active) setList({ client, id, tracks })
+      if (active) setList({ client, id, tracks: textOnly ? tracks.filter(track => track.servable) : tracks })
     }, () => { if (active) setList({ client, id, tracks: null }) })
     return () => { active = false }
-  }, [client, id, attempt])
+  }, [client, id, attempt, textOnly])
   const tracks = list?.client === client && list.id === id ? list.tracks : undefined
   return { tracks, retry: () => { retry(attempt + 1) } }
 }
@@ -114,7 +115,7 @@ export function Captions(props: Props) {
     select={next => {
       if (failed && next === index) refresh(reload + 1)
       const track = tracks[next]
-      props.burn(track && !track.servable ? track.id : undefined)
+      props.burn?.(track && !track.servable ? track.id : undefined)
       select(next)
     }} />
 }

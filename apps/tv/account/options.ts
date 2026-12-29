@@ -3,6 +3,7 @@ import { localized } from '../language.ts'
 import { strings as s } from '../strings.ts'
 
 export const labels = localized('account', {
+  sessions: 'Sesiones', current: 'Este televisor', seen: 'Última actividad',
   name: 'Nombre visible', limit: 'Clasificación máxima', hours: 'Horas vistas', plays: 'Reproducciones', completed: 'Finalizados',
   title: 'Ajustes del perfil', reset: 'Restablecer', standard: 'Predeterminado', save: 'Guardar',
   saved: 'Guardado', pending: 'Sin guardar', saving: 'Guardando…',
@@ -15,6 +16,7 @@ export const labels = localized('account', {
   stay: 'Quedarme aquí', home: 'Inicio', details: 'Detalles', yes: 'Sí', no: 'No',
   note: 'Estos ajustes se aplican a tu perfil en todos los dispositivos.',
 }, {
+  sessions: 'Sessions', current: 'This TV', seen: 'Last active',
   name: 'Display name', limit: 'Rating limit', hours: 'Hours watched', plays: 'Plays', completed: 'Completed',
   title: 'Profile settings', reset: 'Reset', standard: 'Default', save: 'Save',
   saved: 'Saved', pending: 'Unsaved', saving: 'Saving…',

@@ -62,10 +62,13 @@ export async function restore(saved: Saved): Promise<Session> {
   return { ...saved, user }
 }
 
-export async function login(origin: string, username: string, password: string): Promise<Session> {
-  const { user, token } = await transport(origin).read(
-    v.object({ user: viewer, token: text }), endpoints.login, { body: { username, password } })
+export async function authentication(origin: string, response: Response): Promise<Session> {
+  const { user, token } = v.parse(v.object({ user: viewer, token: text }), await transport(origin).timed(response.json()))
   return { user, id: user.id, origin, token }
+}
+
+export async function login(origin: string, username: string, password: string) {
+  return authentication(origin, await transport(origin).request(endpoints.login, { body: { username, password } }))
 }
 
 export async function logout({ origin, token }: Session) {

@@ -4,6 +4,7 @@ import type { Playback } from '../api/playback.ts'
 import type { FinishTarget } from '../api/preferences.ts'
 import { strings as s } from '../strings.ts'
 import { Icon } from '../Icon.tsx'
+import { Transport } from './Transport.tsx'
 import { mediaKeys, remoteCode } from '../remote.ts'
 import { Captions } from './Captions.tsx'
 import { Finish } from './Finish.tsx'
@@ -117,20 +118,6 @@ interface ButtonsProps {
   extras: ReturnType<typeof useExtras>
   video: HTMLVideoElement | null
   props: Props
-}
-
-interface TransportProps {
-  icon: 'play' | 'pause' | 'rewind' | 'forward' | 'next' | 'stop'
-  label: string
-  action: () => void
-}
-
-function Transport({ icon, label, action }: TransportProps) {
-  return <button class="transport" aria-label={label} onClick={action}>
-    <Icon name={icon} />
-    {(icon === 'rewind' || icon === 'forward') && <b aria-hidden="true">10</b>}
-    <span>{label}</span>
-  </button>
 }
 
 function Buttons({ session, controls, extras, props }: ButtonsProps) {

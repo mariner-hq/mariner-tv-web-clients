@@ -4,6 +4,7 @@ import { Discover } from '../discovery/Discover.tsx'
 import { strings as s } from '../strings.ts'
 import type { Navigation } from './navigation.ts'
 import { PeopleControls } from './People.tsx'
+import { together } from '../party/title.ts'
 import type { Viewer } from './viewer.ts'
 
 const orders = [
@@ -35,6 +36,7 @@ export function Toolbar({ nav, viewer }: { nav: Navigation; viewer: Viewer }) {
       {kind === 'search' && !term && !Object.keys(filters ?? {}).length && <div data-row="directories">
         {(['genres', 'people'] as const).map(key => <button data-key={key} key={key}
           onClick={() => { nav.open({ kind: key, id: key, title: s[key] }) }}>{s[key]}</button>)}
+        <button data-key="party" onClick={() => { nav.together({}) }}>{together()}</button>
       </div>}
     </>
   }
