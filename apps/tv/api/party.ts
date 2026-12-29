@@ -3,10 +3,11 @@ import { endpoints as api } from './endpoints.ts'
 import type { transport } from './transport.ts'
 
 const state = pipe(string(), regex(/^(lobby|live)$/))
-const identity = { id: string(), item_id: string(), item_title: string(), state }
-const summaries = array(object({ ...identity, created_by_name: string(), seat_count: number() }))
-const seats = array(object({ user_id: string(), display_name: string(), ready: boolean(), connected: boolean() }))
-const message = object({ id: number(), display_name: string(), body: string(), kind: nullish(string()) })
+const identity = { id: string(), item_id: string(), item_title: string(), poster_url: nullish(string()), state }
+const person = { display_name: string(), avatar_key: nullish(string()) }
+const summaries = array(object({ ...identity, created_by_name: string(), created_by_avatar_key: nullish(string()), seat_count: number() }))
+const seats = array(object({ ...person, user_id: string(), ready: boolean(), connected: boolean() }))
+const message = object({ ...person, id: number(), user_id: nullish(string()), body: string(), kind: nullish(string()) })
 const timeline = object({
   playing: boolean(), position_seconds: number(),
   paused_by: nullish(object({ display_name: string() })),
@@ -15,7 +16,8 @@ const timeline = object({
   })),
 })
 const detail = object({
-  ...identity, seats, duration_seconds: number(), transport: nullish(timeline), recent_chat: array(message),
+  ...identity, seats, created_by: nullish(object({ ...person, user_id: string() })),
+  duration_seconds: number(), transport: nullish(timeline), recent_chat: array(message),
 })
 export type Room = InferOutput<typeof detail>
 export type Timeline = InferOutput<typeof timeline>

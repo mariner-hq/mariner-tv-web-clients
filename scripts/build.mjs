@@ -28,6 +28,7 @@ for (const platform of ['browser', 'webos', 'tizen']) {
   await cp('node_modules/qrcode-generator/dist/qrcode.js', `${dir}/qr.js`)
   await cp('platforms/qr-license.txt', `${dir}/qr-license.txt`)
   await cp('.github/assets/logo.svg', `${dir}/logo.svg`)
+  await cp('apps/tv/party/cinema.svg', `${dir}/cinema.svg`)
   await writeFile(`${dir}/index.html`, `<!doctype html>
 <html lang="en" data-platform="${platform}" data-version="${version}">
 <head><meta charset="utf-8"><title>Mariner</title>

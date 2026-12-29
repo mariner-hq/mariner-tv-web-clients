@@ -9,7 +9,7 @@ interface Props {
   label: string
   description?: string
   pin: (open: boolean) => void
-  icon: 'captions' | 'speed' | 'quality' | 'playlist' | 'audio'
+  icon: 'captions' | 'speed' | 'quality' | 'playlist' | 'audio' | 'chat'
   children: (dismiss: () => void) => ComponentChildren
 }
 

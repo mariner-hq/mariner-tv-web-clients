@@ -1,4 +1,7 @@
-import { useLayoutEffect, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { Icon } from '../Icon.tsx'
+import { social } from './social.ts'
+import { Portrait } from './Portrait.tsx'
 import type { Control, Parties, Room, Timeline } from '../api/party.ts'
 import type { Playback } from '../api/playback.ts'
 import { Chat } from './Chat.tsx'
@@ -14,18 +17,32 @@ interface Props {
   api: Parties
   media: Playback
   room: Room
+  viewer: string
   timeline: Timeline
   offline: boolean
   close: () => void
   contrast: boolean
 }
 
+function useVisibility(pinned: boolean) {
+  const [hidden, hide] = useState(false)
+  const timer = useRef<number>()
+  function reveal() {
+    hide(false)
+    window.clearTimeout(timer.current)
+    if (!pinned) timer.current = window.setTimeout(() => { hide(true) }, 3500)
+  }
+  useLayoutEffect(() => {
+    reveal()
+    return () => { window.clearTimeout(timer.current) }
+  }, [pinned])
+  return { hidden: hidden && !pinned, reveal }
+}
+
 function useRemote(props: Props, position: () => number, pinned: boolean) {
   const [failed, fail] = useState(false)
-  const [hidden, hide] = useState(false)
-  const [activity, wake] = useState(0)
-  const reveal = () => { hide(false); wake(Date.now()) }
   const { api, room, timeline, close } = props
+  const { hidden, reveal } = useVisibility(pinned || props.offline || failed || !timeline.playing)
   function send(body: Control) {
     if (props.offline || !timeline.session) return
     fail(false)
@@ -37,23 +54,19 @@ function useRemote(props: Props, position: () => number, pinned: boolean) {
   }
   useLayoutEffect(() => mediaKeys(window), [])
   useLayoutEffect(() => {
-    if (pinned || props.offline || failed || !timeline.playing) {
-      hide(false)
-      return
-    }
-    const timer = window.setTimeout(() => { hide(true) }, 3500)
-    return () => { window.clearTimeout(timer) }
-  }, [pinned, props.offline, failed, activity, timeline.playing])
-  useLayoutEffect(() => {
     const actions = new Map<number, () => void>([
       [415, () => { send({ action: 'play' }) }], [19, () => { send({ action: 'pause' }) }],
       [10252, toggle], [32, toggle], [413, close], [412, () => { seek(-10) }], [417, () => { seek(10) }],
     ])
-    if (hidden) actions.set(13, toggle)
+    if (hidden) {
+      actions.set(13, toggle)
+      for (const code of [37, 38, 39, 40]) actions.set(code, reveal)
+    }
     function key(event: KeyboardEvent) {
+      if (document.querySelector('.party-live dialog[open]')) return
       reveal()
-      if (event.target instanceof HTMLInputElement || (event.target instanceof Element && event.target.closest('dialog'))) return
-      const action = actions.get(remoteCode(event))
+      const code = remoteCode(event)
+      const action = code === 13 && event.repeat ? reveal : actions.get(code)
       if (!action) return
       event.preventDefault()
       event.stopImmediatePropagation()
@@ -64,6 +77,25 @@ function useRemote(props: Props, position: () => number, pinned: boolean) {
   })
   const jump = (position: number) => { send({ action: 'seek', position }) }
   return { hidden, reveal, toggle, seek, jump, failed }
+}
+
+function Presence({ room, viewer, offline, timeline }: Props) {
+  const connected = room.seats.filter(seat => seat.connected)
+  const people = connected.concat(room.seats.filter(seat => !seat.connected)).slice(0, 4)
+  const l = labels()
+  return <header role="group" class="live-group" aria-label={s.people}>
+    <strong role="status"><Icon name="party" />{offline ? l.reconnect : `${l.live} · ${String(connected.length)}`}</strong>
+    {people.map(seat => <span key={seat.user_id} data-away={!seat.connected}>
+      <Portrait name={seat.display_name} avatar={seat.avatar_key} />
+      <bdi>{seat.display_name}</bdi>
+      {seat.user_id === viewer && <small>{social().you}</small>}
+      {!seat.connected && <small>{social().away}</small>}
+    </span>)}
+    {room.seats.length > people.length && <span dir="ltr">+{room.seats.length - people.length}</span>}
+    {!timeline.playing && <strong><Icon name="pause" />{s.pause}
+      {timeline.paused_by && <bdi> · {timeline.paused_by.display_name}</bdi>}
+    </strong>}
+  </header>
 }
 
 function Heading({ room, media, timeline, position, seek, scrub }: Props & {
@@ -78,9 +110,8 @@ function Heading({ room, media, timeline, position, seek, scrub }: Props & {
   const duration = room.duration_seconds
   const time = Math.min(duration, position())
   return <>
-    <h1>{room.item_title}</h1>
+    <h1><bdi>{room.item_title}</bdi></h1>
     <Scrubber api={media} id={room.item_id} position={time} duration={duration} chapters={[]} seek={seek} scrub={scrub} />
-    {timeline.paused_by && <p>{s.pause} · {timeline.paused_by.display_name}</p>}
   </>
 }
 
@@ -112,7 +143,7 @@ function PlaybackButtons({ playing, controls }: { playing: boolean; controls: Re
 }
 
 export function Live(props: Props) {
-  const { timeline, contrast, offline } = props
+  const { timeline, contrast } = props
   const [drawer, pin] = useState(false)
   const [scrubbing, scrub] = useState(false)
   const stream = useStream(props)
@@ -121,18 +152,18 @@ export function Live(props: Props) {
   useLayoutEffect(() => {
     if (!controls.hidden) document.querySelector<HTMLButtonElement>('.hud button')?.focus()
   }, [controls.hidden, stream.failed])
-  return <main class={contrast ? 'player contrast' : 'player'} onMouseMove={controls.reveal}>
-    <video ref={stream.bind} playsInline onClick={controls.toggle} />
+  return <main class={`player party-live${contrast ? ' contrast' : ''}`} onMouseMove={controls.reveal}>
+    <video ref={stream.bind} playsInline onClick={() => { controls.reveal(); controls.toggle() }} />
     <section class={controls.hidden ? 'hud quiet' : 'hud'}>
+      <Presence {...props} />
       {!controls.hidden && <Heading {...props} position={stream.position} seek={controls.jump} scrub={scrub} />}
-      {offline && <p role="status">{l.reconnect}</p>}
       {controls.failed && <p role="alert">{s.changeFailed}</p>}
       {stream.failed && <p role="alert">{s.streamFailed}</p>}
       <div data-row="controls">
         {stream.failed && <button onClick={stream.retry}>{s.retry}</button>}
         <PlaybackButtons playing={timeline.playing} controls={controls} />
         <Chat {...props} pin={pin} />
-        <button onClick={props.close}>{l.leave}</button>
+        <button onClick={props.close}><Icon name="close" />{l.leave}</button>
       </div>
       <LocalSettings {...props} stream={stream} pin={pin} />
     </section>

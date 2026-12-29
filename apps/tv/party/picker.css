@@ -1,0 +1,72 @@
+.browse.party.picking {
+  padding: 5vh 5vw 8vh;
+  --surface: #090e1b; --card: #192139; --edge: #465477; --accent: #53efd0; --muted: #c4cce5;
+  position: relative; z-index: 0; background: var(--surface);
+}
+.picking .pick-cinema {
+  position: absolute; z-index: -1; top: 0; right: 0; width: 100%; height: 34vh;
+  object-fit: contain; object-position: right center; pointer-events: none;
+}
+[dir=rtl] .picking .pick-cinema { transform: scaleX(-1) }
+.picking.contrast .pick-cinema { display: none }
+.party.picking .party-notice { left: auto; right: 5vw; width: 25%; pointer-events: none }
+[dir=rtl] .party.picking .party-notice { left: 5vw; right: auto }
+.party.picking .pick-frame strong .icon { margin: 0 }
+.browse.party.picking.contrast {
+  --surface: black; --card: black; --accent: #ffea46; --edge: white; --muted: white;
+  background: black;
+}
+.picking .pick-header { display: flex; align-items: center; justify-content: space-between; width: 68% }
+.picking .pick-header h1 { margin: 0; font-size: 2rem; text-shadow: 0 .1rem .5rem #090e1b }
+.picking .pick-header h1 .icon { color: var(--accent); margin: 0 .2rem }
+.picking .pick-header button, .picking [data-row=search] button { border-radius: 2rem }
+.picking [data-row=search] { margin: 1.15rem 0; width: 68% }
+.picking [data-row=search] input { background: var(--surface); min-width: 0 }
+.picking [data-row=pick-filter] { display: flex; align-items: center }
+.picking [data-row=pick-filter] button {
+  border-radius: 2rem; padding: .48rem 1rem; font-size: .92rem; white-space: nowrap; flex: none;
+}
+.picking [aria-pressed=true]:not(:focus) {
+  border-color: var(--accent); color: var(--accent); background: #143036;
+}
+.picking h2 {
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-size: 1.4rem; margin: 0; width: 68%;
+}
+.picking .pick-row { display: flex; margin-top: 1.35rem }
+.picking .pick-card {
+  flex: none; width: 15.5%; padding: 0; margin: 0; overflow: hidden;
+  border-radius: .82rem; text-align: start; color: var(--foam);
+}
+.picking .pick-wide .pick-card { width: 23.6% }
+.picking .pick-card + .pick-card { margin: 0 0 0 1.4% }
+.picking .pick-wide .pick-card + .pick-card { margin-left: 1.86% }
+.picking .pick-frame {
+  display: block; position: relative; height: 19vw;
+  background: radial-gradient(ellipse at 80% 10%, #454480, transparent 75%), #10172b;
+}
+.picking .pick-wide .pick-frame { height: 12vw }
+.picking .pick-art { width: 100%; height: 100%; object-fit: cover; display: block }
+.picking .pick-art[src="logo.svg"] { object-fit: contain; padding: 25%; opacity: .6 }
+.picking .pick-wide .pick-art[src="logo.svg"] { padding: 12% }
+.picking .pick-wide .pick-art.vertical { object-fit: contain }
+.picking .pick-frame strong {
+  position: absolute; bottom: 0; left: 0; right: 0; padding: .45rem .25rem;
+  background: var(--accent); text-align: center; font-size: .88rem; opacity: 0;
+}
+.picking .pick-card bdi, .picking .pick-card small {
+  display: block; padding: 0 .55rem; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+}
+.picking .pick-card bdi { margin: .52rem 0 .15rem }
+.picking .pick-card small { margin-bottom: .5rem; color: var(--muted); font-weight: 500 }
+.picking .pick-card:focus {
+  background: var(--accent); color: #090e1b;
+  box-shadow: 0 0 0 .13rem #090e1b, 0 0 0 .34rem var(--accent), 0 .5rem 1.5rem rgba(83,239,208,.18);
+}
+.picking .pick-card:focus strong { opacity: 1 }
+.picking .pick-card:focus small { color: inherit }
+.picking .pick-pages, .picking .pick-loading { margin-top: 1.5rem }
+.picking .pick-pages [role=alert] { color: #ffa997 }
+[dir=rtl] .picking .pick-card + .pick-card { margin: 0 1.4% 0 0 }
+[dir=rtl] .picking .pick-wide .pick-card + .pick-card { margin-right: 1.86% }
+[dir=rtl] .picking .pick-header button .icon, [dir=rtl] .picking .pick-frame .icon { transform: scaleX(-1) }

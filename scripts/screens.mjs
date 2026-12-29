@@ -11,6 +11,7 @@ const shared = new Map([
   [resolve('apps/tv/strings.ts'), 'strings'],
   [resolve('apps/tv/language.ts'), 'localized,switchLanguage'],
   [resolve('apps/tv/Icon.tsx'), 'Icon'],
+  [resolve('apps/tv/Artwork.tsx'), 'Artwork'],
   [resolve('apps/tv/remote.ts'), 'focusControl,mediaKeys,remoteCode'],
   [resolve('apps/tv/api/transport.ts'), 'RequestError,transport'],
   [resolve('apps/tv/api/session.ts'), 'authentication,logout'],

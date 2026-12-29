@@ -84,7 +84,7 @@ export function useRoom(api: Parties, initial: Room, viewer: string) {
     current.current = value
     render(value)
   }
-  const [offline, disconnect] = useState(true)
+  const [offline, disconnect] = useState<boolean>()
   const [unavailable, block] = useState(false)
   useLayoutEffect(() => subscribe(api, initial.id, viewer, current, set, disconnect, () => { block(true) }), [api, initial, viewer])
   // The caller captured this render's room before sending Ready or Start.
@@ -94,5 +94,5 @@ export function useRoom(api: Parties, initial: Room, viewer: string) {
     if (latest === room || next.state === 'live') set(next)
     else if (latest.seats === room?.seats) set({ ...latest, seats: next.seats })
   }
-  return { room, set: applyLobby, offline, unavailable }
+  return { room, set: applyLobby, offline: offline !== false, connecting: offline === undefined, unavailable }
 }

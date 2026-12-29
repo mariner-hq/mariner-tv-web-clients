@@ -7,6 +7,10 @@ import { focusControl } from '../remote.ts'
 import { together } from './title.ts'
 import { Picker, type Sources } from './Picker.tsx'
 import { feedback, supported, unsupported } from './feedback.ts'
+import type { Card } from '../browse/cards.ts'
+import { Artwork } from '../Artwork.tsx'
+import { Rooms } from './Rooms.tsx'
+import { copy } from './copy.ts'
 
 type List = Awaited<ReturnType<Parties['list']>>
 
@@ -41,19 +45,30 @@ function useDirectory(api: Parties, paused: boolean) {
 }
 
 interface DirectoryProps extends Sources {
-  item: string | undefined; close: () => void; contrast: boolean; cancel: () => void
+  item: Card | undefined; close: () => void; contrast: boolean; cancel: () => void
   api: Parties; enter: (request: Promise<Room>) => void; busy: boolean; message: string
 }
 
 function DirectoryStatus({ error, matches }: { error: string; matches: List | undefined }) {
-  if (error) return <p role="alert">{error}</p>
-  if (!matches) return <p>{s.loading}</p>
-  return matches.length ? null : <p>{labels().empty}</p>
+  if (error) return <p class="room-empty" role="alert">{error}</p>
+  if (!matches) return <div class="room-empty" role="status">{s.loading}</div>
+  if (matches.length) return null
+  return <section class="room-empty">
+    <Icon name="party" />
+    <div><h2>{labels().empty}</h2><p>{copy().first} {copy().invite}</p></div>
+  </section>
 }
 
-function Notice({ busy, message }: Pick<DirectoryProps, 'busy' | 'message'>) {
-  if (busy) return <p class="party-notice" role="status">{s.working}</p>
-  return message ? <p class="party-notice" role="alert">{message}</p> : null
+function Banner({ item }: Pick<DirectoryProps, 'item'>) {
+  return <>
+    <img class="cinema" src="cinema.svg" alt="" />
+    <div class="party-brand"><img src="logo.svg" alt="" /> Mariner</div>
+    <h1>{together()}</h1>
+    {item ? <div class="party-target">
+      <Artwork art={item} class="room-cover" />
+      <bdi>{item.title}</bdi>
+    </div> : <p>{copy().intro}</p>}
+  </>
 }
 
 function useDirectoryFocus(picking: boolean, busy: boolean, rooms: List | undefined, error: string) {
@@ -61,42 +76,50 @@ function useDirectoryFocus(picking: boolean, busy: boolean, rooms: List | undefi
   useLayoutEffect(() => {
     if (picking || busy) { placed.current = false; return }
     if (placed.current && document.activeElement?.matches('.party button:enabled')) return
-    placed.current = !!rooms && !error
+    placed.current = !error
     focusControl(document.querySelector<HTMLButtonElement>('.party button:enabled'))
   }, [rooms, error, picking, busy])
+}
+
+function Notice({ busy, message, action }: Pick<DirectoryProps, 'busy' | 'message'> & { action: string }) {
+  if (busy) return <p class="party-notice" role="status">{action}</p>
+  return message ? <p class="party-notice" role="alert">{message}</p> : null
 }
 
 export function Directory(props: DirectoryProps) {
   const { api, item, close, enter, contrast, busy, message } = props
   const [picking, pick] = useState(false)
-  const { rooms, error, refresh } = useDirectory(api, picking || busy)
-  const matches = rooms?.filter(room => !item || room.item_id === item)
+  const { rooms, error, refresh } = useDirectory(api, busy || picking)
+  const disabled = busy || !!error
+  const matches = item ? rooms?.filter(room => room.item_id === item.id) : rooms
   const l = labels()
   useDirectoryFocus(picking, busy, rooms, error)
-  const create = (id: string) => { if (!busy) enter(api.create(id)) }
-  const status = <Notice busy={busy} message={message} />
+  const [action, setAction] = useState('')
+  const create = (id: string) => {
+    if (disabled) return
+    setAction(copy().creating)
+    enter(api.create(id))
+  }
+  const join = (id: string) => { setAction(copy().joining); enter(api.join(id)) }
   const style = contrast ? 'browse party contrast' : 'browse party'
-  if (picking) return <main class={style}>
+  const status = <Notice busy={busy} message={message} action={action} />
+  if (picking) return <main class={`${style} picking`}>
     {status}
-    <Picker catalog={props.catalog} discovery={props.discovery} create={create} cancel={props.cancel} close={() => { pick(false) }} />
+    <Picker catalog={props.catalog} discovery={props.discovery} create={create} busy={busy}
+      cancel={props.cancel} close={() => { pick(false) }} />
   </main>
-  return <main class={style}>
-    <h1>{together()}</h1>
+  return <main class={`${style} directory`}>
+    <header class="party-banner">
+      <Banner item={item} />
+      <div data-row="create">
+        <button class="party-primary" disabled={disabled}
+          onClick={() => { if (item) create(item.id); else pick(true) }}><Icon name="add" />{l.create}</button>
+        <button onClick={refresh}><Icon name="refresh" />{error ? s.retry : s.refresh}</button>
+        <button onClick={close}><Icon name="back" />{s.back}</button>
+      </div>
+    </header>
     {status}
-    <div data-row="create"><button disabled={!rooms || !!error || busy}
-      onClick={() => { if (item) create(item); else pick(true) }}><Icon name="add" /> {l.create}</button></div>
-    {matches?.map(room => <div data-row="join" key={room.id}>
-      <button disabled={!!error || busy} onClick={() => { enter(api.join(room.id)) }}>
-        <strong>{l.join}</strong>
-        <span><bdi>{room.item_title}</bdi><small><bdi>{room.created_by_name}</bdi></small></span>
-        <em>{room.state === 'live' ? l.live : l.lobby}</em>
-        <Icon name="profile" /> {room.seat_count}
-      </button>
-    </div>)}
     <DirectoryStatus error={error} matches={matches} />
-    <div data-row="manage">
-      <button onClick={refresh}>{error ? s.retry : s.refresh}</button>
-      <button onClick={close}>{s.back}</button>
-    </div>
+    {!!matches?.length && <Rooms rooms={matches} join={join} disabled={disabled} />}
   </main>
 }

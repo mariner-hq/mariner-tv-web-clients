@@ -3,7 +3,7 @@ import type { FocusTarget } from '../../../packages/navigation/index.ts'
 import type { Selection } from '../player/Player.tsx'
 import type { FinishTarget } from '../api/preferences.ts'
 import { focusControl, listenRemote } from '../remote.ts'
-import type { Target } from './cards.ts'
+import type { Card, Target } from './cards.ts'
 import { currentFocus } from './focus.ts'
 import type { Route, Tab } from './pages.ts'
 
@@ -72,7 +72,7 @@ export function useNavigation() {
   const history = useHistory()
   const [account, setAccount] = useState(false)
   const [playing, play] = useState<Selection>()
-  const [party, enter] = useState<{ item?: string }>()
+  const [party, enter] = useState<{ item?: Card }>()
   const [editor, edit] = useState<Edit>()
   const busy = useRef(false)
   function back() {
@@ -107,7 +107,7 @@ export function useNavigation() {
     play(undefined)
   }
   return { ...history, back, playing, next, finish, editor, account, setAccount, done, busy,
-    party, together: (request: { item?: string }) => { history.save(); enter(request) },
+    party, together: (request: { item?: Card }) => { history.save(); enter(request) },
     open: (target: Target) => { setAccount(false); history.open(target) },
     select: (tab: Tab) => { setAccount(false); history.select(tab) },
     launch: (selection: Selection) => { history.save(); play(selection) },

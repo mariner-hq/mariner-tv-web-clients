@@ -48,10 +48,10 @@ export function Browser(props: Props) {
   const [profile, update] = useState(session.user.profile)
   const [contrast, setContrast] = useState(session.user.profile.theme_id === 'high-contrast')
   const style = contrast ? 'browse contrast' : 'browse'
-  if (nav.party) return <Together media={client.media} viewer={session.id} close={nav.back}
-    catalog={client.catalog} discovery={client.discovery} item={nav.party.item} contrast={contrast} />
   return <ArtworkProvider load={client.image} catalog={client.catalog}>
-    {nav.playing ? <Video key={nav.playing.id} selection={nav.playing} api={client.media} close={nav.back}
+    {nav.party ? <Together media={client.media} viewer={session.id} close={nav.back}
+      catalog={client.catalog} discovery={client.discovery} item={nav.party.item} contrast={contrast} /> :
+    nav.playing ? <Video key={nav.playing.id} selection={nav.playing} api={client.media} close={nav.back}
       next={nav.next} finish={nav.finish} contrast={contrast} /> :
       nav.editor ? <main class={style}><Editing viewer={client} nav={nav} action={nav.editor} /></main> :
       <main class={style}>

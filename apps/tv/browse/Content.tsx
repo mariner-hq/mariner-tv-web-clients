@@ -79,7 +79,7 @@ function Playback({ card, nav, resumeSeconds, checked, viewer }: HeroProps) {
 
 function PartyAction({ nav, card }: Pick<HeroProps, 'nav' | 'card'>) {
   if (card.kind !== 'item' || card.unavailable) return null
-  return <button data-key="party" onClick={() => { nav.together({ item: card.id }) }}>{together()}</button>
+  return <button data-key="party" onClick={() => { nav.together({ item: card }) }}><Icon name="party" />{together()}</button>
 }
 
 function Organize({ nav, card, view, viewer }: HeroProps) {

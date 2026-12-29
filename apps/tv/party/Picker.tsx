@@ -1,110 +1,26 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import type { Catalog } from '../api/catalog.ts'
-import type { Discovery } from '../api/discovery.ts'
+import { Icon } from '../Icon.tsx'
+import { cardId, type Card } from '../browse/cards.ts'
 import { focusControl, remoteCode } from '../remote.ts'
 import { strings as s } from '../strings.ts'
 import { labels } from './labels.ts'
+import { load, type Query, type Results, type Sources } from './pickerData.ts'
+import { PickerGrid } from './PickerGrid.tsx'
 
-interface Choice { id: string; label: string; kind: 'show' | 'season' | 'item' }
-interface Query { parent?: Choice | undefined; term: string; offset: number; focus?: string }
-interface Results { choices: Choice[]; total: number; limit: number }
-export interface Sources { catalog: Catalog; discovery: Discovery }
-interface Props extends Sources { create: (id: string) => void; close: () => void; cancel: () => void }
-
-async function load({ catalog, discovery }: Sources, { parent, term, offset }: Query): Promise<Results> {
-  const choices: Choice[] = []
-  if (parent?.kind === 'show') {
-    const { seasons } = await catalog.show(parent.id)
-    for (const season of seasons) {
-      const label = season.name || `${s.season} ${String(season.season_number)}`
-      choices.push({ id: season.id, label, kind: 'season' })
-    }
-    return { choices, total: choices.length, limit: choices.length }
-  }
-  if (parent) {
-    const page = await catalog.episodes(parent.id, offset)
-    for (const item of page.items) {
-      if (item.missing_since != null) continue
-      const label = `${s.episode} ${String(item.episode_number ?? '')} · ${item.title || s.untitled}`
-      choices.push({ id: item.id, label, kind: 'item' })
-    }
-    return { ...page, choices }
-  }
-  return searchTitles(discovery, term, offset)
+export type { Sources }
+interface Props extends Sources { busy: boolean; create: (id: string) => void; close: () => void; cancel: () => void }
+interface View { query: Query; results?: Results; failed?: boolean; focus?: string }
+const names: Record<string, string> = {
+  en: 'Quick picks', de: 'Schnellauswahl', es: 'Selección rápida', fr: 'Sélection rapide',
+  pt: 'Escolha rápida', ar: 'اختيارات سريعة',
 }
 
-async function searchTitles(discovery: Discovery, term: string, offset: number) {
-  const choices: Choice[] = []
-  const page = await discovery.search(term, offset)
-  for (const row of page.items) {
-    if (row.kind === 'music' || (row.kind === 'movie' && row.item.missing_since != null)) continue
-    const item = row.kind === 'movie' ? row.item : row.show
-    const label = (item.title || s.untitled) + (item.year ? ` (${String(item.year)})` : '')
-    choices.push({ id: item.id, label, kind: row.kind === 'tv' ? 'show' : 'item' })
-  }
-  return { ...page, choices }
-}
-
-function useResults(api: Sources, query: Query) {
-  const [results, show] = useState<Results>()
-  const [failed, fail] = useState(false)
-  useLayoutEffect(() => {
-    let active = true
-    show(undefined)
-    fail(false)
-    if (!query.term) return
-    void load(api, query).then(page => { if (active) show(page) }, () => { if (active) fail(true) })
-    return () => { active = false }
-  }, [api.catalog, api.discovery, query])
-  useLayoutEffect(() => {
-    const rows = Array.from(document.querySelectorAll<HTMLButtonElement>('.party [data-row=join] button'))
-    const target = rows.find(row => row.dataset.id === query.focus) ?? rows[0]
-    focusControl(target ?? document.querySelector<HTMLElement>('.party input,.party button:enabled'))
-  }, [results, failed])
-  return { results, failed, loading: query.term && !failed && !results }
-}
-
-function Search({ term, search }: { term: string; search: (value: string) => void }) {
-  const [draft, edit] = useState(term)
-  return <form data-row="search" onSubmit={event => {
-    event.preventDefault()
-    if (draft.trim()) search(draft.trim())
-  }}>
-    <input aria-label={s.find} placeholder={s.find} value={draft} dir="auto"
-      onInput={event => { edit(event.currentTarget.value) }} />
-    <button disabled={!draft.trim()}>{s.search}</button>
-  </form>
-}
-
-function Actions({ results, failed, offset, page, back }: {
-  results: Results | undefined; failed: boolean; offset: number; page: (delta: number) => void; back: () => void
-}) {
-  return <div data-row="manage">
-    {failed && <button onClick={() => { page(0) }}>{s.retry}</button>}
-    {results && offset > 0 && <button onClick={() => { page(-results.limit) }}>{s.earlier}</button>}
-    {results && offset + results.limit < results.total && <button onClick={() => { page(results.limit) }}>{s.later}</button>}
-    <button onClick={back}>{s.back}</button>
-  </div>
-}
-
-function action(kind: Choice['kind']) {
-  return kind === 'item' ? labels().create : kind === 'show' ? s.seasons : s.episodeList
-}
-
-export function Picker(props: Props) {
-  const stack = useRef<Query[]>([])
-  const [query, open] = useState<Query>({ term: '', offset: 0 })
-  const { results, failed, loading } = useResults(props, query)
-  const { parent, term, offset } = query
-  function back() {
-    props.cancel()
-    const previous = stack.current.pop()
-    if (previous) open(previous)
-    else props.close()
-  }
+function useBack(back: () => void) {
   useLayoutEffect(() => {
     function key(event: KeyboardEvent) {
-      if (![27, 461, 10009].includes(remoteCode(event))) return
+      const code = remoteCode(event)
+      if (code === 13 && event.repeat) { event.preventDefault(); return }
+      if (![27, 461, 10009].includes(code)) return
       event.preventDefault()
       event.stopImmediatePropagation()
       if (!event.repeat) back()
@@ -112,27 +28,116 @@ export function Picker(props: Props) {
     document.addEventListener('keydown', key, true)
     return () => { document.removeEventListener('keydown', key, true) }
   })
-  function choose(choice: Choice) {
-    if (choice.kind === 'item') {
-      props.create(choice.id)
-      return
-    }
-    stack.current.push({ ...query, focus: choice.id })
-    open({ parent: choice, term, offset: 0 })
+}
+
+function resultTarget(root: Element, focus?: string) {
+  const cards = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-key]'))
+  return cards.find(card => card.dataset.key === focus) ?? cards[0] ??
+    root.querySelector<HTMLElement>('.pick-pages button') ?? root.querySelector('input')
+}
+
+function place({ query, results, failed, focus }: View) {
+  const root = document.querySelector('.picking')
+  if (!root) return
+  const quick = !query.parent && !query.term && !query.kind
+  if (!results && !failed) {
+    focusControl(root.querySelector<HTMLElement>(quick ? 'input' : '.pick-loading'))
+    return
   }
-  const page = (delta: number) => { open({ parent, term, offset: Math.max(0, offset + delta) }) }
+  // A slow response must not interrupt typing or navigation to another filter.
+  if (!focus && root.querySelector('input:focus,button:focus')) return
+  focusControl(resultTarget(root, focus))
+}
+
+function usePicker(props: Props) {
+  const stack = useRef<View[]>([])
+  const [view, set] = useState<View>({ query: { term: '', offset: 0 } })
+  const { query, results } = view
+  useLayoutEffect(() => {
+    if (results) return
+    let active = true
+    void load(props, query).then(page => {
+      if (active) set({ query, results: page })
+    }, () => { if (active) set({ query, failed: true }) })
+    return () => { active = false }
+  }, [query])
+  useLayoutEffect(() => { place(view) }, [view])
+  function back() {
+    props.cancel()
+    const previous = stack.current.pop()
+    if (previous) set(previous)
+    else props.close()
+  }
+  useBack(back)
+  function choose(card: Card) {
+    if (!results || props.busy) return
+    if (card.kind === 'item') { props.create(card.id); return }
+    stack.current.push({ ...view, focus: cardId(card) })
+    set({ query: { ...query, parent: card, series: query.series ?? card.title, offset: 0 } })
+  }
+  function search(next: Query) {
+    stack.current = []
+    set({ query: next })
+  }
+  const page = (offset: number) => { set({ query: { ...query, offset: Math.max(0, offset) } }) }
+  return { view, choose, back, search, page }
+}
+
+function Search({ query, search }: { query: Query; search: (next: Query) => void }) {
+  const [draft, edit] = useState(query.term)
+  const quick = names[document.documentElement.lang] ?? names.en
   return <>
-    <h1>{labels().create} · <bdi>{parent?.label ?? s.find}</bdi></h1>
-    {!parent && <Search term={term} search={text => { open({ term: text, offset: 0 }) }} />}
-    {failed && <p role="alert">{s.failed}</p>}
-    {loading && <p role="status">{s.loading}</p>}
-    {results?.choices.length === 0 && <p role="status">{s.noResults}</p>}
-    {results?.choices.map(choice => <div data-row="join" key={choice.id}>
-      <button data-id={choice.id} onClick={() => { choose(choice) }}>
-        <strong>{action(choice.kind)}</strong>
-        <span><bdi>{choice.label}</bdi></span>
-      </button>
-    </div>)}
-    <Actions results={results} failed={failed} offset={offset} page={page} back={back} />
+    <form data-row="search" onSubmit={event => {
+      event.preventDefault()
+      if (draft.trim()) search({ term: draft.trim(), offset: 0 })
+    }}>
+      <input aria-label={s.find} placeholder={s.find} value={draft} dir="auto"
+        onInput={event => { edit(event.currentTarget.value) }} />
+      <button disabled={!draft.trim()}><Icon name="search" />{s.search}</button>
+    </form>
+    {!query.parent && <div data-row="pick-filter">
+      {([undefined, 'movie', 'tv'] as const).map(kind =>
+        <button key={kind ?? 'quick'} aria-pressed={!query.term && query.kind === kind} onClick={() => {
+          edit('')
+          search(kind ? { term: '', offset: 0, kind } : { term: '', offset: 0 })
+        }}>{kind === 'movie' ? s.films : kind === 'tv' ? s.series : quick}</button>)}
+    </div>}
+  </>
+}
+
+function Pages({ view, page }: { view: View; page: (offset: number) => void }) {
+  const { query: { offset }, failed, results } = view
+  if (failed) return <div data-row="manage" class="pick-pages">
+    <p role="alert">{s.failed}</p><button onClick={() => { page(offset) }}>{s.retry}</button>
+  </div>
+  if (!results) return <p class="pick-loading" tabIndex={-1} role="status" onKeyDown={event => {
+    if (remoteCode(event) !== 38) return
+    event.preventDefault()
+    focusControl(document.querySelector<HTMLElement>('.picking [data-row=pick-filter] button') ??
+      document.querySelector<HTMLInputElement>('.picking input'))
+  }}>{s.loading}</p>
+  const { choices, total, limit } = results
+  return <div data-row="manage" class="pick-pages">
+    {!choices.length && <p role="status">{s.noResults}</p>}
+    {offset > 0 && <button onClick={() => { page(offset - limit) }}>{s.earlier}</button>}
+    {offset + limit < total && <button onClick={() => { page(offset + limit) }}>{s.later}</button>}
+  </div>
+}
+
+export function Picker(props: Props) {
+  const { view, choose, back, search, page } = usePicker(props)
+  const { query: { series, parent }, results } = view
+  const episodes = parent?.kind === 'season'
+  return <>
+    <img class="pick-cinema" src="cinema.svg" alt="" />
+    <header class="pick-header" data-row="pick-header">
+      <h1><Icon name="party" /> {labels().create}</h1>
+      <button onClick={back}><Icon name="back" /> {s.back}</button>
+    </header>
+    <Search query={view.query} search={search} />
+    {parent && <h2><bdi>{series}</bdi> · {episodes && <><bdi>{parent.title}</bdi> · </>}
+      {episodes ? s.episodeList : s.seasons}</h2>}
+    {results && <PickerGrid cards={results.choices} wide={episodes} busy={props.busy} choose={choose} />}
+    <Pages view={view} page={page} />
   </>
 }

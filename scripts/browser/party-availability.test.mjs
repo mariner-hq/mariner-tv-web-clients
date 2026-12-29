@@ -52,7 +52,7 @@ await test('a server without a working room stream cannot leave a viewer in a fa
   await respond(page, 'parties/group/join', room)
   await page.route(`${server}/api/v1/parties/group/events`, route => route.fulfill({ status: 204 }))
   await open(page)
-  await page.getByText('Join').click()
+  await page.getByRole('button', { name: /Join The Crossing/ }).click()
   await page.getByText(/Playback failed/).waitFor()
   const left = page.waitForRequest(`${server}/api/v1/parties/group/leave`)
   await page.keyboard.press('Enter')

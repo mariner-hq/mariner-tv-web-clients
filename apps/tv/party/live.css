@@ -1,0 +1,59 @@
+.party-live:not(.contrast) {
+  --surface: #090e1b; --card: #1d2845; --edge: #4a587b; --muted: #c4cfea; --accent: #53efd0;
+}
+.player.party-live:not(.contrast) .hud {
+  background: linear-gradient(transparent, rgba(9,14,27,.82) 31%, rgba(9,14,27,.98) 77%, #090e1b);
+}
+.party-live .live-group {
+  display: flex; align-items: center; position: fixed; top: 5.5vh; left: 5.5vw; right: 5.5vw;
+  white-space: nowrap; font-size: .92rem; pointer-events: none;
+}
+.live-group > strong, .live-group > span, .party-live .chat-notice {
+  display: flex; align-items: center; min-width: 0; height: 2.85rem;
+  border-radius: 2rem; padding: 0 .85rem;
+  background: var(--surface); border: .07rem solid var(--edge);
+  box-shadow: 0 .25rem .9rem rgba(0,0,0,.36);
+}
+.live-group > strong:first-child {
+  color: var(--accent); border-color: currentColor; flex-shrink: 0;
+}
+.live-group > strong + span { margin: 0 .65rem }
+.live-group > span + span { margin-right: .65rem }
+.live-group > span { padding: .3rem .76rem .3rem .3rem; font-weight: 600; min-width: 6rem }
+.live-group > span:not([data-away]) { padding: .3rem .75rem; flex-shrink: 0; min-width: 0 }
+.live-group > strong:last-child { margin-left: auto; color: #ffada6 }
+.live-group .party-portrait {
+  flex: none; width: 2.1rem; height: 2.1rem; margin: 0 .55rem 0 0; font-size: .87rem;
+  background: var(--card); color: var(--accent);
+}
+.live-group small { color: var(--accent); margin-left: .4rem; font-size: .8rem }
+.live-group [data-away=true] small { color: var(--muted) }
+.live-group [data-away=true] .party-portrait { opacity: .6 }
+.live-group bdi, .party-live .chat-notice bdi {
+  max-width: 10rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.live-group strong bdi { margin: 0 .25rem }
+.party-live .hud [data-row=controls] > button:not(:focus) {
+  border-color: var(--edge); background: var(--card);
+}
+.party-live .hud [data-row=controls] > .transport:first-child:not(:focus) {
+  color: var(--surface); background: var(--accent); border-color: transparent;
+}
+.party-live .hud [data-row=controls] > button:last-child:not(:focus) { color: #ffb6af }
+.party-live .hud [data-row=controls] > [aria-haspopup]:not(:focus) { color: var(--accent) }
+.party-live .hud [data-row=settings]:empty { margin: 0 }
+.party-live .hud [aria-haspopup] strong {
+  display: inline-block; margin: 0 .35rem; padding: 0 .45rem; border-radius: 1rem;
+  background: var(--accent); color: #090e1b; font-variant-numeric: tabular-nums;
+}
+.party-live .hud [aria-haspopup]:focus strong { background: #102742; color: white }
+.party-live.contrast .live-group strong { color: var(--accent) }
+.party-live.contrast .hud [data-row=controls] > button:last-child:not(:focus) { color: white }
+[dir=rtl] .party-live .live-group > span[data-away] { padding: .3rem .3rem .3rem .76rem }
+[dir=rtl] .party-live .live-group > span + span { margin: 0 0 0 .65rem }
+[dir=rtl] .party-live .live-group > strong:last-child { margin: 0 auto 0 0 }
+[dir=rtl] .party-live .live-group .party-portrait { margin: 0 0 0 .55rem }
+[dir=rtl] .party-live .live-group small { margin: 0 .4rem 0 0 }
+[dir=rtl] .party-live .hud .live-group .icon { margin: 0 0 0 .5em }
+[dir=rtl] .party-live .hud [data-row=settings] > button .icon { margin: 0 0 0 .5em }
+[dir=rtl] .party-live .hud h1 { letter-spacing: normal }

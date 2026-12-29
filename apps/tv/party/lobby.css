@@ -1,0 +1,34 @@
+.browse.party.lobby:not(.contrast) {
+  background: radial-gradient(ellipse at 18% 30%, #263160, transparent 60%) var(--surface);
+}
+.lobby .party-brand .icon { color: var(--accent) }
+.lobby-body, .lobby-feature, .roster h2, .seats .seat { display: flex; align-items: center }
+.lobby-body { min-height: 21rem; margin: 1.15rem 0; justify-content: space-between }
+.lobby-feature { width: 55% }
+.lobby-feature > div { min-width: 0 }
+.lobby-feature .room-cover { width: 12rem; height: 18rem; border-radius: 1rem; margin-inline-end: 1.6rem }
+.lobby-feature h1 {
+  margin: .8rem 0; font-size: 2rem; display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4; overflow: hidden;
+}
+.lobby-feature .room-host { margin-top: 1.3rem; white-space: nowrap }
+.lobby-feature .room-host > bdi { margin-inline-start: .35rem }
+.lobby .roster {
+  width: 42%; color: var(--foam); font-size: 1rem; margin: 0;
+  padding: 1.15rem 1.45rem; border: .08rem solid var(--edge); border-radius: 1.2rem; background: var(--card);
+}
+.lobby .roster h2 { display: flex; margin: 0; justify-content: space-between }
+.roster small { color: var(--accent); font-size: .85rem }
+.roster progress {
+  display: block; width: 100%; height: .3rem; margin: 1rem 0 .55rem;
+  -webkit-appearance: none; border-radius: 1rem; overflow: hidden;
+}
+.roster progress::-webkit-progress-bar { background: var(--edge) }
+.roster progress::-webkit-progress-value { background: var(--accent) }
+.seats .seat { padding: .5rem 0; color: var(--muted) }
+.seat-name { flex: 1; margin: 0 .7rem }
+.seat-name bdi { color: var(--foam); font-weight: 600 }
+.seat .icon { margin-inline-start: .6rem }
+.seat[data-ready=true] { color: var(--accent) }
+.roster button { padding: .35rem .7rem; margin-top: .5rem }
+.lobby-hint { color: var(--foam); margin: 0 0 1rem }
