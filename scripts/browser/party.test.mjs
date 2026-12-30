@@ -42,10 +42,12 @@ await test('create, ready, start, synchronize shared HLS and leave without endin
 })
 
 await test('join from Search, follow a remote start, send and receive chat, handle room end', async t => {
-  const { page } = await setup(t)
+  const { page, detail } = await setup(t)
   await join(page)
-  await page.getByRole('button', { name: 'Ready' }).waitFor()
-  await page.evaluate(transport => globalThis.emit({ event: 'party.live', transport }), timeline(false))
+  await page.getByRole('button', { name: 'Ready', disabled: false }).waitFor()
+  detail.state = 'live'
+  detail.transport = timeline(true)
+  await page.evaluate(transport => globalThis.emit({ event: 'party.live', transport }), detail.transport)
   await page.getByRole('button', { name: 'Chat' }).click()
   const input = page.getByRole('textbox')
   await input.fill('Hello there')
@@ -66,7 +68,7 @@ await test('join from Search, follow a remote start, send and receive chat, hand
 await test('an interrupted stream reconnects and restores the current party snapshot', async t => {
   const { page, detail } = await setup(t)
   await join(page)
-  await page.getByRole('button', { name: 'Ready' }).waitFor()
+  await page.getByRole('button', { name: 'Ready', disabled: false }).waitFor()
   await page.evaluate(() => globalThis.drop())
   await page.getByText('Reconnecting…').waitFor()
   detail.state = 'live'

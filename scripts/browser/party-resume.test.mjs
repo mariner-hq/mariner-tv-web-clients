@@ -53,6 +53,24 @@ await test('a lost subscription invalidates its pending snapshot even with queue
   assert.match(playlists[0], /latest\/master\.m3u8$/)
 })
 
+await test('a remote start during join replaces the pending lobby snapshot with the live room', async t => {
+  const { page, detail, log } = await setup(t)
+  const pending = await hold(page, `${root}/group`)
+  await join(page)
+  const snapshot = await pending()
+  const lobby = { ...detail }
+  // The server sets Live before broadcasting, so a second read sees the new session.
+  detail.state = 'live'
+  detail.transport = timeline(true)
+  const refreshed = page.waitForRequest(`${root}/group`)
+  await page.evaluate(transport => globalThis.emit({ event: 'party.live', transport }), detail.transport)
+  await snapshot.fulfill({ json: lobby })
+  await refreshed
+  await page.getByRole('button', { name: 'Chat' }).click()
+  await page.getByRole('textbox').waitFor()
+  assert.deepEqual(log, { starts: [], stops: [], saves: [] })
+})
+
 await test('a queued Play cannot override a newer paused room snapshot', async t => {
   const { page, detail } = await setup(t)
   detail.state = 'live'
