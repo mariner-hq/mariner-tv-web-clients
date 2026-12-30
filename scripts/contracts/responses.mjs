@@ -91,7 +91,7 @@ export function responses(audio) {
       id: text, servable: bool, language: label, title: label, format: text, forced: optional(bool),
       hearing_impaired: optional(bool), burnable: optional(bool), is_default: optional(bool),
     }],
-    technical: technical(audio), related: entries,
+    technical: technical(audio), related: entries, relatedShows: [show],
     frames: { thumb_width: number, thumb_height: number, tile_rows: number, tile_columns: number, frames: 'unknown' },
     sprite: 'image/jpeg', track: 'text/vtt',
     candidates: [{ provider: text, provider_file_id: text, language: label, title: label,

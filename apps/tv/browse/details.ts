@@ -1,4 +1,4 @@
-import type { Catalog, Details, Person, Show } from '../api/catalog.ts'
+import type { Catalog, Details, Person, RelatedSource, Show } from '../api/catalog.ts'
 import { strings as s } from '../strings.ts'
 import { itemCard, seasonCard, titleCard, type Card, type Row, type Target, type View } from './cards.ts'
 
@@ -61,10 +61,10 @@ function metadata(data: Details | Show, runtime: number | null | undefined, cred
   return { facts, credits: credits.genres.map(genre => genre.name).join(' · ') }
 }
 
-function recommendations(item: Awaited<ReturnType<Catalog['item']>>) {
+function recommendations(item: Awaited<ReturnType<Catalog['item']>>): RelatedSource | undefined {
   if (item.missing_since != null || item.season_id || item.episode_number != null || item.season_number != null ||
     item.album_id || item.track_number != null) return
-  return { id: item.id, genre: item.genres.find(genre => genre.id)?.id ?? undefined }
+  return { kind: 'movie', id: item.id, genre: item.genres.find(genre => genre.id)?.id ?? undefined }
 }
 
 function film(item: Awaited<ReturnType<Catalog['item']>>): View {
@@ -83,6 +83,7 @@ export async function details(api: Catalog, { id, kind }: Target, offset: number
     const data = await api.show(id)
     const ordered = data.seasons.slice().sort((a, b) => (a.season_number || Infinity) - (b.season_number || Infinity))
     return { hero: titleCard('show', data.show), seasons: ordered.map(season => season.id),
+      related: { kind: 'tv', id: data.show.id, genre: data.genres.find(genre => genre.id)?.id ?? undefined },
       rows: [...chapters(data.seasons.map(season => ({ ...seasonCard(season), showId: id,
         poster: season.poster_url || data.show.poster_url, backdrop: season.backdrop_url || data.show.backdrop_url })), false), ...related(data)],
       label: data.show.original_network || s.series, ...metadata(data.show, data.show.average_runtime, data) }

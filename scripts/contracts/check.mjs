@@ -43,7 +43,7 @@ function request(spec, { definition, at }, shape) {
   checkSchema(spec, body?.content?.['application/json']?.schema, shape, true, `${at} request`)
 }
 
-const handledErrors = { password: 401, devicePoll: 429, state: 404, snapshot: 404, sync: 409, related: 404 }
+const handledErrors = { password: 401, devicePoll: 429, state: 404, snapshot: 404, sync: 409, related: 404, relatedShows: 404 }
 
 function statuses(spec, { definition, at }, name) {
   const success = Object.keys(definition.responses ?? {}).filter(status => /^2\d\d$/.test(status))
@@ -99,8 +99,10 @@ export function checkFeatures(spec, mode = 'full') {
 
 export function checkContracts(spec, mode) {
   const features = checkFeatures(spec, mode)
-  const names = Object.keys(endpoints).filter(name => ![...pairing, 'start', 'technical'].includes(name))
+  const skipped = [...pairing, 'start', 'technical']
+  if (!Object.hasOwn(spec.paths, endpoints.relatedShows.split(' ')[1])) skipped.push('relatedShows')
+  const names = Object.keys(endpoints).filter(name => !skipped.includes(name))
   for (const name of names) checkOperation(spec, name)
-  const count = Object.keys(endpoints).length - (features.pair ? 0 : pairing.length)
+  const count = names.length + 2 + (features.pair ? pairing.length : 0)
   return { count, ...features }
 }

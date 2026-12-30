@@ -78,6 +78,7 @@ export const endpoints = {
   unfavorite: 'DELETE /api/v1/favorites/{itemId}',
   item: 'GET /api/v1/items/{id}',
   show: 'GET /api/v1/shows/{id}',
+  relatedShows: 'GET /api/v1/shows/{id}/related',
   season: 'GET /api/v1/seasons/{id}',
   episodes: 'GET /api/v1/seasons/{id}/items',
 } as const

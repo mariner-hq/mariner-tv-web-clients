@@ -1,5 +1,5 @@
 import { progress, type HomeFeed, type VideoItem } from '../../../packages/home/index.ts'
-import type { Feed, Season, Show } from '../api/catalog.ts'
+import type { Feed, RelatedSource, Season, Show } from '../api/catalog.ts'
 import { strings as s } from '../strings.ts'
 
 export interface Target {
@@ -34,7 +34,7 @@ export function libraryCard(group: Feed['libraries'][number]): Card {
 }
 
 export interface View {
-  related?: { id: string; genre: string | undefined }
+  related?: RelatedSource
   seasons?: string[]
   firstEpisode?: Card
   hero?: Card

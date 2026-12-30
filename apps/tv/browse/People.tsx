@@ -48,9 +48,9 @@ export function RelatedTitles({ api, view, nav }: { api: Catalog; view: View; na
   useEffect(() => {
     if (!view.related) return
     let active = true
-    void api.related(view.related.id, view.related.genre).then(page => {
+    void api.related(view.related).then(entries => {
       if (!active) return
-      setCards(page.items.filter(entry => entry.kind !== 'music').map(entryCard)
+      setCards(entries.filter(entry => entry.kind !== 'music').map(entryCard)
         .filter(card => card.id !== view.hero?.id).slice(0, 20))
     }).catch(() => undefined)
     return () => { active = false }

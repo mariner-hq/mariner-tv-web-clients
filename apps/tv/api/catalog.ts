@@ -44,6 +44,11 @@ export type Feed = v.InferOutput<typeof home>
 export type Person = v.InferOutput<typeof person>
 export type Details = v.InferOutput<typeof item>
 export type Show = v.InferOutput<typeof show>
+export interface RelatedSource {
+  kind: 'movie' | 'tv'
+  id: string
+  genre: string | undefined
+}
 export type Season = v.InferOutput<typeof season>
 export const pageSize = 24
 export interface PeopleOptions {
@@ -77,11 +82,15 @@ export function catalog({ read, request, revision }: ReturnType<typeof transport
     people: (offset: number, options?: PeopleOptions) =>
       read(v.object({ ...page, people: v.array(person) }), api.people, { query: paging(offset) + peopleQuery(options) }),
     person: (id: string) => read(person, api.personDetail, { id }),
-    async related(id: string, genre: string | undefined) {
-      try { return await read(entries, api.related, { id }) }
-      catch (error) {
+    async related({ kind, id, genre }: RelatedSource) {
+      try {
+        if (kind === 'movie') return (await read(entries, api.related, { id })).items
+        const shows = await read(v.array(show), api.relatedShows, { id })
+        return shows.map(show => ({ kind, show }))
+      } catch (error) {
         if (!genre || !(error instanceof RequestError && error.status === 404)) throw error
-        return read(entries, api.genre, { id: genre, query: paging(0) })
+        const page = await read(entries, api.genre, { id: genre, query: paging(0) })
+        return page.items.filter(entry => kind === 'movie' || entry.kind === 'tv')
       }
     },
     list: (kind: 'person' | 'genre' | 'collection', id: string, offset: number) =>
