@@ -67,7 +67,11 @@ previous review have distinct lifetimes:
   and episode details refresh only the playback state. Artwork has its own
   lifetime and budget.
 - The viewer owns progress ordering across reader replacements and room
-  departure. A solo launch owns its revision and outstanding mutation.
+  departure. The deferred solo player creates a writer for each launch.
+  If a save remains unconfirmed after exit, the viewer keeps its original
+  request in memory for up to 16 titles, oldest evicted first. Relaunch
+  reconciles that request before asking for a new launch and position.
+  Signing out or closing the app discards outstanding requests.
   Checkpoint timing stays in the shared progress package. A canceled launch
   checks the screen lifetime before claiming playback after an async read.
 

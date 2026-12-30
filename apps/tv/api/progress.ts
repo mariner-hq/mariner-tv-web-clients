@@ -10,8 +10,11 @@ const snapshot = v.object({
   revision: v.pipe(v.number(), v.safeInteger(), v.minValue(0)), transport_read_only: v.boolean(),
   launch_id: v.nullish(v.string()),
 })
-type Snapshot = v.InferOutput<typeof snapshot>
+export type Snapshot = v.InferOutput<typeof snapshot>
 type Sample = Pick<v.InferOutput<typeof state>, 'position_seconds' | 'duration_seconds'>
+type Mutation = Sample & {
+  mutation_id: string; expected_viewer: string; launch_id: Snapshot['launch_id']; base_revision: number; intent: string
+}
 
 function mutationId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16))
@@ -20,54 +23,52 @@ function mutationId() {
   return Array.from(bytes, (n, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + (256 + n).toString(16).slice(1)).join('')
 }
 
-function interrupted(error: unknown) {
-  return error instanceof TypeError || (error instanceof RequestError && [502, 503, 504].includes(error.status))
+function transient(error: unknown) {
+  return error instanceof RequestError ? error.status >= 500 || [408, 429].includes(error.status)
+    : error instanceof TypeError || error instanceof SyntaxError
 }
 
-function writer(client: Client, id: string, initial: Snapshot, active: () => boolean) {
-  const { viewer_id: expected_viewer, launch_id } = initial
-  let latest = initial
-  let lost = false
-  let replay = !!initial.state?.completed
-  function mutation(sample: Sample) {
-    return { ...sample, mutation_id: mutationId(), expected_viewer, launch_id, base_revision: latest.revision,
-      intent: replay ? 'replay' : 'progress' }
-  }
-  let pending: ReturnType<typeof mutation> | undefined
-  async function send(body: ReturnType<typeof mutation>) {
-    pending = body
+// One viewer session owns these immutable requests. Never retain player callbacks.
+function receipts(client: Client) {
+  const unresolved = new Map<string, { body: Mutation; retry?: Promise<void> }>()
+  async function send(id: string, body: Mutation) {
     const result = await client.read(snapshot, api.sync, { id, body }).catch((error: unknown) => {
-      if (error instanceof RequestError && [401, 403, 404, 409].includes(error.status)) lost = true
-      if (error instanceof RequestError && error.status === 422) pending = undefined
+      if (transient(error)) {
+        unresolved.delete(id)
+        unresolved.set(id, { body })
+        const oldest = unresolved.keys().next()
+        if (unresolved.size > 16 && !oldest.done) unresolved.delete(oldest.value)
+      } else if (unresolved.get(id)?.body === body) unresolved.delete(id)
       throw error
     })
-    if (result.version !== 1 || result.viewer_id !== expected_viewer || !result.transport_read_only ||
-        !['applied', 'duplicate', 'below_floor'].includes(result.outcome)) {
-      lost = true
-      throw Error('Playback changed')
-    }
-    pending = undefined
-    latest = result
-    if (result.outcome !== 'below_floor') replay = false
+    if (unresolved.get(id)?.body === body) unresolved.delete(id)
+    return result
   }
-  return async (sample: Sample) => {
-    if (lost || !launch_id) throw Error('Playback superseded')
-    // The server might have committed a write whose response never arrived.
-    // Resolve its immutable receipt before assigning a revision to a newer sample.
-    const previous = pending
-    if (previous) {
-      await send(previous)
-      if (previous.position_seconds === sample.position_seconds && previous.duration_seconds === sample.duration_seconds) return
-    }
-    const body = mutation(sample)
-    try { await send(body) }
-    catch (error) {
-      // After Back there is no next checkpoint to reconcile a lost receipt.
-      if (active() || !interrupted(error)) throw error
-      await send(body)
+  async function retry(id: string, body: Mutation) {
+    try {
+      const result = await send(id, body)
+      // Conflict retires the old writer. Only the new launch supplies the resume point.
+      if (!validReceipt(result, body, true)) throw Error('Playback changed')
+    } catch (error) {
+      if (!(error instanceof RequestError && error.status === 422)) throw error
     }
   }
+  function reconcile(id: string) {
+    const entry = unresolved.get(id)
+    if (!entry) return undefined
+    entry.retry ??= retry(id, entry.body)
+    return entry.retry
+  }
+  return { send, reconcile, mutationId, validReceipt }
 }
+
+function validReceipt(result: Snapshot, body: Mutation, retired = false) {
+  return result.version === 1 && result.viewer_id === body.expected_viewer && result.transport_read_only &&
+    (['applied', 'duplicate', 'below_floor'].includes(result.outcome) || (retired && result.outcome === 'conflict'))
+}
+
+export type Writer = (store: ReturnType<typeof receipts>, id: string, initial: Snapshot,
+  active: () => boolean) => (sample: Sample) => Promise<void>
 
 async function optional<T>(operation: Promise<T>) {
   try { return await operation }
@@ -87,18 +88,20 @@ function resetAction(client: Client, id: string, data: Snapshot) {
   }
 }
 
+function validate(data: Snapshot, viewer: string) {
+  if (data.outcome !== 'current' || data.viewer_id !== viewer || !data.transport_read_only) throw Error('Unexpected viewer snapshot')
+  return data
+}
+
 export function progress(client: Client, viewer: string) {
+  const store = receipts(client)
   let version: number | undefined
   let pending = Promise.resolve()
-  function validate(data: Snapshot) {
-    if (data.outcome !== 'current' || data.viewer_id !== viewer || !data.transport_read_only) throw Error('Unexpected viewer snapshot')
-    return data
-  }
   async function discover(id: string) {
     // A 404 may describe this item alone. Only cache positive capability.
     const data = await optional(client.read(snapshot, api.snapshot, { id }))
     if (!data && version) throw Error('Missing media')
-    if (data) validate(data)
+    if (data) validate(data, viewer)
     version = data ? data.version || -1 : 0
     return data
   }
@@ -110,15 +113,17 @@ export function progress(client: Client, viewer: string) {
     if (data.version !== 1) return data.state
     return { ...data.state, reset: resetAction(client, id, data) }
   }
-  async function launch(id: string, active: () => boolean) {
+  async function launch(id: string, active: () => boolean, writer: Writer) {
     await pending
     if (!active()) throw Error('Playback cancelled')
     if (!version) await discover(id)
     if (!active()) throw Error('Playback cancelled')
     if (version === 0) return undefined
     if (version !== 1) return { state: await stateFor(id), write: undefined }
-    const data = validate(await client.read(snapshot, api.launch, { id }))
-    const write = data.version === 1 ? writer(client, id, data, active) : undefined
+    await store.reconcile(id)
+    if (!active()) throw Error('Playback cancelled')
+    const data = validate(await client.read(snapshot, api.launch, { id }), viewer)
+    const write = data.version === 1 ? writer(store, id, data, active) : undefined
     return { state: data.state ?? undefined, write }
   }
   function save(id: string, position_seconds: number, duration_seconds: number, write?: (sample: Sample) => Promise<void>) {

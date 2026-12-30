@@ -20,7 +20,7 @@ const consumers = new Map([
 ])
 
 function soloDependency(owner, entry) {
-  return owner === 'party' && ['api/playback.ts', 'api/progress.ts'].includes(entry)
+  return owner === 'party' && ['api/playback.ts', 'api/progress.ts', 'api/progressWriter.ts'].includes(entry)
 }
 
 function* screenEdges(file, targets) {

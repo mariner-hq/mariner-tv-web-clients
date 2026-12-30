@@ -3,6 +3,7 @@ import { endpoints as api } from './endpoints.ts'
 import type { preferences } from './preferences.ts'
 import type { transport } from './transport.ts'
 import type { progress } from './progress.ts'
+import { progressWriter } from './progressWriter.ts'
 
 export interface SharedMedia {
   client: ReturnType<typeof transport>
@@ -25,6 +26,7 @@ export function playback(media: SoloMedia) {
   const { read, request } = client
   return {
     ...media,
+    launch: (id: string, active: () => boolean) => media.launch(id, active, progressWriter),
     start(id: string, position: number, reader: string, bitmap?: string, audio?: number) {
       const subtitle = bitmap ? `&subtitle_track_id=${encodeURIComponent(bitmap)}` : ''
       const sync = media.sync() ? '&playback_sync=true' : ''

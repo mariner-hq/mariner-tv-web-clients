@@ -35,12 +35,14 @@ test('party can use shared controls but cannot start solo sessions through impor
     import type { SharedMedia } from '../api/playback.ts'
     import { playback } from '../api/playback.ts'
     export { progress } from '../api/progress.ts'
+    export { progressWriter } from '../api/progressWriter.ts'
   `]])
   assert.deepEqual([...violations(files)], [
     'apps/tv/party/Live.tsx: private screen dependency: player/session.ts',
     'apps/tv/party/Live.tsx: private screen dependency: player/stream.ts',
     'apps/tv/party/Live.tsx: solo playback dependency: api/playback.ts',
     'apps/tv/party/Live.tsx: solo playback dependency: api/progress.ts',
+    'apps/tv/party/Live.tsx: solo playback dependency: api/progressWriter.ts',
   ])
 })
 
