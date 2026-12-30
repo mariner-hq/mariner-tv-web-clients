@@ -29,11 +29,23 @@ async function consume(reader: ReadableStreamDefaultReader<Uint8Array>, receive:
 
 type Change = ReturnType<typeof roomUpdate>['apply']
 
+// Playing rooms broadcast once per second. A slow snapshot can overlap every
+// heartbeat. Only accept agreement on the live session and play state; the
+// next heartbeat will correct clock drift without guessing the order of seeks.
+function agrees(room: Room, latest?: Change) {
+  if (!latest) return true
+  const clock = room.transport
+  const update = latest(room)?.transport
+  return room.state === 'live' && clock?.playing && update?.playing && clock.session &&
+    clock.session.session_id === update.session?.session_id
+}
+
 async function follow(reader: ReadableStreamDefaultReader<Uint8Array>, snapshot: () => Promise<Room>,
   ready: (room: Room) => void, receive: (apply: Change) => void) {
   // Drain even while the snapshot is pending: queued bytes can hide a closed connection.
   let pending: Change[] | undefined = []
   let changes = 0
+  let latest: Change | undefined
   let size = 0
   const end = consume(reader, line => {
     const update = roomUpdate(line)
@@ -43,16 +55,18 @@ async function follow(reader: ReadableStreamDefaultReader<Uint8Array>, snapshot:
     }
     size += line.length + 1
     if (size > 1024 * 1024) throw Error('Oversized party backlog')
-    if (update.refresh) changes++
+    if (update.event === 'party.transport') latest = update.apply
+    else if (update.refresh) changes++
     else pending.push(update.apply)
   })
   // Snapshots and transport events have no shared sequence. Confirm overlapping
   // changes with a fresh read, preserving chat by message ID. Reconnect on churn.
   for (let attempt = 0; attempt < 3; attempt++) {
     const before = changes
+    latest = undefined
     const room = await Promise.race([end, snapshot()])
     if (!room) return
-    if (changes !== before) continue
+    if (changes !== before || !agrees(room, latest)) continue
     ready(room)
     for (const apply of pending) receive(apply)
     pending = undefined

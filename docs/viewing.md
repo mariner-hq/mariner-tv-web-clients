@@ -39,7 +39,7 @@ within it. Page Up and Page Down move between result pages on keyboards.
 Use the shortcuts in Search to find recently added, highly rated or
 unwatched titles. Search by title or person, browse genres, and follow cast and crew credits
 to other titles. Filter People by role or sort by name, credit count or
-latest credit. Movies show related titles ranked by the server, with a
+latest credit. Movies and series show related titles ranked by the server, with a
 genre fallback on older servers. **Media info** shows the source format,
 resolution, audio tracks and embedded subtitles when available. Subtitle
 rows include the title, format and any Forced or SDH (subtitles for deaf
@@ -120,6 +120,9 @@ Ask friends on the same server to open **Watch Together** and select
 while visible. The lobby shows who’s connected. Each viewer selects **Ready**.
 Once at least two viewers are present and everyone is ready, select **Start**.
 Play, pause and seeking affect the group. Text subtitles are local to your TV.
+When a title has image-based subtitles, **Subtitles for everyone** changes
+the video stream for the whole room. Choose **Off** there to remove them.
+Use **Only me** to adjust your own text subtitles independently.
 If the video ends early or keeps buffering for eight seconds, **Try again**
 reconnects your TV to the shared stream without pausing or seeking for
 anyone else.
@@ -143,4 +146,6 @@ or episode's resume point and watched status while keeping lifetime statistics.
 Direct play is pending. On servers with playback sync, an older player stops
 saving progress when a newer session takes over. If a save loses its
 connection, the TV confirms that save on the next attempt before sending
-a newer position.
+a newer position. If you leave during an outage, the TV retries an unconfirmed
+save when you reopen the title in the same app session. Closing the app or
+signing out clears local retries.

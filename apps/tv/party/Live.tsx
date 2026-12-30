@@ -74,7 +74,8 @@ function useRemote(props: Props, position: () => number, pinned: boolean) {
     return () => { document.removeEventListener('keydown', key, true) }
   })
   const jump = (position: number) => { send({ action: 'seek', position }) }
-  return { hidden, reveal, toggle, seek, jump, failed }
+  const subtitle = (track_id: string | null) => { send({ action: 'set_subtitle', track_id }) }
+  return { hidden, reveal, toggle, seek, jump, failed, subtitle }
 }
 
 function Presence({ room, viewer, offline, timeline }: Props) {
@@ -113,8 +114,8 @@ function Heading({ room, media, timeline, position, seek, scrub }: Props & {
   </>
 }
 
-function LocalSettings({ media, room, stream, pin, hidden }: Props & {
-  stream: ReturnType<typeof useStream>; pin: (value: boolean) => void; hidden: boolean
+function Settings({ media, room, stream, pin, controls, timeline, offline }: Props & {
+  stream: ReturnType<typeof useStream>; pin: (value: boolean) => void; controls: ReturnType<typeof useRemote>
 }) {
   const [values, set] = useState<Awaited<ReturnType<SharedMedia['preferences']['playback']>>>()
   useLayoutEffect(() => {
@@ -127,7 +128,9 @@ function LocalSettings({ media, room, stream, pin, hidden }: Props & {
   }, [stream.video, values])
   if (!stream.video) return null
   return <div data-row="settings">
-    <Captions client={media.client} id={room.item_id} video={stream.video} pin={pin} hidden={hidden}
+    <Captions client={media.client} id={room.item_id} video={stream.video} pin={pin} hidden={controls.hidden}
+      shared={{ ...labels(), active: timeline.session?.subtitle_track_id ?? null,
+        select: offline || !timeline.session ? undefined : controls.subtitle }}
       defaults={values?.captions} bitmap={undefined} anchor={stream.anchor} />
   </div>
 }
@@ -179,7 +182,7 @@ export function Live(props: Props) {
         <Chat {...props} pin={pin} />
         <button onClick={props.close}><Icon name="close" />{l.leave}</button>
       </div>
-      <LocalSettings {...props} stream={stream} pin={pin} hidden={controls.hidden} />
+      <Settings {...props} stream={stream} pin={pin} controls={controls} />
     </section>
   </main>
 }

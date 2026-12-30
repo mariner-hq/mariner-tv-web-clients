@@ -23,7 +23,9 @@ export const bodies = {
   setPreference: { value: 'unknown' },
   createParty: { item_id: text },
   readyParty: { ready: 'boolean' },
-  controlParty: variants('action', { play: {}, pause: {}, seek: { position: 'number' } }),
+  controlParty: variants('action', {
+    play: {}, pause: {}, seek: { position: 'number' }, set_subtitle: { track_id: nullable(text) },
+  }),
   chatParty: { body: text, kind: closed(choices('text', 'reaction')) },
   browse: { ...browse, scope: { kind: choices('library', 'all'), id: optional(text) } },
   browseFavorites: { ...browse, scope: { kind: choices('favorites') } },

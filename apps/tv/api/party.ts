@@ -13,6 +13,7 @@ const timeline = object({
   paused_by: nullish(object({ display_name: string() })),
   session: nullish(object({
     session_id: pipe(string(), regex(/^[\w-]+$/)), session_start_seconds: number(),
+    subtitle_track_id: nullish(string()),
   })),
 })
 const detail = object({
@@ -22,6 +23,7 @@ const detail = object({
 export type Room = InferOutput<typeof detail>
 export type Timeline = InferOutput<typeof timeline>
 export type Control = { action: 'play' | 'pause' } | { action: 'seek'; position: number }
+  | { action: 'set_subtitle'; track_id: string | null }
 export type Parties = ReturnType<typeof parties>
 
 export function parties({ read, request }: ReturnType<typeof transport>) {
@@ -43,7 +45,7 @@ export function roomUpdate(data: string) {
   const payload: unknown = JSON.parse(data)
   const { event } = parse(object({ event: string() }), payload)
   const refresh = ['party.updated', 'party.live', 'party.transport'].includes(event)
-  return { refresh, apply: change(event, payload) }
+  return { event, refresh, apply: change(event, payload) }
 }
 
 function change(event: string, payload: unknown): (room: Room) => Room | undefined {

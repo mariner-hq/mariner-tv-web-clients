@@ -37,7 +37,7 @@ const party = {
   recent_chat: [{ ...member, id: number, user_id: label, body: text, kind: label }],
   transport: optional(nullable({
     playing: bool, position_seconds: number, paused_by: optional(nullable({ display_name: text })),
-    session: optional(nullable({ session_id: text, session_start_seconds: number })),
+    session: optional(nullable({ session_id: text, session_start_seconds: number, subtitle_track_id: optional(nullable(text)) })),
   })),
 }
 const profile = { id: text, display_name: text, kind: label, theme_id: label, avatar_key: label, max_content_rating: label }

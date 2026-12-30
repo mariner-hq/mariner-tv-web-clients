@@ -127,11 +127,15 @@ test('HLS checks inherited path parameters, optional queries and unsent required
 test('control checks each sent variant regardless of order, allowing new server actions', () => {
   const action = value => ({ type: 'string', enum: [value] })
   const seek = object({ action: action('seek'), position: number })
-  const oneOf = [seek, ...['pause', 'play', 'other'].map(value => object({ action: action(value) }))]
+  const subtitle = object({ action: action('set_subtitle'), track_id: label })
+  const oneOf = [seek, subtitle, ...['pause', 'play', 'other'].map(value => object({ action: action(value) }))]
   const post = { requestBody: json({ oneOf }), parameters: [id], responses: { 204: {} } }
   const spec = { paths: { '/api/v1/parties/{id}/control': { post } } }
   const check = () => checkOperation(spec, 'controlParty')
   check()
+  subtitle.properties.track_id = text
+  assert.throws(check, /action=set_subtitle.track_id/)
+  subtitle.properties.track_id = label
   seek.properties.position = integer
   assert.throws(check, /action=seek.position/)
   oneOf.shift()

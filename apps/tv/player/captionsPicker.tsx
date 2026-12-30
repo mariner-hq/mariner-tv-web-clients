@@ -8,7 +8,15 @@ import { Providers, type Preview } from './Providers.tsx'
 
 type Tracks = Awaited<ReturnType<typeof captionTracks>>
 
+export interface SharedCaptions {
+  everyone: string
+  personal: string
+  active: string | null
+  select: ((id: string | null) => void) | undefined
+}
+
 interface Props {
+  personal: string | undefined
   preview: Preview
   tracks: Tracks
   index: number
@@ -33,6 +41,22 @@ const text = localized('captions', {
 
 function label(track: Tracks[number]) {
   return subtitleLabel(track, track.servable ? undefined : text.bitmap) || track.format.toUpperCase()
+}
+
+export function SharedPicker({ shared, tracks, pin }: Pick<Props, 'tracks' | 'pin'> & { shared: SharedCaptions }) {
+  const { active, everyone, select } = shared
+  if (!select || (!active && !tracks.length)) return null
+  const index = tracks.findIndex(track => track.id === active)
+  const current = tracks[index]
+  const name = current ? label(current) : active ? text.bitmap : s.off
+  return <Drawer title={everyone} label={`${everyone}: ${name}`} pin={pin} icon="captions">
+    {dismiss => <Choices tracks={tracks} index={active && !current ? null : index} failed={false}
+      suffix={` · ${everyone}`} select={next => {
+        const id = tracks[next]?.id ?? null
+        if (id !== active) select(id)
+        dismiss()
+      }} />}
+  </Drawer>
 }
 
 function useAppearance(video: HTMLVideoElement) {
@@ -68,15 +92,17 @@ function Appearance({ size, setSize, style, setStyle, delay, adjust }: ReturnTyp
   </>
 }
 
-function Choices({ tracks, index, failed, select }: Props) {
+function Choices({ tracks, index, failed, select, suffix = '' }: Pick<Props, 'tracks' | 'failed' | 'select'> & {
+  index: number | null; suffix?: string
+}) {
   const names = tracks.map(label)
   return <>
     <div data-row="choice">
-      <Choice selected={index === -1} action={() => { select(-1) }}>{s.off}</Choice>
+      <Choice selected={index === -1} action={() => { select(-1) }}>{s.off}{suffix}</Choice>
     </div>
     {names.map((name, i) => <div data-row="choice" key={tracks[i]?.id}>
       <Choice selected={index === i} action={() => { select(i) }}>
-        {name}{names.indexOf(name) !== i && ` · ${String(i + 1)}`}
+        {name}{names.indexOf(name) !== i && ` · ${String(i + 1)}`}{suffix}
         {index === i && failed && ` · ${s.retry}`}
       </Choice>
     </div>)}
@@ -89,7 +115,8 @@ export function CaptionPicker(props: Props) {
   if (props.unavailable) return null
   const selected = tracks[index]
   const name = failed ? s.captionFailed : `${s.captions}: ${selected ? label(selected) : s.off}`
-  return <Drawer title={s.captions} label={name} pin={pin} icon="captions">
+  const suffix = props.personal ? ` · ${props.personal}` : ''
+  return <Drawer title={s.captions + suffix} label={name + suffix} pin={pin} icon="captions">
     {dismiss => <>
       {failed && <p role="alert">{s.captionFailed}</p>}
       <Choices {...props} select={next => { props.select(next); dismiss() }} />

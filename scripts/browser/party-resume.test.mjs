@@ -71,6 +71,21 @@ await test('a remote start during join replaces the pending lobby snapshot with 
   assert.deepEqual(log, { starts: [], stops: [], saves: [] })
 })
 
+await test('playing heartbeats during every room read do not prevent joining', async t => {
+  const { page, detail } = await setup(t)
+  detail.state = 'live'
+  detail.transport = timeline(true)
+  let reads = 0
+  await page.route(`${root}/group`, async route => {
+    reads++
+    await page.evaluate(transport => globalThis.emit({ event: 'party.transport', transport }), timeline(true, 41))
+    await route.fulfill({ json: detail })
+  })
+  await join(page)
+  await page.waitForFunction(() => globalThis.document.querySelector('video')?.currentTime > 0)
+  assert.equal(reads, 1)
+})
+
 await test('a queued Play cannot override a newer paused room snapshot', async t => {
   const { page, detail } = await setup(t)
   detail.state = 'live'

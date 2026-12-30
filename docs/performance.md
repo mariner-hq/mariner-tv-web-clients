@@ -5,6 +5,12 @@ Chrome installed. Playwright opens the packaged browser build at 1280×720.
 The fixture serves 13 rows of four distinct poster paths with the same
 synthetic 1200×1800 JPEG. All media requests stay local to Playwright.
 
+The TV requests `size=thumb` for posters, stills and headshots. A server
+that ignores the query can still return a full image for local resizing.
+HTTP 400 disables thumbnail requests for that connection; 404 or 503
+retries the original for that image alone. Backdrops stay full size for
+the spotlight. The synthetic fixture exercises the full-image path.
+
 - Hold downloads during a rapid trip down and back. At most two fetches
   may overlap; both endpoints must get service. Sign-out cancels pending work.
 - Decode all 52 posters. At most 48 object URLs may remain. Retracing four

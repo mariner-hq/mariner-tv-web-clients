@@ -4,7 +4,7 @@ import { technical } from '../api/technical.ts'
 import { preferred, type Defaults } from '../../../packages/captions/index.ts'
 import type { transport } from '../api/transport.ts'
 import { strings as s } from '../strings.ts'
-import { CaptionPicker } from './captionsPicker.tsx'
+import { CaptionPicker, SharedPicker, type SharedCaptions } from './captionsPicker.tsx'
 import { raiseCaptions } from './cuePlacement.ts'
 
 interface Props {
@@ -19,6 +19,7 @@ interface Props {
   bitmap: string | undefined
   language?: string | null | undefined
   burn?: (track?: string) => void
+  shared?: SharedCaptions
 }
 
 type Tracks = Awaited<ReturnType<typeof captionTracks>>
@@ -92,7 +93,7 @@ function useTracks({ client, id, burn, defaults, language }: Props) {
     function display(request: Promise<Tracks>) {
       void request.then(tracks => {
         if (!active || latest !== request) return
-        setList({ client, id, tracks: textOnly ? tracks.filter(track => track.servable) : tracks })
+        setList({ client, id, tracks })
       }, () => {
         if (active && latest === request) setList(previous =>
           previous?.client === client && previous.id === id ? previous : { client, id, tracks: null })
@@ -106,11 +107,12 @@ function useTracks({ client, id, burn, defaults, language }: Props) {
       display(latest)
     })
     return () => { active = false; stop() }
-  }, [client, id, attempt, textOnly])
-  const tracks = list?.client === client && list.id === id ? list.tracks : undefined
+  }, [client, id, attempt])
+  const all = list?.client === client && list.id === id ? list.tracks : undefined
+  const tracks = useMemo(() => textOnly && all ? all.filter(track => track.servable) : all, [all, textOnly])
   const spoken = language === undefined ? primary : language
   const automatic = useMemo(() => tracks && defaults ? preferred(tracks, defaults, spoken) : -1, [tracks, defaults, spoken])
-  return { tracks, automatic, retry: () => { retry(attempt + 1) } }
+  return { all, tracks, automatic, retry: () => { retry(attempt + 1) } }
 }
 
 function useSelection(props: Props, automatic: number, choices?: Tracks | null) {
@@ -121,7 +123,16 @@ function useSelection(props: Props, automatic: number, choices?: Tracks | null) 
 }
 
 export function Captions(props: Props) {
-  const { tracks, automatic, retry } = useTracks(props)
+  const list = useTracks(props)
+  return <>
+    <PersonalPicker {...props} {...list} />
+    {props.shared && <SharedPicker shared={props.shared} pin={props.pin}
+      tracks={list.all?.filter(track => !track.servable && track.burnable) ?? []} />}
+  </>
+}
+
+function PersonalPicker(props: Props & ReturnType<typeof useTracks>) {
+  const { tracks, automatic, retry } = props
   const [preview, showPreview] = useState<Track>()
   const choices = preview && tracks ? [...tracks, preview] : tracks
   const { index, select } = useSelection(props, automatic, choices)
@@ -130,8 +141,9 @@ export function Captions(props: Props) {
   const [delay, adjust] = useState(0)
   const failed = useCaption(props, reload, delay, selected?.servable ? selected : undefined)
   if (tracks === null && !props.unavailable) return <button onClick={retry}>{s.captionFailed} {s.retry}</button>
-  if (!tracks || !choices) return null
+  if (!choices) return null
   return <CaptionPicker tracks={choices} video={props.video} pin={props.pin} index={index} failed={failed}
+    personal={props.shared?.personal}
     preview={{ client: props.client, id: props.id, apply: (row, blob) => {
       showPreview({ id: 'preview', servable: true, format: 'vtt', preview: blob, language: row.language ?? null,
         title: row.release_name || row.title || row.provider, forced: row.forced, hearing_impaired: row.hearing_impaired })
