@@ -42,6 +42,13 @@ reader controls on demand and uses the viewer’s queue, so returning Home
 can still wait for the final save. The architecture check rejects runtime
 imports of solo playback and progress from room code.
 
+With versioned sync, a connection failure or HTTP 502, 503 or 504 after
+the player closes can leave the last write unconfirmed. The queue retries
+that new write once with the same mutation ID, viewer, launch, revision and
+position. Home waits for this attempt. Conflicts stop the writer, and legacy
+servers receive no automatic exit retry. Closing the TV app can interrupt
+the queue; no pending viewing history is stored on the device.
+
 ## Review before 10,000 lines
 
 At 9,115 production TypeScript lines, the three areas identified at the

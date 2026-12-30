@@ -20,7 +20,11 @@ function mutationId() {
   return Array.from(bytes, (n, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + (256 + n).toString(16).slice(1)).join('')
 }
 
-function writer(client: Client, id: string, initial: Snapshot) {
+function interrupted(error: unknown) {
+  return error instanceof TypeError || (error instanceof RequestError && [502, 503, 504].includes(error.status))
+}
+
+function writer(client: Client, id: string, initial: Snapshot, active: () => boolean) {
   const { viewer_id: expected_viewer, launch_id } = initial
   let latest = initial
   let lost = false
@@ -55,7 +59,13 @@ function writer(client: Client, id: string, initial: Snapshot) {
       await send(previous)
       if (previous.position_seconds === sample.position_seconds && previous.duration_seconds === sample.duration_seconds) return
     }
-    await send(mutation(sample))
+    const body = mutation(sample)
+    try { await send(body) }
+    catch (error) {
+      // After Back there is no next checkpoint to reconcile a lost receipt.
+      if (active() || !interrupted(error)) throw error
+      await send(body)
+    }
   }
 }
 
@@ -108,7 +118,7 @@ export function progress(client: Client, viewer: string) {
     if (version === 0) return undefined
     if (version !== 1) return { state: await stateFor(id), write: undefined }
     const data = validate(await client.read(snapshot, api.launch, { id }))
-    const write = data.version === 1 ? writer(client, id, data) : undefined
+    const write = data.version === 1 ? writer(client, id, data, active) : undefined
     return { state: data.state ?? undefined, write }
   }
   function save(id: string, position_seconds: number, duration_seconds: number, write?: (sample: Sample) => Promise<void>) {
