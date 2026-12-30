@@ -34,11 +34,16 @@ export function recentPages(client: ReturnType<typeof transport>) {
     const request = fetchPage()
     pending.set(id, request)
     void request.then(view => {
+      if (pending.get(id) !== request) return
       pending.delete(id)
       if (route.offset && view.total !== undefined && route.offset >= view.total) return
       remember(id, view)
-    }, () => { pending.delete(id) })
+    }, () => { if (pending.get(id) === request) pending.delete(id) })
     return request
   }
-  return { get, load }
+  function invalidate() {
+    pending.clear()
+    pages.clear()
+  }
+  return { get, load, invalidate }
 }

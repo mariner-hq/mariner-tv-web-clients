@@ -10,6 +10,7 @@ import { currentFocus, focusPage, turnPage } from './focus.ts'
 import type { Navigation } from './navigation.ts'
 import { loadPage, type Route } from './pages.ts'
 import { useNextPage } from './useNextPage.ts'
+import { useHomeWake } from './useHomeWake.ts'
 import { Paging, Toolbar } from './Toolbar.tsx'
 import { PersonHeader, RelatedTitles } from './People.tsx'
 import type { Viewer } from './viewer.ts'
@@ -21,6 +22,8 @@ function usePage(viewer: Viewer, nav: Navigation) {
   const [view, setView] = useState(() => viewer.pages.get(route))
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(!view || route.destination.kind === 'home')
+  const refresh = () => { setFailed(false); setLoading(true) }
+  const wake = useHomeWake(route, viewer, refresh)
   useLayoutEffect(() => {
     if (!loading) return
     let active = true
@@ -30,6 +33,8 @@ function usePage(viewer: Viewer, nav: Navigation) {
         nav.replace({ ...route, offset: Math.max(0, Math.floor((data.total - 1) / pageSize) * pageSize) })
         return
       }
+      // Replacing the spotlight can remount the rails. Remember the current tile first.
+      if (view && route.destination.kind === 'home' && document.activeElement?.closest('.rail')) nav.save()
       setView(data)
       setLoading(false)
     }, () => {
@@ -39,8 +44,8 @@ function usePage(viewer: Viewer, nav: Navigation) {
       }
     })
     return () => { active = false }
-  }, [viewer, route, loading])
-  return { view, failed, loading, refresh: () => { setFailed(false); setLoading(true) } }
+  }, [viewer, route, loading, wake])
+  return { view, failed, loading, refresh }
 }
 
 function emptyMessage({ destination, term, filters }: Route) {
