@@ -61,7 +61,7 @@ function Settings({ session, controls, props, video, extras }: ButtonsProps) {
       {!!session.quality?.levels.length && <QualityPicker quality={session.quality} pin={controls.pin} />}
     </>}
     <Captions client={props.api.client} id={props.selection.id} video={video} pin={controls.pin} unavailable={session.failed}
-      language={tracks.find(track => track.track_index === session.audio)?.language}
+      language={selectedLanguage(tracks, session.audio)}
       defaults={extras.settings?.captions} bitmap={session.bitmap} burn={session.subtitles}
       anchor={session.anchor} />
     {available && <>
@@ -69,6 +69,12 @@ function Settings({ session, controls, props, video, extras }: ButtonsProps) {
       <Audio tracks={tracks} session={session} pin={controls.pin} />
     </>}
   </div>
+}
+
+function selectedLanguage(tracks: ReturnType<typeof useAudio>, index?: number) {
+  if (index === undefined) return undefined
+  // An untagged alternate track must not inherit the primary track's language.
+  return tracks.find(track => track.track_index === index)?.language ?? null
 }
 
 export function Player(props: Props) {

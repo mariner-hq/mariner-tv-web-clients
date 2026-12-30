@@ -53,6 +53,10 @@ export const labels = localized('account', {
 const languages = {
   it: 'Italiano', nl: 'Nederlands', pl: 'Polski', sv: 'Svenska', ru: 'Русский',
   hi: 'हिन्दी', ja: '日本語', ko: '한국어', zh: '中文',
+  bg: 'Български', cs: 'Čeština', cy: 'Cymraeg', da: 'Dansk', el: 'Ελληνικά', et: 'Eesti',
+  fa: 'فارسی', fi: 'Suomi', he: 'עברית', hr: 'Hrvatski', hu: 'Magyar', id: 'Bahasa Indonesia',
+  is: 'Íslenska', lt: 'Lietuvių', lv: 'Latviešu', no: 'Norsk', ro: 'Română', sk: 'Slovenčina',
+  th: 'ไทย', tr: 'Türkçe', uk: 'Українська', ur: 'اردو', vi: 'Tiếng Việt',
 }
 
 export interface Option { value: boolean | string | number; name: string }

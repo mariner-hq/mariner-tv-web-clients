@@ -73,6 +73,24 @@ await test('switching audio while paused waits for explicit Play', async t => {
   await page.getByText('Pause', { exact: true }).waitFor()
 })
 
+await test('foreign audio subtitles turn off for an untagged alternate track', async t => {
+  const { page } = await player(t)
+  await respond(page, 'me/preferences', { preferences: [
+    { key: 'subtitles.default_mode', value: 'foreign_audio' },
+    { key: 'subtitles.preferred_language', value: 'en' },
+  ] })
+  await respond(page, 'items/m/technical-info', {
+    hls_audio_selection: true, audio_tracks: [{ track_index: 2, language: 'ja' }, { track_index: 7, codec: 'aac' }],
+  })
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).click()
+  await page.getByText('Subtitles: en').waitFor()
+  await page.getByText('Audio: ja').click()
+  await page.getByText('2 · AAC').click()
+  await page.getByText('Subtitles: Off').waitFor()
+  assert.equal(await page.locator('video track').count(), 0)
+})
+
 await test('scrub previews use authenticated local sprites and never follow a manifest URL', async t => {
   const { page, item } = await player(t)
   await respond(page, 'items/m/trickplay', {
