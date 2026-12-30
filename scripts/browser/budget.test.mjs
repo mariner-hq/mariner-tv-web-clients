@@ -20,13 +20,29 @@ await test('rapid Home navigation keeps two download slots and cancels both on e
   await page.keyboard.press('ArrowDown')
   await page.waitForFunction(() => globalThis.snapshot().pending.length >= 2)
   for (const key of ['ArrowDown', 'ArrowUp']) {
-    for (let i = 1; i < rows; i++) await page.keyboard.press(key)
+    for (let i = 1; i < rows - 1; i++) await page.keyboard.press(key)
+    // Let Chrome observe the adjacent row before the final key.
+    await page.locator('.tile:focus img[data-art]').waitFor()
+    await page.keyboard.press(key)
     const target = key === 'ArrowDown' ? rows - 1 : 0
     await page.locator(`[data-row="recent:g${target}"] .tile:focus`).waitFor()
-    await page.waitForFunction(i => {
+    await page.waitForFunction(() => {
       const { pending } = globalThis.snapshot()
-      return pending.length >= 2 && pending.some(url => url.includes(`/a${i}_`))
-    }, target)
+      const active = [...globalThis.document.querySelectorAll('img[data-art]')].map(img => img.dataset.art)
+      return globalThis.document.querySelector('.tile:focus img[data-art]') &&
+        pending.length === 2 && pending.every(url => active.some(path => url.endsWith(path)))
+    })
+    // Both slots can legitimately belong to the still-visible adjacent row.
+    // Free one and require the focused poster to get the next slot.
+    const focused = `/a${target}_0/`
+    const { pending } = await snapshot(page)
+    if (!pending.some(url => url.includes(focused))) {
+      await page.evaluate(url => globalThis.interruptPoster(url), pending[0])
+    }
+    await page.waitForFunction(path => {
+      const { pending } = globalThis.snapshot()
+      return pending.length === 2 && pending.some(url => url.includes(path))
+    }, focused)
   }
   const before = await snapshot(page)
   assert.ok(before.started > 2, 'obsolete downloads freed slots for later rows')

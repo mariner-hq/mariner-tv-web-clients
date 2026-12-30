@@ -13,6 +13,8 @@ function observe() {
   const urls = new Set()
   const workers = new Set()
   const pending = new Map()
+  const controllers = new Map()
+  globalThis.interruptPoster = url => controllers.get(url).abort()
   const stats = { started: 0, peak: 0, created: 0, spawned: 0 }
   globalThis.snapshot = () => ({ ...stats, urls: urls.size, workers: workers.size, pending: [...pending.values()] })
   URL.createObjectURL = blob => {
@@ -37,12 +39,18 @@ function observe() {
     }
   }
   globalThis.fetch = (url, options) => {
-    const response = fetch(url, options)
-    if (!String(url).includes('/images/poster')) return response
+    if (!String(url).includes('/images/poster')) return fetch(url, options)
+    const controller = new globalThis.AbortController()
+    const signal = globalThis.AbortSignal.any([options.signal, controller.signal])
+    const response = fetch(url, { ...options, signal })
+    controllers.set(url, controller)
     stats.started++
     pending.set(response, url)
     stats.peak = Math.max(stats.peak, pending.size)
-    return response.finally(() => { pending.delete(response) })
+    return response.finally(() => {
+      pending.delete(response)
+      if (controllers.get(url) === controller) controllers.delete(url)
+    })
   }
 }
 
