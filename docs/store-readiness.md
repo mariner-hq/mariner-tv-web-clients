@@ -85,6 +85,20 @@ The sailboat should cross the sun’s reflection while the matching caption
 is visible. Pause and return to details to check the resume point.
 Generation does not provision a server or give anyone access.
 
+After `pnpm build`, run a local walkthrough in Chrome using the generated
+movie and a new screenshot directory:
+
+```sh
+node scripts/review-journey.mjs "$HOME/Beacon Passage" "$HOME/TV review drafts"
+```
+
+The walkthrough uses synthetic server responses, converts the movie to
+HLS and WebVTT, and checks playback, the active caption, the final progress
+write and reader release. It saves four 1920×1080 draft PNGs per platform:
+Home, Search, details and paused playback. Inspect them for layout and
+caption visibility. They show desktop Chrome running the packaged web
+builds. Repeat on the target TVs before selecting store images.
+
 ## Reviewer walkthrough for either TV
 
 Use the directional pad, Select (OK/Enter) and Back. These labels assume
