@@ -16,6 +16,23 @@ function info(enabled) {
   }
 }
 
+await test('media details distinguish embedded subtitle variants before playback', async t => {
+  const { page, log } = await player(t)
+  await respond(page, 'items/m', movie())
+  await respond(page, 'items/m/technical-info', { ...info(false), subtitle_tracks: [
+    { language: 'en', title: 'Signs', format: 'srt', forced: true },
+    { language: 'en', title: 'English', format: 'ass', hearing_impaired: true },
+    { language: 'ar', title: 'ar', format: 'vtt' },
+  ] })
+  await page.getByText('Details', { exact: true }).click()
+  await page.locator('[data-key=info]').click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByText('en · Signs · Forced · SRT').waitFor()
+  await dialog.getByText('en · English · SDH · ASS').waitFor()
+  await dialog.getByText('ar · VTT', { exact: true }).waitFor()
+  assert.deepEqual(log.starts, [])
+})
+
 await test('media details load on demand, Back restores focus and older servers hide audio selection', async t => {
   const { page, item } = await player(t)
   let reads = 0

@@ -40,7 +40,9 @@ unwatched titles. Search by title or person, browse genres, and follow cast and 
 to other titles. Filter People by role or sort by name, credit count or
 latest credit. Movies show related titles ranked by the server, with a
 genre fallback on older servers. **Media info** shows the source format,
-resolution, audio tracks and subtitles when available.
+resolution, audio tracks and embedded subtitles when available. Subtitle
+rows include the title, format and any Forced or SDH (subtitles for deaf
+and hard-of-hearing viewers) labels supplied by the server.
 Filter libraries by year, watch status or favorites. Switching tabs
 keeps your place during the session. Select the current tab to return to
 its first screen.

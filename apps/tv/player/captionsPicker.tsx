@@ -3,6 +3,7 @@ import type { captionTracks } from '../api/captions.ts'
 import { Choice, Drawer } from './Drawer.tsx'
 import { strings as s } from '../strings.ts'
 import { localized } from '../language.ts'
+import { forcedLabel, subtitleLabel } from '../subtitleLabel.ts'
 import { Providers, type Preview } from './Providers.tsx'
 
 type Tracks = Awaited<ReturnType<typeof captionTracks>>
@@ -22,20 +23,16 @@ interface Props {
 
 const text = localized('captions', {
   timing: 'Retardo (s)', style: 'Estilo', styles: ['Original', 'Blanco', 'Amarillo'],
-  size: 'Tamaño del texto', sizes: ['Pequeño', 'Normal', 'Grande'], forced: 'Forzados',
+  size: 'Tamaño del texto', sizes: ['Pequeño', 'Normal', 'Grande'],
   preview: 'Vista previa', bitmap: 'Incrustados',
 }, {
   timing: 'Delay (s)', style: 'Style', styles: ['Original', 'White', 'Yellow'],
-  size: 'Text size', sizes: ['Small', 'Medium', 'Large'], forced: 'Forced',
+  size: 'Text size', sizes: ['Small', 'Medium', 'Large'],
   preview: 'Subtitle preview', bitmap: 'Burned in',
 })
 
 function label(track: Tracks[number]) {
-  const language = track.language?.trim()
-  const title = track.title?.trim()
-  return [language, title !== language && title, track.forced && text.forced, track.hearing_impaired && 'SDH',
-    !track.servable && text.bitmap]
-    .filter(Boolean).join(' · ') || track.format.toUpperCase()
+  return subtitleLabel(track, track.servable ? undefined : text.bitmap) || track.format.toUpperCase()
 }
 
 function useAppearance(video: HTMLVideoElement) {
@@ -96,7 +93,7 @@ export function CaptionPicker(props: Props) {
     {dismiss => <>
       {failed && <p role="alert">{s.captionFailed}</p>}
       <Choices {...props} select={next => { props.select(next); dismiss() }} />
-      <Providers {...props.preview} forced={text.forced} apply={(row, blob) => {
+      <Providers {...props.preview} forced={forcedLabel()} apply={(row, blob) => {
         props.preview.apply(row, blob)
         dismiss()
       }} />

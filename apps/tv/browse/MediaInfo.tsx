@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from 'preact/hooks'
 import { technical, type Technical } from '../api/technical.ts'
 import { strings as s } from '../strings.ts'
+import { subtitleLabel } from '../subtitleLabel.ts'
 import type { Viewer } from './viewer.ts'
 
 function videoInfo(summary: Technical['summary'], hdr: Technical['source_hdr']) {
@@ -18,8 +19,8 @@ function describe({ summary, audio_tracks, subtitle_tracks, source_hdr }: Techni
   const audio = audio_tracks.map(track => [
     track.language, track.codec?.toUpperCase(), track.channels && `${String(track.channels)} ch`,
   ].filter(Boolean).join(' · '))
-  const subs = subtitle_tracks?.map(track => track.language || track.format).filter(Boolean).join(', ')
-  return [video, ...audio, subs && `${s.captions}: ${subs}`].filter(Boolean).join('\n') || s.empty
+  const subs = subtitle_tracks?.map(track => subtitleLabel(track, track.format?.toUpperCase())).filter(Boolean) ?? []
+  return [video, ...audio, subs.length && s.captions, ...subs].filter(Boolean).join('\n') || s.empty
 }
 
 interface Props { viewer: Viewer; id: string }

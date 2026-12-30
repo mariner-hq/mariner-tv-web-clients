@@ -64,7 +64,9 @@ function features() {
   const technical = object({
     probe_state: { type: 'string', enum: ['pending', 'ok', 'failed'] },
     source_hdr: bool, audio_tracks: { type: 'array', items: track }, summary: { oneOf: [{ type: 'null' }, summary] },
-    subtitle_tracks: { type: 'array', items: object({ language: label, format: text }) },
+    subtitle_tracks: { type: 'array', items: object({
+      language: label, format: text, title: label, forced: bool, hearing_impaired: bool,
+    }) },
   })
   spec.paths['/api/v1/items/{id}/hls'] = { parameters: [id], get: start }
   spec.paths['/api/v1/items/{id}/technical-info'] = { parameters: [id], get: get(technical) }

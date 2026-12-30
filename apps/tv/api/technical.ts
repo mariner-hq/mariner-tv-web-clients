@@ -9,7 +9,9 @@ const schema = v.object({
   hls_audio_selection: v.nullish(v.boolean()),
   source_hdr: v.nullish(v.boolean()),
   audio_tracks: v.array(v.object({ track_index: number, language: text, codec: text, channels: number })),
-  subtitle_tracks: v.nullish(v.array(v.object({ language: text, format: text }))),
+  subtitle_tracks: v.nullish(v.array(v.object({
+    language: text, title: text, format: text, forced: v.optional(v.boolean()), hearing_impaired: v.optional(v.boolean()),
+  }))),
   summary: v.nullish(v.object({
     container: text, video_codec: text, video_profile: text, video_frame_rate: number,
     resolution_width: number, resolution_height: number, dolby_vision_profile: number,

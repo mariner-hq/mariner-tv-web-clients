@@ -58,7 +58,9 @@ function technical(audio) {
     probe_state: optional(choices('pending', 'ok', 'failed')),
     source_hdr: optional(nullable(bool)),
     audio_tracks: [{ track_index: audio ? 'integer' : numeric, language: label, codec: label, channels: numeric }],
-    subtitle_tracks: optional(nullable([{ language: label, format: label }])),
+    subtitle_tracks: optional(nullable([{
+      language: label, title: label, format: label, forced: optional(bool), hearing_impaired: optional(bool),
+    }])),
     summary: optional(nullable({
       container: label, video_codec: label, video_profile: label, video_frame_rate: numeric,
       resolution_width: numeric, resolution_height: numeric, dolby_vision_profile: numeric,
