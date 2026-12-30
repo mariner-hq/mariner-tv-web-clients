@@ -62,7 +62,7 @@ function Settings({ session, controls, props, video, extras }: ButtonsProps) {
       <SpeedPicker video={video} pin={controls.pin} />
       {!!session.quality?.levels.length && <QualityPicker quality={session.quality} pin={controls.pin} />}
     </>}
-    <Captions client={props.api.client} id={props.selection.id} video={video} pin={controls.pin} unavailable={session.failed}
+    <Captions client={props.api.client} id={props.selection.id} video={video} pin={controls.pin} hidden={controls.hidden} unavailable={session.failed}
       language={selectedLanguage(tracks, session.audio)}
       defaults={extras.settings?.captions} bitmap={session.bitmap} burn={session.subtitles}
       anchor={session.anchor} />

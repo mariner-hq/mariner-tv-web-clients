@@ -113,8 +113,8 @@ function Heading({ room, media, timeline, position, seek, scrub }: Props & {
   </>
 }
 
-function LocalSettings({ media, room, stream, pin }: Props & {
-  stream: ReturnType<typeof useStream>; pin: (value: boolean) => void
+function LocalSettings({ media, room, stream, pin, hidden }: Props & {
+  stream: ReturnType<typeof useStream>; pin: (value: boolean) => void; hidden: boolean
 }) {
   const [values, set] = useState<Awaited<ReturnType<SharedMedia['preferences']['playback']>>>()
   useLayoutEffect(() => {
@@ -127,7 +127,7 @@ function LocalSettings({ media, room, stream, pin }: Props & {
   }, [stream.video, values])
   if (!stream.video) return null
   return <div data-row="settings">
-    <Captions client={media.client} id={room.item_id} video={stream.video} pin={pin}
+    <Captions client={media.client} id={room.item_id} video={stream.video} pin={pin} hidden={hidden}
       defaults={values?.captions} bitmap={undefined} anchor={stream.anchor} />
   </div>
 }
@@ -179,7 +179,7 @@ export function Live(props: Props) {
         <Chat {...props} pin={pin} />
         <button onClick={props.close}><Icon name="close" />{l.leave}</button>
       </div>
-      <LocalSettings {...props} stream={stream} pin={pin} />
+      <LocalSettings {...props} stream={stream} pin={pin} hidden={controls.hidden} />
     </section>
   </main>
 }
