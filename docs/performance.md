@@ -46,3 +46,14 @@ reported 43,195 frames with zero drops or waits after startup, and made
 179 progress writes. Both retained under 80 seconds of media and released
 their reader on Back. Heap samples were coarse (10–14 MiB). These results
 cover the generated fixture only; long sessions on TVs still need testing.
+
+## Growing playlists
+
+Run `node --test scripts/playback-growing.mjs` after building, with Chrome,
+FFmpeg and ffprobe installed. The fixture targets 5 Mbps H.264 at 1080p24
+and 128 kbps silent 5.1 AAC. It publishes three six-second MPEG-TS segments,
+returns HTTP 503 on the first attempt to fetch the second segment, then
+publishes the fourth segment and end marker on the next playlist request.
+Both packaged builds must retry, decode audio and video, finish and release
+the original reader. Chrome’s audio byte counter confirms decoding only.
+Channel routing and sound output need separate tests on a TV.
