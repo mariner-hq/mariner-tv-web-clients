@@ -26,7 +26,7 @@ function fixture(t) {
     ['.github/assets/logo.svg', 'logo.svg'], ['apps/tv/port.svg', 'port.svg'],
     ['apps/tv/party/cinema.svg', 'cinema.svg'], ['LICENSE-APACHE', 'LICENSE-APACHE'], ['LICENSE-MIT', 'LICENSE-MIT'],
   ]) cpSync(source, join(dir, file))
-  for (const name of ['Account', 'Discover', 'Editor', 'Pairing', 'MediaInfo', 'Party', 'Player', 'SignIn']) {
+  for (const name of ['Account', 'Discover', 'Editor', 'Pairing', 'MediaInfo', 'Party', 'Player', 'SignIn', 'Theater']) {
     writeFileSync(join(dir, `${name}.js`), `var Mariner${name}={};`)
   }
   writeFileSync(join(dir, 'main.js'), 'var MarinerShell={};')

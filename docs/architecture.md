@@ -27,6 +27,13 @@ Enforce the direction of screen dependencies and measure the application
 itself. Moving host adapters to increase the package line count would hide
 their dependencies.
 
+Solo playback and Watch Together load the same local `Theater.js` before
+their screen script. It owns the HLS loader, captions, timeline and common
+controls. The screen boundary still limits rooms to the shared player
+exports. Loading both modes in one session saves about 17 KiB of JavaScript
+compared with bundling these modules twice. Opening only one mode costs one
+extra local script read and about 2 KiB more JavaScript overall.
+
 At the 10,000-line review, revisit viewer cache invalidation, the size of
 the browser's navigation state and the API's progress writer. Check whether
 each has acquired a second owner or a policy that can be tested independently.

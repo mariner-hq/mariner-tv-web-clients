@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from 'preact/hooks'
 import type { Player } from './player/Player.tsx'
+import type * as Theater from './player/shared.ts'
 import type { Editor } from './browse/Editor.tsx'
 import type { Account } from './account/Account.tsx'
 import type { Pairing } from './Pairing.tsx'
@@ -21,10 +22,13 @@ interface Screens {
   Editor: typeof Editor
 }
 
-type Host = Window & { [K in keyof Screens as `Mariner${K}`]?: Pick<Screens, K> }
+type Host = Window & { [K in keyof Screens as `Mariner${K}`]?: Pick<Screens, K> } & {
+  MarinerTheater?: typeof Theater
+}
 
 const host: Host = window
 const loaded = {
+  Theater: () => host.MarinerTheater?.Captions,
   SignIn: () => host.MarinerSignIn?.SignIn,
   MediaInfo: () => host.MarinerMediaInfo?.MediaInfo,
   Discover: () => host.MarinerDiscover?.Discover,
@@ -35,7 +39,7 @@ const loaded = {
   Editor: () => host.MarinerEditor?.Editor,
 }
 
-const pending = new Map<keyof Screens, Promise<void>>()
+const pending = new Map<keyof typeof loaded, Promise<void>>()
 const sheets = new Map<string, Promise<void>>()
 
 function stylesheet(screen: keyof Screens) {
@@ -59,7 +63,7 @@ function stylesheet(screen: keyof Screens) {
   return result
 }
 
-function load(name: keyof Screens) {
+function load(name: keyof typeof loaded) {
   if (loaded[name]()) return
   const existing = pending.get(name)
   if (existing) return existing
@@ -81,6 +85,11 @@ function load(name: keyof Screens) {
 
 const ready = new Set<keyof Screens>()
 
+async function screenScript(name: keyof Screens) {
+  if (name === 'Party' || name === 'Player') await load('Theater')
+  await load(name)
+}
+
 function useScreen(name: keyof Screens) {
   const [attempt, retry] = useState(0)
   const [status, set] = useState<'loading' | 'failed' | 'ready'>('loading')
@@ -88,7 +97,7 @@ function useScreen(name: keyof Screens) {
     if (ready.has(name)) return
     let active = true
     set('loading')
-    void Promise.all([stylesheet(name), load(name)]).then(() => {
+    void Promise.all([stylesheet(name), screenScript(name)]).then(() => {
       ready.add(name)
       if (active) set('ready')
     }, () => { if (active) set('failed') })

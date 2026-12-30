@@ -7,7 +7,7 @@ import process from 'node:process'
 import { Script } from 'node:vm'
 
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
-const screens = ['Account', 'Discover', 'Editor', 'MediaInfo', 'Pairing', 'Party', 'Player', 'SignIn']
+const screens = ['Account', 'Discover', 'Editor', 'MediaInfo', 'Pairing', 'Party', 'Player', 'SignIn', 'Theater']
 const styles = ['Account', 'Discover', 'Editor', 'Theater', 'style']
 const languages = ['ar', 'de', 'es', 'fr', 'pt']
 const copies = {
