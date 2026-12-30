@@ -31,6 +31,25 @@ await test('a late Ready reply cannot evict a new participant', async t => {
   assert.ok(await page.getByText('Start', { exact: true }).isEnabled())
 })
 
+await test('Back after losing membership cannot release a replacement seat on another device', async t => {
+  const { page } = await setup(t)
+  await join(page)
+  await page.getByRole('button', { name: 'Ready', disabled: false }).waitFor()
+  await page.evaluate(() => {
+    const send = globalThis.fetch
+    globalThis.leaves = 0
+    globalThis.fetch = (url, init) => {
+      if (url.endsWith('/group/leave')) globalThis.leaves++
+      return send(url, init)
+    }
+    globalThis.emit({ event: 'party.updated', state: 'lobby', seats: [] })
+  })
+  await page.getByText('Party ended').waitFor()
+  await page.keyboard.press('Escape')
+  await page.locator('[data-key=party]:focus').waitFor()
+  assert.equal(await page.evaluate(() => globalThis.leaves), 0)
+})
+
 await test('Back during a slow join releases the late seat and keeps focus outside the room', async t => {
   const { page, detail } = await setup(t)
   const pending = await hold(page, `${root}/group/join`)

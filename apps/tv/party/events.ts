@@ -108,10 +108,11 @@ function subscribe(api: Parties, id: string, viewer: string, current: { current:
   }
 }
 
-export function useRoom(api: Parties, initial: Room, viewer: string) {
+export function useRoom(api: Parties, initial: Room, viewer: string, lostSeat: () => void) {
   const [room, render] = useState<Room | undefined>(initial)
   const current = useRef<Room | undefined>(initial)
   function set(value: Room | undefined) {
+    if (!value) lostSeat()
     current.current = value
     render(value)
   }

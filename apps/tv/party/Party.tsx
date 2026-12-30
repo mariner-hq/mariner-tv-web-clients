@@ -18,7 +18,7 @@ interface Props extends Sources {
   close: () => void
   contrast: boolean
 }
-interface Member extends Props { api: Parties; initial: Room }
+interface Member extends Props { api: Parties; initial: Room; lostSeat: () => void }
 
 function Unavailable({ close, message }: { close: () => void; message: string }) {
   useLayoutEffect(() => {
@@ -30,7 +30,7 @@ function Unavailable({ close, message }: { close: () => void; message: string })
 }
 
 function Seat(props: Member) {
-  const { room, set, offline, connecting, unavailable } = useRoom(props.api, props.initial, props.viewer)
+  const { room, set, offline, connecting, unavailable } = useRoom(props.api, props.initial, props.viewer, props.lostSeat)
   if (!room) return <Unavailable close={props.close} message={labels().ended} />
   if (unavailable || (room.state === 'live' && !room.transport?.session)) {
     return <Unavailable close={props.close} message={s.streamFailed} />
@@ -73,6 +73,7 @@ export function Party(props: Props) {
       fail(feedback(error))
     })
   }
-  if (room) return <Seat {...props} api={api} initial={room} />
+  // Leave targets the viewer, so it could remove a newer seat after eviction.
+  if (room) return <Seat {...props} api={api} initial={room} lostSeat={() => { seat.current = undefined }} />
   return <Directory {...props} api={api} enter={enter} cancel={cancel} busy={pending} message={failed} />
 }
