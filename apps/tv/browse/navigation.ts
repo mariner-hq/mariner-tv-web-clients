@@ -9,6 +9,7 @@ import type { Route, Tab } from './pages.ts'
 
 interface Frame {
   route: Route
+  previous?: Frame | undefined
   focus?: FocusTarget | undefined
   preview?: string | undefined
 }
@@ -23,31 +24,31 @@ function root(kind: Tab): Frame {
   return { route: { destination: { kind }, offset: 0, term: '' } }
 }
 
-function destination({ kind, id, title }: Target): Frame {
-  return { route: { destination: { kind, id, title }, offset: 0, term: '' } }
+function destination({ kind, id, title }: Target, previous: Frame | undefined): Frame {
+  return { route: { destination: { kind, id, title }, offset: 0, term: '' }, previous }
 }
 
 function useHistory() {
   const [tab, setTab] = useState<Tab>('home')
-  const [stack, setStack] = useState<Frame[]>([root('home')])
-  const history = useRef(new Map<Tab, Frame[]>())
+  const [current, visit] = useState(() => root('home'))
+  const history = useRef(new Map<Tab, Frame>())
   const last = useRef<FocusTarget>()
-  const current = stack[stack.length - 1] ?? root(tab)
-  const parents = stack.slice(0, -1)
+  const { previous } = current
   useLayoutEffect(() => { last.current = current.focus }, [current.route])
   const track = () => { last.current = currentFocus() }
   function remember() {
     const focus = currentFocus() ?? last.current ?? current.focus
     const preview = document.querySelector<HTMLElement>('[data-row=spotlight]')?.dataset.preview
-    return [...parents, { ...current, focus, preview }]
+    return { ...current, focus, preview }
   }
   function select(kind: Tab) {
-    history.current.set(tab, remember())
+    if (kind !== tab) history.current.set(tab, remember())
     setTab(kind)
-    setStack(kind === tab ? [root(kind)] : history.current.get(kind) ?? [root(kind)])
+    visit(history.current.get(kind) ?? root(kind))
+    history.current.delete(kind)
   }
   function pop() {
-    if (parents.length) setStack(parents)
+    if (previous) visit(previous)
     else if (tab !== 'home') select('home')
     else if (document.activeElement?.closest('article') && currentFocus()?.row !== 'spotlight') {
       focusControl(document.querySelector<HTMLElement>('nav [aria-current=page]'))
@@ -56,15 +57,16 @@ function useHistory() {
     return true
   }
   function home() {
-    if (tab !== 'home') history.current.set(tab, stack)
+    if (tab !== 'home') history.current.set(tab, current)
+    history.current.delete('home')
     setTab('home')
-    setStack([root('home')])
+    visit(root('home'))
   }
-  const parent = parents[parents.length - 1]?.route.destination
-  return { tab, current, parent, select, pop, home, track, save: () => { setStack(remember()) },
-    replace: (route: Route) => { setStack([...parents, { route }]) },
-    open: (target: Target) => { setStack([...remember(), destination(target)]) },
-    edited: (target: Target, replace: boolean) => { setStack([...(replace ? parents : stack), destination(target)]) },
+  const parent = previous?.route.destination
+  return { tab, current, parent, select, pop, home, track, save: () => { visit(remember()) },
+    replace: (route: Route) => { visit({ route, previous }) },
+    open: (target: Target) => { visit(destination(target, remember())) },
+    edited: (target: Target, replace: boolean) => { visit(destination(target, replace ? previous : current)) },
   }
 }
 

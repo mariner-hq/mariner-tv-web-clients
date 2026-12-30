@@ -4,6 +4,36 @@ import { URL } from 'node:url'
 import { screen, server, withSession } from './fixtures.mjs'
 import { filmEntry, home, listing, movie, respond, withCredits } from './catalog.mjs'
 
+await test('deep cast and film history survives tab changes and releases each level on Back', async t => {
+  const page = await screen(t)
+  await respond(page, 'home', home())
+  await respond(page, 'items/m', movie({ cast: [{ person_id: 'p', name: 'Ana Ruiz' }] }))
+  await respond(page, 'people/p', { id: 'p', name: 'Ana Ruiz' })
+  await respond(page, 'people/p/credits?*', listing([filmEntry()]))
+  await respond(page, 'favorites?*', listing([]))
+  await withSession(page)
+  const nav = page.getByRole('navigation')
+  await page.getByText('Details', { exact: true }).click()
+  const credit = page.locator('[data-row=cast] [data-key="person:p"]')
+  const film = page.locator('.tile[data-key="item:m"]:focus')
+  for (let i = 0; i < 8; i++) {
+    await credit.click()
+    await film.press('Enter')
+  }
+  await credit.focus()
+  await nav.getByText('Favorites').click()
+  await nav.getByText('Home').click()
+  await credit.and(page.locator(':focus')).waitFor()
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('Escape')
+    await film.waitFor()
+    await page.keyboard.press('Escape')
+    await credit.and(page.locator(':focus')).waitFor()
+  }
+  await page.keyboard.press('Escape')
+  await page.getByText('Details', { exact: true }).and(page.locator(':focus')).waitFor()
+})
+
 await test('People keeps role and order through paging and Back; details show portrait and credit count', async t => {
   const page = await screen(t)
   const person = { id: 'p', name: 'Ana Ruiz', credit_count: 7 }

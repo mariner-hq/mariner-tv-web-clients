@@ -42,6 +42,28 @@ reader controls on demand and uses the viewer’s queue, so returning Home
 can still wait for the final save. The architecture check rejects runtime
 imports of solo playback and progress from room code.
 
-At the 10,000-line review, revisit viewer cache invalidation, the size of
-the browser's navigation state and the API's progress writer. Check whether
-each has acquired a second owner or a policy that can be tested independently.
+## Review before 10,000 lines
+
+At 9,115 production TypeScript lines, the three areas identified at the
+previous review have distinct lifetimes:
+
+- Navigation remembers a route, focus and spotlight selection per visit.
+  A visit now links to its predecessor. Opening a title or pressing Back
+  takes constant time in the depth of the history. Only inactive tabs keep
+  a separate reference. Reselecting a tab drops its old history. This
+  preserves every Back step; memory still grows with the number of visits
+  until the viewer goes back, resets the tab or signs out. A browser journey
+  follows eight film-to-person round trips across a tab change and back.
+- The viewer cache retains up to twelve metadata pages for twenty seconds.
+  The transport revision separates reads across mutations. Wake invalidates
+  the cache and any outstanding page loads. Home refreshes the feed; movie
+  and episode details refresh only the playback state. Artwork has its own
+  lifetime and budget.
+- The viewer owns progress ordering across reader replacements and room
+  departure. A solo launch owns its revision and outstanding mutation.
+  Checkpoint timing stays in the shared progress package. A canceled launch
+  checks the screen lifetime before claiming playback after an async read.
+
+The history change reduced startup JavaScript from 100,930 to 100,898 bytes
+on all three builds. Its effect on TV frame times is unmeasured. Keep the
+10,000-line checkpoint for a fresh review with device evidence.
