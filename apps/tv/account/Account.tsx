@@ -40,6 +40,7 @@ function Setting({ row, viewer, nav }: Pick<Props, 'viewer' | 'nav'> & { row: Re
   const choice = items[index]
   const volume = pref.key === 'playback.default_volume' && items.length > 10
   const dirty = choice?.value !== pref.value
+  const saveLabel = status === 'busy' ? l.saving : l.save
   const choose = (next: number) => {
     if (nav.busy.current) return
     set('idle')
@@ -73,10 +74,10 @@ function Setting({ row, viewer, nav }: Pick<Props, 'viewer' | 'nav'> & { row: Re
       <SettingValue row={row} index={index} choose={choose} />
       <button aria-label={`${row.title} +`} onClick={() => { change(1) }}>+</button>
       {volume && <button onClick={() => { change(10) }}>+10</button>}
-      <button aria-disabled={!dirty} onClick={() => {
+      <button aria-label={`${saveLabel}: ${row.title}`} aria-disabled={!dirty} onClick={() => {
         if (choice && dirty) void save(choice)
-      }}>{status === 'busy' ? l.saving : l.save}</button>
-      <button onClick={() => { void save() }}>{l.reset}</button>
+      }}>{saveLabel}</button>
+      <button aria-label={`${l.reset}: ${row.title}`} onClick={() => { void save() }}>{l.reset}</button>
     </div>
     {status === 'failed' && <p role="alert">{s.changeFailed}</p>}
   </section>
