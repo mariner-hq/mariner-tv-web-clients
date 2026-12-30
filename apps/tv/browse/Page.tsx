@@ -10,7 +10,7 @@ import { currentFocus, focusPage, turnPage } from './focus.ts'
 import type { Navigation } from './navigation.ts'
 import { loadPage, type Route } from './pages.ts'
 import { useNextPage } from './useNextPage.ts'
-import { useHomeWake } from './useHomeWake.ts'
+import { useWake } from './useWake.ts'
 import { Paging, Toolbar } from './Toolbar.tsx'
 import { PersonHeader, RelatedTitles } from './People.tsx'
 import type { Viewer } from './viewer.ts'
@@ -23,7 +23,7 @@ function usePage(viewer: Viewer, nav: Navigation) {
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(!view || route.destination.kind === 'home')
   const refresh = () => { setFailed(false); setLoading(true) }
-  const wake = useHomeWake(route, viewer, refresh)
+  const wake = useWake(route.destination.kind === 'home', viewer, refresh)
   useLayoutEffect(() => {
     if (!loading) return
     let active = true
@@ -63,6 +63,7 @@ function usePosition({ view, nav, viewer }: Props & { view: View }) {
   const { focus } = nav.current
   const [result, setState] = useState<{ state: Awaited<ReturnType<Viewer['media']['state']>>; time: number }>()
   const hero = view.hero
+  const wake = useWake(nav.current.route.destination.kind === 'item', viewer)
   useLayoutEffect(() => {
     if (hero?.kind !== 'item' || hero.unavailable) return
     let active = true
@@ -70,9 +71,12 @@ function usePosition({ view, nav, viewer }: Props & { view: View }) {
       if (active) setState({ state: value, time: Date.now() })
     }).catch(() => undefined)
     return () => { active = false }
-  }, [viewer, hero])
+  }, [viewer, hero, wake])
   const state = result?.state
   const position = resumePoint(state)
+  useLayoutEffect(() => {
+    if (wake && document.activeElement === document.body) focusPage({ row: 'spotlight', item: 'play' })
+  }, [result])
   useLayoutEffect(() => {
     if (position && focus?.item === 'restart' && document.activeElement?.getAttribute('data-key') === 'play') {
       focusPage(focus)

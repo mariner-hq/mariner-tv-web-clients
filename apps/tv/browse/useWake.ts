@@ -1,12 +1,11 @@
 import { useLayoutEffect, useState } from 'preact/hooks'
-import type { Route } from './pages.ts'
 import type { Viewer } from './viewer.ts'
 
 // webOS and Tizen may deliver both lifecycle signals for one return.
-export function useHomeWake(route: Route, viewer: Viewer, refresh: () => void) {
+export function useWake(enabled: boolean, viewer: Viewer, refresh?: () => void) {
   const [wake, update] = useState(0)
   useLayoutEffect(() => {
-    if (route.destination.kind !== 'home') return
+    if (!enabled) return
     let away = document.hidden
     function suspend() { away = true }
     function resume() {
@@ -15,7 +14,7 @@ export function useHomeWake(route: Route, viewer: Viewer, refresh: () => void) {
         away = false
         viewer.pages.invalidate()
         update(value => value + 1)
-        refresh()
+        refresh?.()
       }
     }
     document.addEventListener('visibilitychange', resume)
@@ -26,6 +25,6 @@ export function useHomeWake(route: Route, viewer: Viewer, refresh: () => void) {
       window.removeEventListener('pagehide', suspend)
       window.removeEventListener('pageshow', resume)
     }
-  }, [route, viewer])
+  }, [enabled, viewer])
   return wake
 }

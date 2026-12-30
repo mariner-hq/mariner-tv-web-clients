@@ -17,6 +17,58 @@ async function wake(page) {
   })
 }
 
+await test('waking on Details refreshes only progress and restores Play when Start over disappears', async t => {
+  const page = await screen(t)
+  await respond(page, 'home', home())
+  await respond(page, 'items/m', movie())
+  const state = { position_seconds: 45, duration_seconds: 120, completed: false }
+  await respond(page, 'items/m/playback-state', state)
+  await withSession(page)
+  await page.getByText('Details', { exact: true }).click()
+  await page.locator('[data-key=restart]').focus()
+  let reads = 0
+  await page.route(`${server}/api/v1/items/m/playback-state`, route => {
+    reads++
+    return route.fulfill({ json: { ...state, completed: true } })
+  })
+  const details = []
+  page.on('request', request => {
+    if (request.url().endsWith('/items/m')) details.push(request.url())
+  })
+  await wake(page)
+  await page.getByText('Watched', { exact: true }).waitFor()
+  await page.locator('[data-key=play]:focus').waitFor()
+  assert.equal(reads, 1)
+  assert.deepEqual(details, [])
+})
+
+await test('waking with Clear open never transfers confirmation to a newer playback revision', async t => {
+  const page = await screen(t)
+  await respond(page, 'home', home())
+  await respond(page, 'items/m', movie())
+  const snapshot = { viewer_id: 'viewer', version: 1, transport_read_only: true, revision: 3, outcome: 'current',
+    state: { position_seconds: 45, duration_seconds: 120, completed: false } }
+  const writes = []
+  await page.route(`${server}/api/v1/items/m/playback-sync`, route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: snapshot })
+    writes.push(route.request().postDataJSON())
+    return route.fulfill({ json: { ...snapshot, outcome: 'conflict' } })
+  })
+  await withSession(page)
+  await page.getByText('Details', { exact: true }).click()
+  await page.locator('[data-key=clear]').click()
+  snapshot.revision++
+  snapshot.state.position_seconds = 90
+  await wake(page)
+  await page.getByText('1:30 / 2:00 · 1 min left').waitFor()
+  await page.getByRole('dialog').getByRole('button', { name: 'Clear viewing progress' }).click()
+  await page.getByRole('dialog').getByText('Could not save this change. Try again.').waitFor()
+  assert.deepEqual(writes.map(write => write.base_revision), [3])
+  await page.keyboard.press('Escape')
+  await page.locator('[data-key=clear]').click()
+  assert.equal(await page.getByRole('dialog').getByRole('alert').count(), 0)
+})
+
 await test('returning to Home updates Continue Watching once and follows a reordered title', async t => {
   const page = await screen(t)
   await respond(page, 'home', home())

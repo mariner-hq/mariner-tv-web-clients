@@ -10,6 +10,7 @@ const names: Record<string, string> = {
 export function ClearProgress({ reset }: { reset: () => Promise<void> }) {
   const label = names[document.documentElement.lang] ?? 'Clear viewing progress'
   const dialog = useRef<HTMLDialogElement>(null)
+  const observed = useRef(reset)
   const [busy, wait] = useState(false)
   const [failed, fail] = useState(false)
   function close() {
@@ -19,7 +20,7 @@ export function ClearProgress({ reset }: { reset: () => Promise<void> }) {
     if (busy) return
     wait(true)
     try {
-      await reset()
+      await observed.current()
       dialog.current?.close()
       document.querySelector<HTMLButtonElement>('[data-key=play]')?.focus()
     } catch {
@@ -29,7 +30,11 @@ export function ClearProgress({ reset }: { reset: () => Promise<void> }) {
   }
   return <>
     <div data-row="progress">
-      <button data-key="clear" onClick={() => { dialog.current?.showModal() }}>{label}</button>
+      <button data-key="clear" onClick={() => {
+        observed.current = reset
+        fail(false)
+        dialog.current?.showModal()
+      }}>{label}</button>
     </div>
     <dialog class="synopsis" aria-label={label} ref={dialog} onKeyDown={event => {
       if ([27, 461, 10009].includes(remoteCode(event))) {
@@ -38,7 +43,7 @@ export function ClearProgress({ reset }: { reset: () => Promise<void> }) {
       }
     }}>
       <h2>{label}?</h2>
-      {failed && <p role="alert">{s.updateFailed}</p>}
+      {failed && <p role="alert">{s.changeFailed}</p>}
       <div data-row="confirm">
         <button onClick={close}>{s.cancel}</button>
         <button onClick={() => { void confirm() }}>{busy ? s.working : label}</button>
