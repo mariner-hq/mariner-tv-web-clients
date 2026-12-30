@@ -4,6 +4,27 @@ import { URL } from 'node:url'
 import { respond } from './catalog.mjs'
 import { nextEpisode, player } from './playback.mjs'
 
+for (const mode of ['ask', 'restart']) {
+  await test(`Home Play respects ${mode} when another device has saved unseen progress`, async t => {
+    const { page } = await player(t)
+    await nextEpisode(page)
+    await respond(page, 'me/preferences', { preferences: [{ key: 'playback.resume_behaviour', value: mode }] })
+    const settings = page.waitForResponse('**/me/preferences')
+    await page.reload()
+    await settings
+    await page.locator('[data-key=play]:focus').waitFor()
+    for (const key of ['ArrowDown', 'ArrowRight', 'ArrowUp']) await page.keyboard.press(key)
+    await page.locator('[data-key=play]:focus').filter({ hasText: /^Play$/ }).waitFor()
+    const started = page.waitForRequest('**/items/n/hls?*')
+    await page.keyboard.press('Enter')
+    if (mode === 'ask') {
+      await page.locator('.finish button:focus').filter({ hasText: 'Resume · 0:12' }).waitFor()
+      await page.keyboard.press('Enter')
+    }
+    assert.equal(new URL((await started).url()).searchParams.get('start_seconds'), mode === 'ask' ? '12' : '0')
+  })
+}
+
 async function ask(t) {
   const { page } = await player(t)
   await nextEpisode(page)

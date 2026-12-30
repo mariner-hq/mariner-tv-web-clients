@@ -66,11 +66,13 @@ const formats: Record<string, string> = {
 
 function Playback({ card, nav, resumeSeconds, checked, viewer }: HeroProps) {
   if (card.kind !== 'item' || card.unavailable) return null
+  const preference = viewer.media.preferences.resumeMode()
   const play = (restart: boolean) => {
     const fresh = checked && Date.now() - checked < 5000
-    nav.launch({ id: card.id, title: card.title, mode: restart ? 'restart' : 'resume', ...(fresh && { resume: resumeSeconds }) })
+    const mode = resumeSeconds ? restart ? 'restart' : 'resume' : preference
+    nav.launch({ id: card.id, title: card.title, mode, ...(fresh && { resume: resumeSeconds }) })
   }
-  const restart = resumeSeconds > 0 && viewer.media.preferences.resumeMode() === 'restart'
+  const restart = resumeSeconds > 0 && preference === 'restart'
   return <>
     <button class="play" data-key="play" onClick={() => { play(restart) }}>
       <Icon name={restart ? 'restart' : 'play'} />{restart ? s.restart : resumeSeconds ? s.resume : s.play}
