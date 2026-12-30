@@ -11,6 +11,8 @@ const mutation = { expected_viewer: text, mutation_id: text, base_revision: coun
 const write = { ...mutation, ...sample, launch_id: text }
 
 export const bodies = {
+  previewCaption: { provider: text, provider_file_id: text, language: optional(nullable(text)),
+    title: optional(nullable(text)), release_name: optional(nullable(text)), hearing_impaired: 'boolean', forced: 'boolean' },
   login: { username: text, password: text },
   devicePoll: { device_code: text },
   theme: { theme_id: nullable(text) },

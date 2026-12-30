@@ -44,6 +44,8 @@ export const endpoints = {
   stop: 'DELETE /api/v1/hls/{session_id}',
   asset: 'GET /api/v1/hls/{session_id}/{path}',
   tracks: 'GET /api/v1/items/{id}/subtitles',
+  candidates: 'GET /api/v1/items/{id}/subtitles/search',
+  previewCaption: 'POST /api/v1/items/{id}/subtitles/preview',
   technical: 'GET /api/v1/items/{id}/technical-info',
   related: 'GET /api/v1/items/{id}/related',
   frames: 'GET /api/v1/items/{item_id}/trickplay',

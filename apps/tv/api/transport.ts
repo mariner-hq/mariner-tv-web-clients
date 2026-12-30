@@ -65,6 +65,7 @@ export function transport(origin: string, token?: string, expired?: () => void) 
   async function request(endpoint: Endpoint, options: { id?: string; child?: string; query?: string; body?: unknown } = {}) {
     const { method, path } = resolveEndpoint(endpoint, options.id, options.query, options.child)
     const changes = method !== 'GET' && endpoint !== endpoints.browse && endpoint !== endpoints.browseFavorites
+      && endpoint !== endpoints.previewCaption
     // Discard both existing pages and reads that race the write.
     if (changes || endpoint === endpoints.start) revision++
     const controller = typeof AbortController === 'undefined' ? undefined : new AbortController()

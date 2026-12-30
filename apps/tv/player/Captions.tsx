@@ -19,6 +19,7 @@ interface Props {
 }
 
 type Tracks = Awaited<ReturnType<typeof captionTracks>>
+type Track = Tracks[number] & { preview?: Blob }
 
 function show(track: TextTrack, anchor: number) {
   // Changing times can reorder the live cue list.
@@ -35,7 +36,7 @@ function show(track: TextTrack, anchor: number) {
   track.mode = 'showing'
 }
 
-function useCaption({ client, id, video, anchor, unavailable }: Props, attempt: number, delay: number, selected?: Tracks[number]) {
+function useCaption({ client, id, video, anchor, unavailable }: Props, attempt: number, delay: number, selected?: Track) {
   const [source, setSource] = useState<{ track: Tracks[number]; blob: Blob }>()
   const [failed, setFailed] = useState(false)
   useLayoutEffect(() => {
@@ -43,7 +44,8 @@ function useCaption({ client, id, video, anchor, unavailable }: Props, attempt: 
     setSource(undefined)
     if (!selected) return
     let active = true
-    void captionBlob(client, id, selected.id).then(blob => {
+    const load = selected.preview ? Promise.resolve(selected.preview) : captionBlob(client, id, selected.id)
+    void load.then(blob => {
       if (active) setSource({ track: selected, blob })
     }, () => { if (active) setFailed(true) })
     return () => { active = false }
@@ -105,22 +107,31 @@ function useSelection(props: Props, tracks?: Tracks | null) {
   const [manual, select] = useState<number>()
   const automatic = useDefault(props, tracks)
   const index = props.bitmap && tracks ? tracks.findIndex(track => track.id === props.bitmap) : manual ?? automatic
-  return { index, select, selected: tracks?.[index] }
+  return { index, select }
 }
 
 export function Captions(props: Props) {
   const { tracks, retry } = useTracks(props)
-  const { index, select, selected } = useSelection(props, tracks)
+  const [preview, showPreview] = useState<Track>()
+  const { index, select } = useSelection(props, tracks)
+  const choices = preview && tracks ? [...tracks, preview] : tracks
+  const selected = choices?.[index]
   const [reload, refresh] = useState(0)
   const [delay, adjust] = useState(0)
   const failed = useCaption(props, reload, delay, selected?.servable ? selected : undefined)
   if (tracks === null && !props.unavailable) return <button onClick={retry}>{s.captionFailed} {s.retry}</button>
-  if (!tracks?.length) return null
-  return <CaptionPicker tracks={tracks} video={props.video} pin={props.pin} index={index} failed={failed}
+  if (!tracks || !choices) return null
+  return <CaptionPicker tracks={choices} video={props.video} pin={props.pin} index={index} failed={failed}
+    preview={{ client: props.client, id: props.id, apply: (row, blob) => {
+      showPreview({ id: 'preview', servable: true, format: 'vtt', preview: blob, language: row.language ?? null,
+        title: row.release_name || row.title || row.provider, forced: row.forced, hearing_impaired: row.hearing_impaired })
+      props.burn?.()
+      select(tracks.length)
+    } }}
     delay={delay} adjust={adjust} unavailable={!!props.unavailable}
     select={next => {
       if (failed && next === index) refresh(reload + 1)
-      const track = tracks[next]
+      const track = choices[next]
       props.burn?.(track && !track.servable ? track.id : undefined)
       select(next)
     }} />

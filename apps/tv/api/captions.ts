@@ -22,7 +22,10 @@ export async function primaryAudio(client: Client, id: string) {
 }
 
 export async function captionBlob(client: Client, id: string, trackId: string) {
-  const response = await client.request(endpoints.track, { id, child: trackId })
+  return webVtt(client, await client.request(endpoints.track, { id, child: trackId }))
+}
+
+export async function webVtt(client: Client, response: Response) {
   const blob = await client.timed(response.blob())
   if (blob.type.split(';')[0] !== 'text/vtt') throw Error('Expected WebVTT')
   return blob

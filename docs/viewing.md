@@ -67,6 +67,13 @@ from the grid and select **Save**. Back closes the grid without selecting.
 Selecting a supported bitmap track restarts
 the stream at the current position with subtitles burned into the video.
 Changing audio or subtitles while paused keeps the video paused.
+
+In **Subtitles**, choose **Find subtitles for this playback only** to
+search the providers configured on your server. Select a result to try it
+with the video. The TV keeps one preview in memory until you leave the
+title. It does not add a track to the library. You can switch back to
+an existing track or **Off**. If provider search is disabled on the server,
+the existing tracks still work.
 Chapters, Skip intro, Skip credits and Next episode appear when available.
 The **Start over** preference also applies to the next episode, including autoplay.
 With **Ask**, opening a series episode or advancing to a partially watched

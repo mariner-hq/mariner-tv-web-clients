@@ -3,10 +3,12 @@ import type { captionTracks } from '../api/captions.ts'
 import { Choice, Drawer } from './Drawer.tsx'
 import { strings as s } from '../strings.ts'
 import { localized } from '../language.ts'
+import { Providers, type Preview } from './Providers.tsx'
 
 type Tracks = Awaited<ReturnType<typeof captionTracks>>
 
 interface Props {
+  preview: Preview
   tracks: Tracks
   index: number
   failed: boolean
@@ -94,6 +96,10 @@ export function CaptionPicker(props: Props) {
     {dismiss => <>
       {failed && <p role="alert">{s.captionFailed}</p>}
       <Choices {...props} select={next => { props.select(next); dismiss() }} />
+      <Providers {...props.preview} forced={text.forced} apply={(row, blob) => {
+        props.preview.apply(row, blob)
+        dismiss()
+      }} />
       {(!selected || selected.servable) && <Appearance {...appearance} delay={props.delay} adjust={props.adjust} />}
     </>}
   </Drawer>
