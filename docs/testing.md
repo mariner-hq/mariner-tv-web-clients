@@ -31,6 +31,13 @@ It cannot establish vendor signing, network access or hardware compatibility.
 See [Home browsing budgets](performance.md) for poster limits, cleanup
 checks and repeatable frame measurements.
 
+The playback lifecycle journey opens the player five times, loads text
+subtitles and seeks beyond the buffer on each visit. It checks that only
+one media URL and one subtitle URL remain after each seek, that Back
+releases both, and that all ten readers are stopped exactly once. This
+checks resource ownership; long-session memory and hardware decoder
+stability still need measurement on each TV platform.
+
 The LG CLI may minify JavaScript a second time. After packaging, extract
 the IPK's `data.tar.gz` into a temporary directory. Set `MARINER_WEBOS_APP`
 to the extracted `usr/palm/applications/blue.mariner.tv` directory and run
