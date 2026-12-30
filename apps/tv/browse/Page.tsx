@@ -112,7 +112,7 @@ function Results(props: Props & { view: View }) {
         {s.suggestion} “{view.suggestion}”
       </button>
     </div>}
-    {!!view.total && !view.hero && route.destination.kind !== 'person' && <small class="count">{view.total} {s.results}</small>}
+    {!!view.total && !view.hero && route.destination.kind !== 'person' && <small class="count">{s.results}: {view.total}</small>}
     <Media {...props} />
     {view.related && <RelatedTitles api={viewer.catalog} view={view} nav={nav} />}
     {!view.hero && !view.rows.length && <p class="empty-page">{emptyMessage(route)}</p>}

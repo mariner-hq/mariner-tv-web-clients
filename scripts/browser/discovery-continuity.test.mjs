@@ -22,6 +22,7 @@ await test('late search results keep focus on Sort until the viewer opens it', {
 
   await request.fulfill({ json: { ...listing([filmEntry()]), people: [] } })
   await page.getByText('The Crossing', { exact: true }).waitFor()
+  await page.getByText('Results: 1', { exact: true }).waitFor()
   assert.equal(await sort.evaluate(button => button.matches(':focus')), true)
   await page.keyboard.press('Enter')
   assert.equal(await sort.getAttribute('aria-expanded'), 'true')

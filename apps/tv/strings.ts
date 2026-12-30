@@ -17,7 +17,7 @@ const en = {
   groupsFailed: 'Could not load collections.', listsFailed: 'Could not load smart playlists.',
   episodes: 'episodes', watched: 'Watched', goSeason: 'View season', goShow: 'View series',
   sort: 'Sort', added: 'Recently added', title: 'Title', year: 'Year', rating: 'Rating',
-  jump: 'Go to page', results: 'results', films: 'Movies', series: 'TV shows', music: 'Music',
+  jump: 'Go to page', results: 'Results', films: 'Movies', series: 'TV shows', music: 'Music',
   emptyGroup: 'Open a movie, episode or series and choose Add to collection.',
   emptyList: 'No matches. Edit the playlist to change its rules.',
   emptyFavorites: 'Open a movie or episode and choose Add to favorites.',
