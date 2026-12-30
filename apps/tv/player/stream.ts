@@ -9,9 +9,11 @@ export interface Selection { id: string; title: string; mode: ResumeMode; resume
 // Changing tracks or seeking may replace the reader, but keeps the same launch.
 function useLaunch(api: Playback, selection: Selection) {
   const launch = useRef<ReturnType<Playback['launch']>>()
+  const active = useRef(true)
+  useLayoutEffect(() => () => { active.current = false }, [])
   const write = useRef<Parameters<Playback['save']>[3]>()
   async function position(at?: number) {
-    launch.current ??= api.launch(selection.id).catch((error: unknown) => {
+    launch.current ??= api.launch(selection.id, () => active.current).catch((error: unknown) => {
       launch.current = undefined
       throw error
     })

@@ -65,6 +65,29 @@ await test('Back retries a failed paused save with the same revision and mutatio
   assert.deepEqual(writes[1], writes[0])
 })
 
+await test('Back during episode discovery cancels the launch before it can replace another writer', async t => {
+  const { page } = await player(t)
+  const pending = Promise.withResolvers()
+  const methods = []
+  await page.route(`${server}/api/v1/items/n/playback-sync`, route => {
+    methods.push(route.request().method())
+    if (route.request().method() === 'GET') return pending.resolve(route)
+    return route.fulfill({ status: 403 })
+  })
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).waitFor()
+  await page.getByText('Next episode').click()
+  const route = await pending.promise
+  await page.keyboard.press('Escape')
+  await page.locator('article').waitFor()
+  const finished = page.waitForEvent('requestfinished', request => request === route.request())
+  await route.fulfill({ json: { viewer_id: 'viewer', version: 1, transport_read_only: true,
+    revision: 6, outcome: 'current', state: null } })
+  await finished
+  await page.getByText('Details', { exact: true }).click()
+  assert.deepEqual(methods, ['GET'])
+})
+
 await test('a first title returning 404 does not disable sync for the next episode', async t => {
   const { page, log } = await player(t)
   const next = `${server}/api/v1/items/n`

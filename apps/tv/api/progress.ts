@@ -67,6 +67,16 @@ async function optional<T>(operation: Promise<T>) {
   }
 }
 
+function resetAction(client: Client, id: string, data: Snapshot) {
+  const { viewer_id: expected_viewer, revision: base_revision } = data
+  const body = { intent: 'reset', expected_viewer, base_revision, mutation_id: mutationId() }
+  return async () => {
+    const result = await client.read(snapshot, api.sync, { id, body })
+    if (result.version !== 1 || result.viewer_id !== expected_viewer || result.state ||
+        !['applied', 'duplicate'].includes(result.outcome)) throw Error('Playback changed')
+  }
+}
+
 export function progress(client: Client, viewer: string) {
   let version: number | undefined
   let pending = Promise.resolve()
@@ -88,16 +98,13 @@ export function progress(client: Client, viewer: string) {
     if (!data) return optional(client.read(state, api.state, { id }))
     if (!data.state) return undefined
     if (data.version !== 1) return data.state
-    const body = { intent: 'reset', expected_viewer: viewer, base_revision: data.revision, mutation_id: mutationId() }
-    return { ...data.state, async reset() {
-      const result = await client.read(snapshot, api.sync, { id, body })
-      if (result.version !== 1 || result.viewer_id !== viewer || result.state ||
-          !['applied', 'duplicate'].includes(result.outcome)) throw Error('Playback changed')
-    } }
+    return { ...data.state, reset: resetAction(client, id, data) }
   }
-  async function launch(id: string) {
+  async function launch(id: string, active: () => boolean) {
     await pending
+    if (!active()) throw Error('Playback cancelled')
     if (!version) await discover(id)
+    if (!active()) throw Error('Playback cancelled')
     if (version === 0) return undefined
     if (version !== 1) return { state: await stateFor(id), write: undefined }
     const data = validate(await client.read(snapshot, api.launch, { id }))
