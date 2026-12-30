@@ -80,3 +80,32 @@ await test('a suspended TV reconnects to the new room timeline before resuming p
   assert.deepEqual(commands, [])
   assert.deepEqual(log, { starts: [], stops: [], saves: [] })
 })
+
+await test('reconnecting keeps an unsent chat draft and deduplicates messages racing the snapshot', async t => {
+  const { page, detail } = await setup(t)
+  detail.state = 'live'
+  detail.transport = timeline(false)
+  await join(page)
+  await page.waitForFunction(() => globalThis.document.querySelector('video')?.readyState >= 2)
+  await page.getByRole('button', { name: 'Chat', exact: true }).click()
+  const draft = page.locator('dialog input')
+  await draft.fill('Still here')
+  const pending = await hold(page, `${root}/group`)
+  await visibility(page, true)
+  await page.waitForFunction(() => globalThis.cancelled)
+  await visibility(page, false)
+  const snapshot = await pending()
+  const message = { id: 8, user_id: 'friend', body: 'Welcome back', display_name: 'Alex' }
+  await page.evaluate(row => {
+    globalThis.emit({ event: 'party.chat', message: row })
+    globalThis.emit({ event: 'party.chat', message: { ...row, id: 9, body: 'Ready now' } })
+  }, message)
+  await snapshot.fulfill({ json: { ...detail, recent_chat: [message] } })
+  const history = page.getByRole('log')
+  await history.getByText('Ready now').waitFor()
+  assert.equal(await history.getByText('Welcome back').count(), 1)
+  assert.equal(await draft.inputValue(), 'Still here')
+  const sent = page.waitForRequest(`${root}/group/chat`)
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
+  assert.deepEqual((await sent).postDataJSON(), { body: 'Still here', kind: 'text' })
+})
