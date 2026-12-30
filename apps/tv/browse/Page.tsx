@@ -136,10 +136,13 @@ export function Page({ nav, viewer }: Props) {
   const placed = useRef(false)
   useLayoutEffect(() => {
     if ((loading && !view) || nav.account) return
-    if (placed.current && document.activeElement?.closest('nav')) return
-    const previous = placed.current ? currentFocus() ?? focus : focus
-    placed.current = true
-    place(previous, view, failed)
+    if (!placed.current) {
+      placed.current = true
+      // The viewer may already be using the toolbar while results load.
+      if (!document.activeElement?.closest('article')) place(focus, view, failed)
+    } else if (!document.activeElement?.closest('nav')) {
+      place(currentFocus() ?? focus, view, failed)
+    }
   }, [view, focus, loading, failed])
   const warm = useNextPage(nav.current.route, view, viewer)
   return <article data-page={nav.current.route.destination.kind}
