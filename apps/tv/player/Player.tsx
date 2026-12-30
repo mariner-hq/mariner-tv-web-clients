@@ -81,7 +81,8 @@ export function Player(props: Props) {
     const volume = extras.settings?.volume
     if (video && volume !== undefined) video.volume = volume
   }, [video, extras.settings])
-  const [waiting, wait] = useState(true)
+  const [ready, markReady] = useState<typeof session.request>()
+  const waiting = ready !== session.request
   const controls = useControls(video, close, session, waiting)
   useLayoutEffect(() => {
     if (ended) return
@@ -97,8 +98,8 @@ export function Player(props: Props) {
   }, [failed, ended, controls.hidden, extras.skip?.target, session.stream, waiting, session.request])
   return <main class={`player solo${contrast ? ' contrast' : ''}`} onMouseMove={controls.reveal}>
     <video ref={setVideo} tabIndex={-1} playsInline
-      onClick={ended || failed ? undefined : controls.toggle} onWaiting={() => { wait(true) }}
-      onPlaying={() => { wait(false); controls.pause(false) }} onCanPlay={() => { wait(false) }}
+      onClick={ended || failed ? undefined : controls.toggle} onWaiting={() => { markReady(undefined) }}
+      onPlaying={() => { markReady(session.request); controls.pause(false) }} onCanPlay={() => { markReady(session.request) }}
       onPause={() => { controls.pause(true) }} onEnded={() => { controls.pause(true) }} />
     <section class={controls.hidden ? 'hud quiet' : 'hud'} style={bufferStyle(session, video, controls.hidden)}>
       {ended ? <>
