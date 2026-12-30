@@ -57,6 +57,20 @@ for (const interruption of ['pagehide', 'MediaPause']) {
   })
 }
 
+await test('MediaPause during a pending launch survives a failed playlist and Retry', async t => {
+  const { page, log } = await player(t)
+  const pending = Promise.withResolvers()
+  await page.route('**/session-1/master.m3u8', pending.resolve)
+  await page.keyboard.press('Enter')
+  const playlist = await pending.promise
+  await page.locator('video').dispatchEvent('keydown', { keyCode: 19 })
+  await playlist.fulfill({ status: 403 })
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await pausedAt(page, 45)
+  assert.deepEqual(log.saves, [])
+  assert.deepEqual(log.starts.map(entry => entry.start_seconds), [45, 45])
+})
+
 await test('retry after a failed far seek keeps the requested position without saving unwatched time', async t => {
   const { page, item, log } = await player(t)
   await page.keyboard.press('Enter')

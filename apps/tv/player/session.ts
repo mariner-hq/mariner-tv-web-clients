@@ -74,7 +74,8 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
     else reload(target, video.paused && !video.autoplay)
   }
   // Until this reader plays, the last decoded position may belong to a previous seek.
-  const retry = () => { reload(played.current ? position : request.at, !played.current && request.paused) }
+  // Remote Pause and suspension can revoke autoplay after the request begins.
+  const retry = () => { reload(played.current ? position : request.at, video ? !video.autoplay : request.paused) }
   function changeTrack() {
     if (video?.readyState && stream) reload(position, video.paused)
     else retry()
