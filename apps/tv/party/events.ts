@@ -27,26 +27,37 @@ async function consume(reader: ReadableStreamDefaultReader<Uint8Array>, receive:
   }
 }
 
-async function follow(reader: ReadableStreamDefaultReader<Uint8Array>, snapshot: Promise<Room>,
-  ready: (room: Room) => void, receive: (line: string) => void) {
+type Change = ReturnType<typeof roomUpdate>['apply']
+
+async function follow(reader: ReadableStreamDefaultReader<Uint8Array>, snapshot: () => Promise<Room>,
+  ready: (room: Room) => void, receive: (apply: Change) => void) {
   // Drain even while the snapshot is pending: queued bytes can hide a closed connection.
-  let pending: string[] | undefined = []
+  let pending: Change[] | undefined = []
+  let changes = 0
   let size = 0
   const end = consume(reader, line => {
+    const update = roomUpdate(line)
     if (!pending) {
-      receive(line)
+      receive(update.apply)
       return
     }
     size += line.length + 1
     if (size > 1024 * 1024) throw Error('Oversized party backlog')
-    pending.push(line)
+    if (update.refresh) changes++
+    else pending.push(update.apply)
   })
-  const room = await Promise.race([end, snapshot])
-  if (!room) return
-  ready(room)
-  for (const line of pending) receive(line)
-  pending = undefined
-  await end
+  // Snapshots and transport events have no shared sequence. Confirm overlapping
+  // changes with a fresh read, preserving chat by message ID. Reconnect on churn.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const before = changes
+    const room = await Promise.race([end, snapshot()])
+    if (!room) return
+    if (changes !== before) continue
+    ready(room)
+    for (const apply of pending) receive(apply)
+    pending = undefined
+    return end
+  }
 }
 
 function subscribe(api: Parties, id: string, viewer: string, current: { current: Room | undefined },
@@ -72,12 +83,12 @@ function subscribe(api: Parties, id: string, viewer: string, current: { current:
         unavailable()
         return
       }
-      await follow(reader, api.get(id), snapshot => {
+      await follow(reader, () => api.get(id), snapshot => {
         if (!active) return
         disconnect(false)
         accept(snapshot)
-      }, line => {
-        if (current.current) accept(roomUpdate(line)(current.current))
+      }, apply => {
+        if (current.current) accept(apply(current.current))
       })
     } catch (error) {
       if (error instanceof RequestError && [403, 404, 410].includes(error.status)) accept()

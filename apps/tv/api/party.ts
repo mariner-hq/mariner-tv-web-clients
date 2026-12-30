@@ -39,9 +39,15 @@ export function parties({ read, request }: ReturnType<typeof transport>) {
   }
 }
 
-export function roomUpdate(data: string): (room: Room) => Room | undefined {
+export function roomUpdate(data: string) {
   const payload: unknown = JSON.parse(data)
-  switch (parse(object({ event: string() }), payload).event) {
+  const { event } = parse(object({ event: string() }), payload)
+  const refresh = ['party.updated', 'party.live', 'party.transport'].includes(event)
+  return { refresh, apply: change(event, payload) }
+}
+
+function change(event: string, payload: unknown): (room: Room) => Room | undefined {
+  switch (event) {
     case 'party.ended': return () => undefined
     case 'party.updated': {
       const update = parse(object({ state, seats, transport: nullish(timeline) }), payload)

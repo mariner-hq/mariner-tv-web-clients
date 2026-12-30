@@ -53,6 +53,28 @@ await test('a lost subscription invalidates its pending snapshot even with queue
   assert.match(playlists[0], /latest\/master\.m3u8$/)
 })
 
+await test('a queued Play cannot override a newer paused room snapshot', async t => {
+  const { page, detail } = await setup(t)
+  detail.state = 'live'
+  detail.transport = timeline(false, 42)
+  const pending = await hold(page, `${root}/group`)
+  await join(page)
+  const snapshot = await pending()
+  await page.evaluate(transport => {
+    globalThis.plays = 0
+    const video = globalThis.document.querySelector('video')
+    const play = video.play.bind(video)
+    video.play = () => { globalThis.plays++; return play() }
+    globalThis.emit({ event: 'party.transport', transport })
+  }, timeline(true, 41))
+  await snapshot.fulfill({ json: detail })
+  await page.waitForFunction(() => globalThis.document.querySelector('video')?.readyState >= 3)
+  assert.equal(await page.evaluate(() => globalThis.plays), 0)
+  await page.getByRole('button', { name: 'Play', exact: true }).waitFor()
+  await page.evaluate(transport => globalThis.emit({ event: 'party.transport', transport }), timeline(true, 42))
+  await page.waitForFunction(() => !globalThis.document.querySelector('video').paused)
+})
+
 await test('a suspended TV reconnects to the new room timeline before resuming playback', async t => {
   const { page, detail, log } = await setup(t)
   detail.state = 'live'
