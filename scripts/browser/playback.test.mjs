@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { finish, player } from './playback.mjs'
+import { finish, nextEpisode, player } from './playback.mjs'
 import { server } from './fixtures.mjs'
-import { respond } from './catalog.mjs'
 
 await test('without AbortController a late playlist cannot restart playback after Back', async t => {
   const { page, log } = await player(t)
@@ -34,17 +33,6 @@ for (const asset of ['master.m3u8', 'low/playlist.m3u8', 'low/clip.ts']) {
     await page.locator('[data-key=play]:focus').waitFor()
     assert.deepEqual(log.stops, [log.starts[0].reader])
   })
-}
-
-async function nextEpisode(page) {
-  await respond(page, 'items/n/playback-state', { position_seconds: 12, duration_seconds: 120, completed: false })
-  await respond(page, 'items/n/markers', { markers: [] })
-  await respond(page, 'items/n/subtitles', [])
-  await page.route(`${server}/api/v1/items/n/next-up`, route => route.fulfill({ status: 204 }))
-  await page.route(`${server}/api/v1/items/n/hls?*`, route => route.fulfill({ json: {
-    session_id: 'episode', start_seconds: 12, duration_seconds: 120,
-    master_playlist_url: '/api/v1/hls/episode/master.m3u8',
-  } }))
 }
 
 await test('next episode releases the first stream and loads the next viewer position', async t => {

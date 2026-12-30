@@ -53,6 +53,17 @@ export async function player(t, duration = 120, platform = 'browser', viewer) {
   return { page, log, item }
 }
 
+export async function nextEpisode(page) {
+  await respond(page, 'items/n/playback-state', { position_seconds: 12, duration_seconds: 120, completed: false })
+  await respond(page, 'items/n/markers', { markers: [] })
+  await respond(page, 'items/n/subtitles', [])
+  await page.route(`${server}/api/v1/items/n/next-up`, route => route.fulfill({ status: 204 }))
+  await page.route(`${server}/api/v1/items/n/hls?*`, route => route.fulfill({ json: {
+    session_id: 'episode', start_seconds: Number(new URL(route.request().url()).searchParams.get('start_seconds')),
+    duration_seconds: 120, master_playlist_url: '/api/v1/hls/episode/master.m3u8',
+  } }))
+}
+
 export async function finish(t, autoplay, duration = 50, target = 'stay') {
   const fixture = await player(t, duration)
   const { page } = fixture
