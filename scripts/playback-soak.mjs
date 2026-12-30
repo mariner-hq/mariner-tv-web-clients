@@ -3,23 +3,26 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { env } from 'node:process'
 import { test } from 'node:test'
 import { URL } from 'node:url'
 import { server } from './browser/fixtures.mjs'
 import { player } from './browser/playback.mjs'
 
-const seconds = 120
+const minutes = Number(env.TV_SOAK_MINUTES ?? 2)
+assert.ok(Number.isInteger(minutes) && minutes >= 2 && minutes <= 120, 'Use 2–120 whole minutes')
+const seconds = minutes * 60
 const segment = 4
 const formats = ['mpegts', 'fmp4']
 
 function generate(directory) {
   const ffmpeg = (...args) => execFileSync('ffmpeg', ['-nostdin', '-loglevel', 'error', ...args], { cwd: directory })
   ffmpeg('-f', 'lavfi', '-i', 'testsrc2=size=480x270:rate=24', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo',
-    '-t', String(seconds), '-vf', 'scale=1920:1080', '-c:v', 'libx264', '-threads', '4', '-preset', 'veryfast',
+    '-t', '120', '-vf', 'scale=1920:1080', '-c:v', 'libx264', '-threads', '4', '-preset', 'veryfast',
     '-crf', '25', '-g', String(segment * 24), '-sc_threshold', '0', '-c:a', 'aac', 'source.mp4')
   for (const format of formats) {
     mkdirSync(join(directory, format))
-    ffmpeg('-i', 'source.mp4', '-c', 'copy', '-f', 'hls', '-hls_time', String(segment),
+    ffmpeg('-stream_loop', '-1', '-i', 'source.mp4', '-t', String(seconds), '-c', 'copy', '-f', 'hls', '-hls_time', String(segment),
       '-hls_playlist_type', 'vod', '-hls_segment_type', format, `${format}/video.m3u8`)
   }
 }
@@ -42,11 +45,15 @@ async function serve(page, directory) {
 
 function measure() {
   const video = globalThis.document.querySelector('video')
-  const stats = globalThis.stats = { ahead: 0, behindWhileLoading: 0, retained: 0, samples: 0 }
+  const stats = globalThis.stats = { ahead: 0, behindWhileLoading: 0, retained: 0, samples: 0, stalls: 0, heapMiB: [] }
+  video.addEventListener('waiting', () => { if (video.currentTime > 0) stats.stalls++ })
   video.addEventListener('timeupdate', () => {
     const { buffered, currentTime } = video
     if (!buffered.length) return
     stats.samples++
+    if (currentTime >= (stats.heapMiB.length + 1) * 60 && globalThis.performance.memory) {
+      stats.heapMiB.push(Math.round(globalThis.performance.memory.usedJSHeapSize / 1048576))
+    }
     const end = buffered.end(buffered.length - 1)
     stats.retained = Math.max(stats.retained, end - buffered.start(0))
     stats.ahead = Math.max(stats.ahead, end - currentTime)
@@ -79,11 +86,12 @@ async function run(t, platform, directory) {
   assert.equal(seen.size, seconds / segment)
   assert.equal(log.starts.length, 1)
   assert.deepEqual(log.stops, [log.starts[0].reader])
-  assert.ok(log.saves.length >= 10)
+  assert.ok(log.saves.length >= minutes * 5)
+  assert.ok(log.saves.every((sample, i) => !i || sample.position_seconds > log.saves[i - 1].position_seconds))
   assert.equal(log.saves.at(-1).position_seconds, 45 + seconds)
 }
 
-await test('two-minute HLS playback on packaged TV builds', async t => {
+await test(`${minutes}-minute HLS playback on packaged TV builds`, async t => {
   const directory = mkdtempSync(join(tmpdir(), 'mariner-media-'))
   t.after(() => rmSync(directory, { recursive: true, force: true }))
   generate(directory)
