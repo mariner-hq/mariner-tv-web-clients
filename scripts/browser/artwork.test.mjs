@@ -6,6 +6,26 @@ import { screen, server, withSession } from './fixtures.mjs'
 const poster = '/api/v1/shows/tv/images/poster'
 const broken = '/api/v1/items/m/images/backdrop'
 
+for (const status of [400, 404, 503, 403]) {
+  await test(`thumbnail HTTP ${status} respects image access and bounds original fallback`, async t => {
+    const page = await screen(t)
+    const requests = []
+    await respond(page, 'home', home({ continue_watching: [movie({
+      position_seconds: 45, duration_seconds: 120, poster_url: poster,
+    })] }))
+    await page.route(`${server}${poster}*`, route => {
+      const request = route.request()
+      assert.equal(request.headers().authorization, 'Bearer test-token')
+      requests.push(request.url().slice(server.length))
+      if (request.url().endsWith('?size=thumb')) return route.fulfill({ status })
+      return route.fulfill({ path: 'platforms/webos/icon.png', contentType: 'image/png' })
+    })
+    await withSession(page)
+    await page.locator(status === 403 ? '.backdrop.missing' : '.backdrop[src^="blob:"]').waitFor()
+    assert.deepEqual(requests, [`${poster}?size=thumb`, ...status === 403 ? [] : [poster]])
+  })
+}
+
 await test('a late image on a TV without cancellation cannot replace the focused widescreen art', async t => {
   const page = await screen(t)
   await page.addInitScript(() => { globalThis.AbortController = undefined })

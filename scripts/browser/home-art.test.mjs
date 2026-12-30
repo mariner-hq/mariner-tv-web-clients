@@ -40,6 +40,6 @@ await test(`deep Home rows reuse small posters on reversal (worker: ${worker})`,
   }
   assert.ok(await page.locator('.tile:focus img').evaluate(node => node.naturalWidth <= 420))
   assert.equal(reads.filter(url => url.includes('/a4_0/')).length, 1)
-  assert.ok(reads.every(url => url.endsWith('/images/poster')))
+  assert.ok(reads.every(url => url.endsWith('/images/poster?size=thumb')))
 })
 }

@@ -86,12 +86,12 @@ await test('leaving a poster grid cancels obsolete downloads and Back reuses the
   })
   await respond(page, 'items/m0', movie({ id: 'm0' }))
   const active = []
-  await page.route(`${server}/api/v1/items/*/images/poster`, route => { active.push(route) })
+  await page.route(`${server}/api/v1/items/*/images/poster?size=thumb`, route => { active.push(route) })
   await withSession(page)
   await page.locator('[data-row=libraries] button').click()
   await page.locator('.tile:focus').waitFor()
   await page.waitForFunction(() => globalThis.document.querySelectorAll('.poster').length === 24)
-  const cancelled = page.waitForEvent('requestfailed', req => req.url().endsWith('/images/poster'))
+  const cancelled = page.waitForEvent('requestfailed', req => req.url().endsWith('/images/poster?size=thumb'))
   await page.getByText('Film 0', { exact: true }).click()
   await page.locator('.detail').waitFor()
   await cancelled

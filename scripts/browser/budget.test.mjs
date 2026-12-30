@@ -30,7 +30,7 @@ await test('rapid Home navigation keeps two download slots and cancels both on e
       const { pending } = globalThis.snapshot()
       const active = [...globalThis.document.querySelectorAll('img[data-art]')].map(img => img.dataset.art)
       return globalThis.document.querySelector('.tile:focus img[data-art]') &&
-        pending.length === 2 && pending.every(url => active.some(path => url.endsWith(path)))
+         pending.length === 2 && pending.every(url => active.some(path => url.endsWith(`${path}?size=thumb`)))
     })
     // Both slots can legitimately belong to the still-visible adjacent row.
     // Free one and require the focused poster to get the next slot.

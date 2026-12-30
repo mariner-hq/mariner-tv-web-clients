@@ -11,7 +11,7 @@ await test('Favorites reuses visible posters for the header without extra artwor
   }))
   await respond(page, 'favorites?*', listing(items))
   const requests = []
-  await page.route(`${server}/api/v1/items/*/images/poster`, route => {
+  await page.route(`${server}/api/v1/items/*/images/poster?size=thumb`, route => {
     requests.push(route.request().url())
     return route.fulfill({ path: 'platforms/webos/icon.png', contentType: 'image/png' })
   })

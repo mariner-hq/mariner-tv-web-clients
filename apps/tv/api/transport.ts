@@ -48,6 +48,28 @@ function expiredResponse(status: number, path: string) {
     (status === 409 && path.endsWith('/playback-sync'))
 }
 
+function imageRoute(path: string) {
+  return /^\/api\/v1\/(items|shows|seasons)\/[\w-]+\/images\/(poster|backdrop|still)$/.test(path)
+    || /^\/api\/v1\/people\/[\w-]+\/images\/headshot$/.test(path)
+}
+
+function artworkReader(send: ReturnType<typeof sender>['send']) {
+  let thumbnails = true
+  return async (path: string, signal?: AbortSignal) => {
+    if (!imageRoute(path)) throw new RequestError(400)
+    // The spotlight and its focused tile share the same full backdrop.
+    if (thumbnails && !path.endsWith('/backdrop')) {
+      try { return await send(`${path}?size=thumb`, 'GET', undefined, signal) }
+      catch (error) {
+        if (!(error instanceof RequestError) || ![400, 404, 503].includes(error.status) || signal?.aborted) throw error
+        // A missing derivative can be specific to one source image.
+        if (error.status === 400) thumbnails = false
+      }
+    }
+    return send(path, 'GET', undefined, signal)
+  }
+}
+
 export function transport(origin: string, token?: string, expired?: () => void) {
   let revision = 0
   const { send, base } = sender(origin, token, expired)
@@ -74,12 +96,9 @@ export function transport(origin: string, token?: string, expired?: () => void) 
     return response
   }
 
+  const artwork = artworkReader(send)
   async function image(path: string, signal?: AbortSignal) {
-    if (!/^\/api\/v1\/(items|shows|seasons)\/[\w-]+\/images\/(poster|backdrop|still)$/.test(path)
-      && !/^\/api\/v1\/people\/[\w-]+\/images\/headshot$/.test(path)) {
-      throw new RequestError(400)
-    }
-    const blob = await timed(send(path, 'GET', undefined, signal).then(response => response.blob()))
+    const blob = await timed(artwork(path, signal).then(response => response.blob()))
     if (!blob.type.startsWith('image/') || blob.size > 12 * 1024 * 1024) throw new RequestError(502)
     return blob
   }

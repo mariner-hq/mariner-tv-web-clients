@@ -72,7 +72,7 @@ export async function browse(t, hold = false) {
     }),
   }))
   await respond(page, 'home', home({ recently_added }))
-  await page.route(`${server}/api/v1/items/*/images/poster`, route => {
+  await page.route(`${server}/api/v1/items/*/images/poster?size=thumb`, route => {
     if (!hold) return route.fulfill({ contentType: 'image/jpeg', body })
   })
   await withSession(page)

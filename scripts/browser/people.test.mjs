@@ -40,7 +40,7 @@ await test('People keeps role and order through paging and Back; details show po
   await respond(page, 'home', home())
   await respond(page, 'people/p', { ...person, headshot_url: '/api/v1/people/p/images/headshot' })
   await respond(page, 'people/p/credits?*', listing([filmEntry()]))
-  await page.route(`${server}/api/v1/people/p/images/headshot`, route => route.fulfill({
+  await page.route(`${server}/api/v1/people/p/images/headshot?size=thumb`, route => route.fulfill({
     contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="90"/>',
   }))
   const queries = []

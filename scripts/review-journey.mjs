@@ -41,7 +41,8 @@ async function library(page, item, cwd) {
   await page.route(`${item}/playback-state`, route => route.request().method() === 'PUT'
     ? route.fallback() : route.fulfill({ json: progress }))
   for (const art of ['poster', 'backdrop']) {
-    await page.route(`${item}/images/${art}`, route => route.fulfill({ path: join(source, `${art}.jpg`) }))
+    const query = art === 'poster' ? '?size=thumb' : ''
+    await page.route(`${item}/images/${art}${query}`, route => route.fulfill({ path: join(source, `${art}.jpg`) }))
   }
   await page.route(`${item}/subtitles/cc`, route => route.fulfill({ path: join(cwd, 'scene.vtt'), contentType: 'text/vtt' }))
   const prefix = `${server}/api/v1/hls/session-1/`

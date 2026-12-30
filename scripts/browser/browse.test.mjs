@@ -84,7 +84,7 @@ await test('artwork is authenticated, reused and restricted to server image rout
   const bad = movie({ id: 'bad', poster_url: 'https://other.example.test/image' })
   await respond(page, 'home', home({ continue_watching: [image, bad] }))
   let loads = 0
-  await page.route(`${server}${path}`, route => {
+  await page.route(`${server}${path}?size=thumb`, route => {
     loads++
     assert.equal(route.request().headers().authorization, 'Bearer test-token')
     return route.fulfill({ path: 'platforms/webos/icon.png', contentType: 'image/png' })
