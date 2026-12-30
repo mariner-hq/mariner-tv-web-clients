@@ -47,6 +47,29 @@ reported 43,195 frames with zero drops or waits after startup, and made
 their reader on Back. Heap samples were coarse (10–14 MiB). These results
 cover the generated fixture only; long sessions on TVs still need testing.
 
+## Repeated playback and room visits
+
+Run `node --test scripts/playback-memory.mjs` after building. Desktop
+Chrome collects garbage every ten visits and reports renderer DOM counts,
+JavaScript listeners, used heap bytes and backing storage bytes. The solo
+journey pauses, selects subtitles, seeks outside the buffer and exits. The
+room journey opens chat, leaves a draft, exits and checks that the next
+visit starts with an empty composer. Both run 100 times per TV build.
+
+On the builds from `ee93d57`, the 200 solo visits released all 400 readers
+and all tracked object URLs. The 200 room visits canceled their event
+streams and sent no solo playback writes. Between samples 10 and 100:
+
+| Journey | DOM nodes | Listeners (webOS / Tizen) | Used JS heap, approximate |
+|---|---:|---:|---:|
+| Solo | 339 → 339 | 61 / 60, unchanged | 5.49 → 5.89 MB |
+| Watch Together | 621 → 609 | 56 / 55, unchanged | 5.43 → 5.80 MB |
+
+These are diagnostics, not memory limits. In a separate Tizen build run
+the largest increases in Chrome snapshots were network inspection records
+and compiled code. The measurements include test overhead and omit TV
+decoder memory. Recheck on hardware during uninterrupted viewing.
+
 ## Growing playlists
 
 Run `node --test scripts/playback-growing.mjs` after building, with Chrome,
