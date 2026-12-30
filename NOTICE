@@ -11,6 +11,6 @@ Metadata provided by TheTVDB. Please consider adding missing information
 or subscribing. https://thetvdb.com
 
 The distribution includes Preact, Valibot, hls.js, QR Code Generator,
-Inter and Mariner avatars. See docs/artifacts.md for the license files
+Inter and Mariner avatars. See docs/releases.md for the license files
 included in each package and platforms/hls-notices.txt for components
 included in hls.js.

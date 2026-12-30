@@ -14,7 +14,7 @@ MARINER_CONTRACT=baseline MARINER_SPEC=/path/to/older.json node scripts/contract
 Both modes check ranked related series when the server declares the route.
 The TV uses genre matches when an older server returns 404.
 The default (`full`) requires every other TV operation and both feature groups.
-Use `baseline` only for older releases. It permits each group to be absent
+Use `baseline` for public servers without both extensions. It permits each group to be absent
 independently:
 
 - **Device pairing:** both device start and poll paths may be absent.
@@ -24,6 +24,11 @@ independently:
   `audio_track_index` on HLS start may be absent. Either signal requires
   both declarations and a required integer `track_index` on audio tracks.
   A nullable capability flag is valid; the TV only enables selection on true.
+
+For viewer-facing fallbacks, see [TV compatibility](https://github.com/mariner-hq/mariner-docs/blob/main/docs/reference/tv-compatibility.md).
+When adding an optional feature, exercise both the advertised capability
+and its absence in the packaged client. Document the behavior in the
+viewer guide and record the change under Unreleased.
 
 ## What the check compares
 

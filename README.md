@@ -17,25 +17,39 @@ Pick up a film where you left off, find the next episode or invite friends on yo
 
 ## What's inside
 
-- **Your library.** Browse shelves with the remote, search by title or person and follow cast credits to other films. Press Back to return to the selected title.
-- **Playback.** Resume a movie, jump to a chapter or choose subtitles. Video streams through Mariner's HLS service.
-- **Watch Together.** Start a room from a title, share playback controls and send messages and reactions.
-- **Your profile.** Manage favorites, collections and smart playlists. Choose from six languages, including Arabic with right-to-left navigation.
+- **Explore your library.** Follow cast credits, discover related series and organize favorites, collections and smart playlists.
+- **Pick up where you left off.** Resume across devices, skip intros and go straight to the next episode.
+- **Control playback.** Stream with adaptive HLS, preview chapters and adjust subtitle timing, size and color. Try external subtitles without saving them to your library.
+- **Watch Together.** Share playback controls, chat and send reactions. Choose personal text subtitles or turn on image-based subtitles for everyone.
+- **Make it yours.** Choose an avatar, larger text, high contrast and one of six languages, including Arabic with right-to-left navigation.
+
+## Screenshots
+
+| Movie details | Playback and subtitles | Watch Together |
+|---|---|---|
+| [![Beacon Passage details](.github/assets/details.jpg)](.github/assets/details.jpg) | [![Paused playback with an English caption](.github/assets/playback.jpg)](.github/assets/playback.jpg) | [![Nouro and guests in the lobby](.github/assets/party.jpg)](.github/assets/party.jpg) |
+
+Captured in Chrome using the packaged client and a [sample movie](docs/testing.md#local-rehearsal-movie).
+
+## Availability and compatibility
+
+**Development preview.** Build from source while the first public release is pending. Neither app is in a TV store.
+
+| Platform | Install | Validation |
+|---|---|---|
+| LG webOS | [Developer Mode IPK](https://github.com/mariner-hq/mariner-docs/blob/main/docs/guide/lg-webos.md) | [One physical LG TV](docs/device-testing.md#physical-tv-results) played 1080p H.264 and up to 4K HEVC Main 10. |
+| Samsung Tizen | [Sign for your TV or use the emulator](https://github.com/mariner-hq/mariner-docs/blob/main/docs/guide/samsung-tizen.md) | The packaged app runs in desktop Chrome. Emulator and hardware validation are pending. |
+
+We target 2018 and newer TVs. Check [TV and server compatibility](https://github.com/mariner-hq/mariner-docs/blob/main/docs/reference/tv-compatibility.md) before installing.
+HDR requires a compatible server, display and decoder. Device pairing and alternate audio depend on server support. Playback currently uses HLS; direct play and downloads are unavailable.
 
 ## Getting started
 
 1. [Set up Mariner](https://github.com/mariner-hq/mariner-docs/blob/main/docs/guide/quick-start.md) or ask the person hosting your library for an account and the server address.
-2. Choose your TV below. Until the first [TV release](https://github.com/mariner-hq/mariner-tv-web-clients/releases), [build from source](#build-from-source).
-3. Check [server access](docs/platforms.md#connecting-to-a-server), enter the full server address and sign in. Use HTTPS. Turn off **Stay signed in** on a shared TV.
+2. Follow the [installation guide for your TV](#availability-and-compatibility), or [run the app in Chrome](#build-from-source).
+3. Enter the HTTPS server address and sign in. Turn off **Stay signed in** on a [shared TV](https://github.com/mariner-hq/mariner-docs/blob/main/docs/reference/tv-privacy.md).
 
-| TV | Development preview | Build locally |
-|---|---|---|
-| [LG webOS](docs/platforms.md#lg-webos-tv) | Install the IPK in Developer Mode. | `pnpm package:webos` |
-| [Samsung Tizen](docs/platforms.md#samsung-tizen) | Use the WGT for the emulator. For a TV, sign the unpacked ZIP with your certificate. | `pnpm package:tizen` |
-
-[v0.2.1](CHANGELOG.md) is a development preview. Neither app is in stores. Version 0.2.0 launched on LG webOS SDK 10.3.2. Samsung hardware testing is pending.
-
-See the [TV viewing guide](docs/viewing.md) for remote controls, profiles and group playback. Device pairing and alternate audio require [server support](docs/contracts.md). Direct play is pending.
+See the [TV viewing guide](https://github.com/mariner-hq/mariner-docs/blob/main/docs/guide/smart-tv.md) for remote controls, profiles, group playback and troubleshooting.
 
 ## Build from source
 
@@ -55,13 +69,15 @@ Open [localhost:7798](http://127.0.0.1:7798/) and use the arrow keys, Enter and 
 
 Both apps share a TypeScript and Preact interface, remote navigation and an HLS player. Platform adapters handle TV keys and application exit.
 
-[Architecture](docs/architecture.md) · [Decisions](.agents/decisions/README.md) · [Testing](docs/testing.md) · [Release guide](docs/releases.md) · [Server API](https://github.com/mariner-hq/mariner/blob/main/openapi/spec.json)
+The build keeps startup JavaScript within 100 KiB and loads the player on demand. CI checks API compatibility, and release rehearsals run browser journeys against the extracted IPK and WGT.
+
+[Contributor guides](docs/README.md) · [Architecture](docs/architecture.md) · [Testing](docs/testing.md) · [Server API](https://github.com/mariner-hq/mariner/blob/main/openapi/spec.json)
 
 ## Contributing
 
 Bug reports, translations and playback compatibility reports are welcome. Include the TV model, operating system, app version and server version. Remove server addresses and credentials from logs and screenshots.
 
-[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [TV privacy](docs/privacy.md) · [Changelog](CHANGELOG.md)
+[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [TV privacy](https://github.com/mariner-hq/mariner-docs/blob/main/docs/reference/tv-privacy.md) · [Changelog](CHANGELOG.md)
 
 Available under your choice of the [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE) license. [Credits](NOTICE)
 

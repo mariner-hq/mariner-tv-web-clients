@@ -1,6 +1,36 @@
 # TV client ownership
 
-Follow a viewer action from the screen to the owner of the decision.
+One Preact shell runs in the browser, on Samsung Tizen and on LG webOS.
+The build emits local classic scripts targeting Chromium 53. Shared packages
+make decisions without browser or Node globals. The TV app owns rendering,
+remote input, storage, network requests and video events.
+
+```text
+main.tsx → sign-in or restored session → Browser → viewer
+                                         ├─ navigation, pages and artwork
+                                         ├─ discovery, account and list editors
+                                         ├─ solo player ───┐
+                                         └─ room player ───┴─ Theater.js → video
+
+TV screens → shared packages (decisions)
+TV screens → API clients → transport → active Mariner server
+```
+
+## Source map
+
+| Start here | Responsibility |
+|---|---|
+| [Shell](../apps/tv/main.tsx) and [deferred screens](../apps/tv/deferred.tsx) | Session lifetime, loading local scripts and styles, retry after failure |
+| [Browser](../apps/tv/browse/Browser.tsx) and [viewer](../apps/tv/browse/viewer.ts) | Routes, focus, page cache and per-viewer clients |
+| [Solo player](../apps/tv/player/) and [rooms](../apps/tv/party/) | Reader lifetime, video events, room events and shared controls |
+| [API](../apps/tv/api/) | [Contract](contracts.md), response validation and origin checks. Only `transport.ts` sends requests. |
+| [Shared packages](../packages/) | Artwork, home, navigation, captions, playback, progress and room policies |
+| [Screen bundles](../scripts/screens.mjs) and [architecture checks](../scripts/architecture.mjs) | Shared exports and permitted dependencies |
+
+See the [module rules](../.agents/decisions/001-modules.md) and
+[shell decision](../.agents/decisions/002-shell.md) for enforcement.
+
+## Failure cases
 
 | Action | Decision | Host integration | Failure to exercise |
 |---|---|---|---|
@@ -12,27 +42,15 @@ Follow a viewer action from the screen to the owner of the decision.
 | Join a room | Shared clock and drift correction | Event stream, visibility and video adapter | A guest starts an independent reader |
 | Sign out | Viewer lifetime | Shell unmount, transport and artwork disposal | A later viewer sees earlier artwork |
 
-## Review at 0.2.0
+<a id="review-at-020"></a>
 
-Of 8,394 production TypeScript lines, 8,182 were in the TV application.
-The host-free tests covered decisions in four packages. Browser journeys
-exercised the application but gave no measure of unvisited code. A passing
-operation check proved that a route existed, even if its payload had changed.
-
-The highest-risk coupling was between solo and shared playback. They share
-controls and decoding, but only the solo player owns resume writes and
-reader disposal. Keep clock, checkpoint and caption decisions independently
-testable. Keep video events, network lifetimes and focus in the application.
-Enforce the direction of screen dependencies and measure the application
-itself. Moving host adapters to increase the package line count would hide
-their dependencies.
+## Solo and shared playback
 
 Solo playback and Watch Together load the same local `Theater.js` before
 their screen script. It owns the HLS loader, captions, timeline and common
 controls. The screen boundary still limits rooms to the shared player
-exports. Loading both modes in one session saves about 17 KiB of JavaScript
-compared with bundling these modules twice. Opening only one mode costs one
-extra local script read and about 2 KiB more JavaScript overall.
+exports. Sharing the bundle adds a local script read on first use and
+avoids loading the same code twice when viewers switch modes.
 
 The viewer creates one preferences client and one progress queue. Rooms
 receive the transport and preferences and report pending Leave requests.
@@ -49,13 +67,12 @@ position. Home waits for this attempt. Conflicts stop the writer, and legacy
 servers receive no automatic exit retry. Closing the TV app can interrupt
 the queue; no pending viewing history is stored on the device.
 
-## Review before 10,000 lines
+<a id="review-before-10000-lines"></a>
 
-At 9,115 production TypeScript lines, the three areas identified at the
-previous review have distinct lifetimes:
+## State lifetimes
 
 - Navigation remembers a route, focus and spotlight selection per visit.
-  A visit now links to its predecessor. Opening a title or pressing Back
+  A visit links to its predecessor. Opening a title or pressing Back
   takes constant time in the depth of the history. Only inactive tabs keep
   a separate reference. Reselecting a tab drops its old history. This
   preserves every Back step; memory still grows with the number of visits
@@ -74,7 +91,3 @@ previous review have distinct lifetimes:
   Signing out or closing the app discards outstanding requests.
   Checkpoint timing stays in the shared progress package. A canceled launch
   checks the screen lifetime before claiming playback after an async read.
-
-The history change reduced startup JavaScript from 100,930 to 100,898 bytes
-on all three builds. Its effect on TV frame times is unmeasured. Keep the
-10,000-line checkpoint for a fresh review with device evidence.

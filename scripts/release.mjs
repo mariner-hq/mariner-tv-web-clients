@@ -5,7 +5,9 @@ import process from 'node:process'
 export function releaseNotes(version, tag, changelog, repository) {
   assert.match(version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
   assert.equal(tag, `v${version}`, 'Tag must match package.json and both TV manifests')
-  const section = changelog.split(/^## /m)[1]
+  const sections = changelog.split(/^## /m)
+  const pending = sections[1]?.split('\n')[0].trim() === 'Unreleased'
+  const section = sections[pending ? 2 : 1]
   assert(section?.startsWith(`${version} — `), 'Add the release at the top of CHANGELOG.md')
   const text = section.slice(section.indexOf('\n') + 1).trim()
   assert(text && text !== section.trim(), 'Missing release notes')

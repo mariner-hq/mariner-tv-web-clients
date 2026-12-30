@@ -1,4 +1,6 @@
-# Home browsing budgets
+# Browsing and playback performance
+
+## Home browsing budgets
 
 Run `pnpm build` then `node --test scripts/browser/budget.test.mjs` with
 Chrome installed. Playwright opens the packaged browser build at 1280×720.

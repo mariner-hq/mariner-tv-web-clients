@@ -8,22 +8,30 @@ for seven days and cannot publish, even when run against a tag.
 at 04:37 UTC and on demand. It checks dependency advisories, lockfile
 integrity declarations, direct versions and GitHub Action pins.
 
-## Before the first public release
+<a id="before-the-first-public-release"></a>
 
-1. Protect `main` and require verification before merging. Create an active
+## Release preflight
+
+1. Confirm `main` requires verification before merging. Check the active
    tag ruleset for `v*` restricting creation to release maintainers and
    blocking deletion and updates. Only protected tag pushes can publish.
-2. Create the `github-release` environment, restrict deployments to `v*`
-   tags, and configure required reviewers if approval is desired. Check
+2. Confirm the `github-release` environment restricts deployments to `v*`
+   tags and has the intended reviewers. Check
    organization policy allows GitHub Actions to create releases and
    attestations. No store credentials or personal tokens are needed.
 3. Use **Actions → Publish TV preview → Run workflow** on `main`. Inspect
-   the downloadable files and review the [device checklist](tv-ux.md).
+   the downloadable files and verify [checksums](#cut-a-preview).
+4. Check upgrades from an existing install and compatibility with the oldest
+   supported server. Follow the [TV checklist](tv-ux.md) and record
+   [hardware results](device-testing.md) separately for each platform.
 
 ## Cut a preview
 
-Update `package.json`, both platform manifests and the first `## X.Y.Z — …`
-section in `CHANGELOG.md` together. Merge the reviewed commits into `main`.
+Move the changes being shipped from `## Unreleased` into the first
+`## X.Y.Z — …` section in `CHANGELOG.md`. Update `package.json` and both
+platform manifests together. The release script skips the optional
+Unreleased section. Check the generated notes before tagging.
+Merge the reviewed commits into `main`.
 Push a protected `vX.Y.Z` tag pointing to that commit. The workflow rejects
 a mismatched tag or a commit outside `main`. Unprotected tags only produce
 test artifacts. Never move a published tag.
@@ -46,7 +54,7 @@ Verify provenance with `gh attestation verify FILE --repo OWNER/REPOSITORY`.
 
 ## Local rehearsal
 
-Use a clean Linux x86-64 checkout, Node 24, Chrome, webOS CLI 3.2.6 with
+Use a clean Linux x86-64 checkout, Node 24.14+, Chrome, webOS CLI 3.2.6 with
 the TV profile, Java, FFmpeg with libx264 and libx265, `ffprobe`, `curl`, GNU `ar`, `tar`, `sha256sum`, `zip` and
 `unzip`. Run `pnpm verify`, then
 `bash scripts/release.sh` to prepare `dist/release/` without uploading.
@@ -58,3 +66,52 @@ is for emulator testing only. The Samsung ZIP is an unsigned web project
 for [local signing](platforms.md#samsung-tizen).
 Keep signing certificates private. This pipeline does not submit to either
 store. Vendor review, regional agreements and actual TV tests are separate.
+
+## Artifact checks
+
+From the repository root, build once and check the directories before
+signing or packaging:
+
+```sh
+pnpm build
+```
+
+The check checks the package version, application identities, TV permissions,
+entry points and platform flags. It checks the complete file inventory,
+compares copied assets and notices with their sources, and compares shared
+bundles across the browser, Samsung and LG builds. A stray file, including
+a signing file or source map, fails the check. Package from clean directories.
+
+### Extracted LG application
+
+Keep the original `dist` directories. With webOS CLI 3.2.6 on `PATH` and
+GNU `ar` and `tar`, check a locally produced IPK in the same shell:
+
+```sh
+ares-package dist/webos -o dist
+extracted=$(mktemp -d)
+version=$(node -p 'require("./package.json").version')
+ar p "dist/blue.mariner.tv_${version}_all.ipk" data.tar.gz | tar -xz -C "$extracted"
+node scripts/artifacts.mjs "$extracted/usr/palm/applications/blue.mariner.tv" "$(command -v ares-package)"
+```
+
+Pass the application directory containing `appinfo.json` and the executable
+from the **same trusted CLI installation** that built the IPK. The validator
+loads Terser relative to that executable. A changed script must match Terser's
+output exactly. All other files must match the webOS build byte for byte.
+If the CLI changes its minification options, review its output before updating
+the validator.
+
+These checks cover the unpacked application. Test installation, signing,
+remote input and playback separately using the [platform guide](platforms.md).
+
+## Licenses
+
+Each build includes Mariner's MIT and Apache 2.0 terms and the avatar
+license in `avatars/LICENSE-MIT`. Preact, Valibot and QR Code Generator
+are distributed under MIT; hls.js uses Apache 2.0. Their notices are in
+`preact-license.txt`, `valibot-license.txt`, `qr-license.txt` and
+`hls-license.txt`. Inter's SIL Open Font License is in `fonts/Inter-OFL.txt`.
+`hls-notices.txt` includes EventEmitter3, url-toolkit and the SVTA Common
+Media Library. Review the full bundle's source map and upstream notices
+when upgrading hls.js.

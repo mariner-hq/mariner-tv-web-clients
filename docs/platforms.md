@@ -2,7 +2,7 @@
 
 Mariner targets Samsung Tizen and LG webOS TVs from 2018 onward. These are
 development targets. The table describes the vendors’ original platform
-releases. See [physical TV results](#physical-tv-results) for tested builds.
+releases. See [physical TV results](device-testing.md#physical-tv-results) for tested builds.
 
 | Year | [Samsung Tizen][s-engine] | Chromium | [LG webOS TV][l-engine] | Chromium |
 |---|---|---:|---|---:|
@@ -85,125 +85,60 @@ The packaged apps do not include it.
 
 ## Developer installs
 
-These are vendor CLI examples for prepared app directories. Replace the
-uppercase placeholders with local paths, profile names, targets and IDs.
+For preview setup, see the viewer guides for
+[Samsung Tizen](https://github.com/mariner-hq/mariner-docs/blob/main/docs/guide/samsung-tizen.md)
+and [LG webOS](https://github.com/mariner-hq/mariner-docs/blob/main/docs/guide/lg-webos.md).
+For local changes, run `pnpm build` from the repository root. It validates
+`dist/browser`, `dist/tizen` and `dist/webos` before vendor packaging.
 
 ### Samsung Tizen
 
-The release WGT uses the Tizen SDK's emulator-only certificate. For a
-physical TV, extract the unsigned project ZIP into `PROJECT` or use
-`dist/tizen` after `pnpm build`. Never share a private signing profile.
+The preview WGT is [emulator](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-emulator.html)-only.
+For hardware, connect the TV in Tizen Studio Device Manager, permit installs
+and use a private [Samsung TV certificate profile](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html)
+covering the TV’s DUID. Back up the author certificate for updates.
+Replace `PROFILE`, `TARGET` and `APP.wgt` with local values:
 
-Without a local TV, try Samsung’s [TV emulator](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-emulator.html)
-or check [Remote Test Lab TV availability](https://developer.samsung.com/remotetestlab/devices/117/tv).
-Use a disposable account for remote testing. Confirm decoding, network access
-and remote behavior on real hardware before claiming model support.
-
-1. Install Tizen Studio, the TV Extension and Samsung Certificate Extension.
-   On the [TV](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html),
-   open Apps settings, enter `12345`, enable Developer Mode, enter the
-   development computer’s IP and restart. Connect through Device Manager
-   on the same network.
-2. With a Samsung developer account, create a [Samsung TV certificate profile](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html)
-   with an author certificate and a distributor certificate covering the TV’s
-   DUID. Back up the author certificate for updates. In Device Manager,
-   choose **Permit to install applications** for the connected TV.
-3. Use the [Tizen CLI](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/command-line-interface.html)
-   to build the project containing `config.xml`, sign the widget, install it
-   and launch by application ID:
-
-   - `tizen build-web -- PROJECT`
-   - `tizen package -t wgt -s PROFILE -- PROJECT/.buildResult`
-   - `tizen install -t TARGET --name APP.wgt -- WGT_DIRECTORY`
-   - `tizen run -t TARGET -p APPLICATION_ID`
+```sh
+tizen build-web -- dist/tizen
+tizen package -t wgt -s PROFILE -- dist/tizen/.buildResult
+tizen install -t TARGET --name APP.wgt -- dist/tizen/.buildResult
+tizen run -t TARGET -p MarinerTv1.Mariner
+```
 
 ### LG webOS TV
 
-1. [Install webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation)
-   with `npm install -g @webos-tools/cli` and select `ares-config --profile tv`.
-   On the same network, sign in to the TV’s [Developer Mode app](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app)
-   with an LG Developer account, enable Dev Mode and reboot.
-2. Run `ares-setup-device` and add the TV as `tv` using its IP, port `9922`
-   and SSH user `prisoner`. Enable **Key Server** on the TV, run
-   `ares-novacom --device tv --getkey` and enter the displayed passphrase.
-   This key authenticates the connection. LG’s developer install procedure
-   requires no separate package-signing step.
-3. Use the [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-dev-guide)
-   to package the directory containing `appinfo.json`, install the IPK and
-   launch by the manifest’s `id`:
+With [webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation)
+and Developer Mode enabled, add the TV as `tv` (port `9922`, user `prisoner`)
+and enable Key Server before requesting the key. Extend the developer session
+before it expires. Disabling Developer Mode removes development apps.
 
-    - `pnpm package:webos`
-    - `ares-install --device tv dist/blue.mariner.tv_0.2.1_all.ipk`
-    - `ares-launch --device tv blue.mariner.tv`
-
-Extend the LG Developer Mode session before it expires. Disabling Developer
-Mode removes development apps.
+```sh
+ares-config --profile tv
+ares-setup-device
+ares-novacom --device tv --getkey
+pnpm package:webos
+version=$(node -p 'require("./package.json").version')
+ares-install --device tv "dist/blue.mariner.tv_${version}_all.ipk"
+ares-launch --device tv blue.mariner.tv
+```
 
 ## Recording test results
 
-Report Node, browser, simulator or emulator, and physical TV results separately.
-Follow the [TV review checklist](tv-ux.md) on hardware, including cold launch,
-remote navigation, server access, playback and suspend/resume. Record the
-model, installed OS, engine, server version, input device and outcome.
+See [what to record](device-testing.md#recording-test-results).
 
 ## Physical TV results
 
-### LG 65UR73006LA · client `0872f88`
+See [hardware evidence](device-testing.md#physical-tv-results).
 
-On firmware 33.31.90, SDK 10.3.2 and Chromium 120, an isolated webOS
-install played generated HEVC Main 10 test patterns over authenticated
-local HTTP HLS. The TV reported high dynamic range and HEVC Main 10 MSE
-support. The fixture supplied four six-second MPEG-TS segments per run,
-24 fps, BT.2020 primaries, PQ transfer and silent AAC 5.1.
+<a id="lg-65ur73006la--client-0872f88"></a>
+[LG 65UR73006LA · `0872f88`](device-testing.md#lg-65ur73006la--client-0872f88)
 
-| Resolution | Target video bitrate | Reported frames | Dropped | `waiting` events |
-|---|---:|---:|---:|---:|
-| 1920×1080 | 5 Mbps | 577 | 0 | 0 |
-| 3840×2160 | 15 Mbps | 577 | 0 | 0 |
+<a id="lg-65ur73006la--client-eeeaba4"></a>
+[LG 65UR73006LA · `eeeaba4`](device-testing.md#lg-65ur73006la--client-eeeaba4)
 
-Both runs reached Finished. Inspector-dispatched Back released each reader
-(HTTP 204), removed the video and restored focus to Resume. Switching from
-HEVC to SDR and back while paused kept the 81.08-second position. The
-fixture restarted its test pattern at each requested anchor, so this checks
-the requested position and player state, not frame-accurate seeking.
-The initial SDR warmup had one 1.56-second wait following a directional
-input; it recovered without Retry.
-
-Frame counts come from `getVideoPlaybackQuality()`. The inspector did not
-confirm HDR panel mode, physical channel output or long-session stability.
-The server's HDR10 label describes the supplied stream.
-
-### LG 65UR73006LA · client `eeeaba4`
-
-On firmware 33.31.90, SDK 10.3.2 and Chromium 120, a separate test install
-played a two-minute 1920×1080, 24 fps H.264 frame counter with silent AAC
-stereo from a local HTTP fixture (fragmented MP4 HLS, four-second segments).
-The inspector reported 2,881 frames, zero dropped frames and no `waiting`
-events. The finish screen appeared. The fixture received 12 progress saves,
-ending at 165 seconds from a 45-second start. Inspector-dispatched Back
-released the reader and returned to Home. This low-motion test does not
-establish high-bitrate performance, audible output or long-session stability.
-
-### LG 65UR73006LA · client `e0d6315`
-
-The webOS package ran under a separate test ID and title on firmware
-33.31.90, SDK 10.3.2, Chromium 120. Inputs came from the web inspector.
-
-- Live sign-in loaded seven Home rows. All 48 directional events moved
-  focus. Time to the second animation frame was 30 ms median, 67 ms p95
-  and 104 ms maximum. The server version was unrecorded.
-- A local HTTP fixture served a five-second 160×90 HLS clip. The player
-  recovered from two HTTP 502 responses on the same reader. After a
-  failed seek, Retry requested 60 seconds again and the next subtitle
-  retained its yellow style and 250 ms delay.
-- With a stalled segment, Buffering appeared and Retry became available
-  after 8.06 seconds. Both requests used the same 70.6-second target.
-  Changing audio while paused sent track index 7 and waited for Play.
-  Back released the reader and returned focus to Resume.
-
-This run did not measure physical remote latency or panel presentation.
-The fixture reused the same clip for each request. Actual track output,
-long-form playback, HDR and suspend/resume still need hardware checks.
+<a id="lg-65ur73006la--client-e0d6315"></a>
+[LG 65UR73006LA · `e0d6315`](device-testing.md#lg-65ur73006la--client-e0d6315)
 
 [s-engine]: https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html
 [l-engine]: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine

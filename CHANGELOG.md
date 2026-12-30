@@ -1,8 +1,37 @@
 # Changelog
 
+## Unreleased
+
+### Watching
+
+- Switch between automatic and manual quality, with better recovery from
+  stalled streams, interrupted seeks and temporary network failures.
+- Request HDR on compatible HEVC Main 10 setups and switch back to SDR.
+  The player shows the server's delivered range.
+- Search subtitle providers, try a track for one playback and keep captions
+  above the controls. Change audio on servers that support track selection.
+- Choose Ask, Resume or Start over. On servers with versioned playback sync,
+  the player reconciles interrupted saves and respects newer sessions.
+- Change shared image-based subtitles in Watch Together while keeping text
+  subtitles personal. Rejoin live rooms more reliably after interruptions.
+
+### Finding and organizing titles
+
+- Browse ranked related series and movies, follow cast across pages and
+  keep focus when Home rows change. Compatible servers send smaller artwork.
+- Refresh suggested episodes on return, see embedded tracks in Media info
+  and choose from 38 subtitle languages.
+- Improved translated layouts, screen-reader labels and high contrast.
+
+### Compatibility
+
+- Added generated streaming checks for both packaged clients and recorded
+  [physical LG playback results](docs/device-testing.md). Samsung device
+  validation remains pending.
+
 ## 0.2.1 — development preview
 
-This release keeps the 0.2.0 interface, TV application IDs and saved
+This development build keeps the 0.2.0 interface, TV application IDs and saved
 session format. It focuses on making changes safer to ship.
 
 - Isolated subtitle selection, progress saves and Watch Together timing
@@ -14,7 +43,7 @@ session format. It focuses on making changes safer to ship.
 - Added release automation for LG IPKs, Tizen emulator WGTs and unsigned
   Tizen projects, with checksums and a separate daily dependency audit.
 
-See [installation](docs/platforms.md) and [package verification](docs/artifacts.md).
+See [installation](docs/platforms.md) and [package verification](docs/releases.md#artifact-checks).
 Samsung signing requires a local certificate profile. Playback uses HLS;
 direct play is pending. Servers without device pairing support accept
 password sign-in. Alternate audio requires server support.
