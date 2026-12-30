@@ -40,6 +40,12 @@ Select. Keep every action reachable with those keys and Back.
 
 ## Connecting to a server
 
+On the sign-in screen, **Device information** lists the MP4 formats
+advertised by Media Source Extensions (MSE). These probes cover H.264,
+HEVC, VP9, AV1, AAC, AC-3 and E-AC-3 at representative profiles. They do
+not demonstrate sustained decoding, supported channel counts, HDR output
+or the ability to play a particular file directly. Confirm those on hardware.
+
 Test from the installed package against an address reachable from the TV.
 Check the request’s actual `Origin`, any `OPTIONS` preflight and the server’s
 response. A local `file:` document can have an [opaque origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Origin)

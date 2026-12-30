@@ -3,6 +3,7 @@ import type { Playback } from '../api/playback.ts'
 import type { FinishTarget } from '../api/preferences.ts'
 import { strings as s } from '../strings.ts'
 import { Icon } from '../Icon.tsx'
+import { baseline, videoFormats } from '../mediaSupport.ts'
 import { Timeline, Transport } from './Transport.tsx'
 import { useControls } from './controls.ts'
 import { Captions } from './Captions.tsx'
@@ -94,6 +95,29 @@ function selectedLanguage(tracks: ReturnType<typeof useAudio>, index?: number) {
 }
 
 export function Player(props: Props) {
+  if (!baseline() && !videoFormats().some(([, supported]) => supported)) {
+    return <Unsupported {...props} />
+  }
+  return <Solo {...props} />
+}
+
+const unavailable: Record<string, string> = {
+  de: 'Dieser Fernseher unterstützt die Videowiedergabe nicht. Versuche ein anderes Gerät.',
+  es: 'Este televisor no admite la reproducción de vídeo. Prueba otro dispositivo.',
+  fr: 'Ce téléviseur ne prend pas en charge la lecture vidéo. Essayez un autre appareil.',
+  pt: 'Esta TV não suporta a reprodução de vídeo. Experimente outro dispositivo.',
+  ar: 'لا يدعم هذا التلفاز تشغيل الفيديو. جرّب جهازًا آخر.',
+}
+
+function Unsupported({ close, contrast }: Props) {
+  useLayoutEffect(() => { document.querySelector<HTMLButtonElement>('main button')?.focus() }, [])
+  return <main class={contrast ? 'browse contrast' : 'browse'}>
+    <p role="alert">{unavailable[document.documentElement.lang] ?? 'This TV cannot play video. Try another device.'}</p>
+    <div data-row="exit"><button onClick={close}>{s.back}</button></div>
+  </main>
+}
+
+function Solo(props: Props) {
   const { selection, api, close, contrast } = props
   const [video, setVideo] = useState<HTMLVideoElement | null>(null)
   const session = useSession(api, selection, video)

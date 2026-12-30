@@ -5,6 +5,7 @@ import { focusControl, listenRemote } from './remote.ts'
 import { strings as s } from './strings.ts'
 import { Connect } from './deferred.tsx'
 import { Icon } from './Icon.tsx'
+import { audioFormats, videoFormats } from './mediaSupport.ts'
 
 interface Props {
   initial: string
@@ -86,10 +87,12 @@ export function SignIn({ initial, message, connected }: Props) {
 }
 
 function Device({ close }: { close: () => void }) {
+  const formats = [...videoFormats(), ...audioFormats()].filter(([, supported]) => supported)
   return <section>
     <h2>{s.device}</h2>
     <p>Mariner {document.documentElement.dataset.version}</p>
     <p>{navigator.userAgent}</p>
+    <p>MSE · MP4: <bdi>{formats.map(([name]) => name).join(' · ') || s.unavailable}</bdi></p>
     <div data-row=""><button id="back" onClick={close}>{s.back}</button></div>
   </section>
 }

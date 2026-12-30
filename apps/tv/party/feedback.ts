@@ -1,5 +1,6 @@
 import { RequestError } from '../api/transport.ts'
 import { strings as s } from '../strings.ts'
+import { baseline } from '../mediaSupport.ts'
 type Reasons = [string, string, string, string]
 const en: Reasons = ['This TV cannot stream Watch Together. Try another device.', 'Unavailable on this server or account.',
   'This party or title is no longer available.', 'The server cannot start the stream right now. Try again later.']
@@ -20,9 +21,7 @@ const messages = () => reasons[document.documentElement.lang] ?? en
 export function supported() {
   return typeof TextDecoder === 'function' && typeof ReadableStream === 'function' &&
     typeof Response === 'function' && 'body' in Response.prototype &&
-    typeof ReadableStream.prototype.getReader === 'function' && typeof MediaSource === 'function' &&
-    typeof MediaSource.isTypeSupported === 'function' &&
-    MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E,mp4a.40.2"')
+    typeof ReadableStream.prototype.getReader === 'function' && baseline()
 }
 
 export const unsupported = () => messages()[0]
