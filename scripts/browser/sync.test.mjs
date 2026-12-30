@@ -4,6 +4,43 @@ import { player } from './playback.mjs'
 import { server } from './fixtures.mjs'
 import { movie, respond } from './catalog.mjs'
 
+for (const outcome of ['duplicate', 'conflict']) {
+  await test(`lost save acknowledgement: reconcile ${outcome} before sending a newer position`, async t => {
+    const { page, item } = await player(t)
+    const writes = []
+    const snapshot = { viewer_id: 'viewer', version: 1, transport_read_only: true, revision: 3, outcome: 'current',
+      state: { position_seconds: 45, duration_seconds: 120, completed: false } }
+    await page.route(`${item}/playback-sync`, route => {
+      const request = route.request()
+      if (request.method() === 'GET') return route.fulfill({ json: snapshot })
+      if (request.method() === 'POST') return route.fulfill({ json: { ...snapshot, launch_id: 'first' } })
+      writes.push(request.postDataJSON())
+      if (writes.length === 1) return route.abort('connectionreset')
+      return route.fulfill({ json: { ...snapshot, revision: 2 + writes.length,
+        outcome: writes.length === 2 ? outcome : 'applied' } })
+    })
+    await page.reload()
+    await page.getByText('Resume', { exact: true }).click()
+    await page.waitForFunction(() => globalThis.document.querySelector('video')?.currentTime > .5)
+    await page.keyboard.press('Space')
+    const warning = page.getByText('Could not save your position.')
+    await warning.waitFor()
+    await page.keyboard.press('Space')
+    await page.waitForFunction(() => globalThis.document.querySelector('video').currentTime > 1.5)
+    await page.keyboard.press('Space')
+    if (outcome === 'duplicate') await warning.waitFor({ state: 'hidden' })
+    await page.keyboard.press('Escape')
+    await page.locator('[data-key=play]:focus').waitFor()
+    assert.deepEqual(writes[1], writes[0])
+    assert.equal(writes.length, outcome === 'duplicate' ? 3 : 2)
+    if (outcome === 'duplicate') {
+      assert.equal(writes[2].base_revision, 4)
+      assert.notEqual(writes[2].mutation_id, writes[1].mutation_id)
+      assert.ok(writes[2].position_seconds > writes[1].position_seconds)
+    }
+  })
+}
+
 await test('Back retries a failed paused save with the same revision and mutation', async t => {
   const { page, item } = await player(t)
   const writes = []

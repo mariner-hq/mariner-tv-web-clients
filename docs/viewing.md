@@ -132,4 +132,6 @@ audio selection. Changing tracks restarts the stream at your current position.
 On servers with playback sync, **Clear viewing progress** removes a movie
 or episode's resume point and watched status while keeping lifetime statistics.
 Direct play is pending. On servers with playback sync, an older player stops
-saving progress when a newer session takes over.
+saving progress when a newer session takes over. If a save loses its
+connection, the TV confirms that save on the next attempt before sending
+a newer position.

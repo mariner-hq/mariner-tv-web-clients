@@ -25,29 +25,37 @@ function writer(client: Client, id: string, initial: Snapshot) {
   let latest = initial
   let lost = false
   let replay = !!initial.state?.completed
-  let retry: (Sample & { mutation_id: string }) | undefined
   function mutation(sample: Sample) {
-    if (retry?.position_seconds !== sample.position_seconds || retry.duration_seconds !== sample.duration_seconds) {
-      retry = { ...sample, mutation_id: mutationId() }
-    }
-    return { ...retry, expected_viewer, launch_id, base_revision: latest.revision,
+    return { ...sample, mutation_id: mutationId(), expected_viewer, launch_id, base_revision: latest.revision,
       intent: replay ? 'replay' : 'progress' }
   }
-  return async (sample: Sample) => {
-    if (lost || !launch_id) throw Error('Playback superseded')
-    const body = mutation(sample)
+  let pending: ReturnType<typeof mutation> | undefined
+  async function send(body: ReturnType<typeof mutation>) {
+    pending = body
     const result = await client.read(snapshot, api.sync, { id, body }).catch((error: unknown) => {
-      if (error instanceof RequestError && error.status === 409) lost = true
+      if (error instanceof RequestError && [401, 403, 404, 409].includes(error.status)) lost = true
+      if (error instanceof RequestError && error.status === 422) pending = undefined
       throw error
     })
-    if (result.version !== 1 || result.viewer_id !== expected_viewer ||
+    if (result.version !== 1 || result.viewer_id !== expected_viewer || !result.transport_read_only ||
         !['applied', 'duplicate', 'below_floor'].includes(result.outcome)) {
       lost = true
       throw Error('Playback changed')
     }
-    retry = undefined
+    pending = undefined
     latest = result
     if (result.outcome !== 'below_floor') replay = false
+  }
+  return async (sample: Sample) => {
+    if (lost || !launch_id) throw Error('Playback superseded')
+    // The server might have committed a write whose response never arrived.
+    // Resolve its immutable receipt before assigning a revision to a newer sample.
+    const previous = pending
+    if (previous) {
+      await send(previous)
+      if (previous.position_seconds === sample.position_seconds && previous.duration_seconds === sample.duration_seconds) return
+    }
+    await send(mutation(sample))
   }
 }
 
