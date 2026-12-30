@@ -18,14 +18,20 @@ export function personCard(person: Person): Card {
 type Credits = Pick<Awaited<ReturnType<Catalog['item']>>, 'cast' | 'crew' | 'genres'>
 
 function contributors(people: (Credits['cast'][number] & Credits['crew'][number])[]) {
-  const unique = new Map<string, Card>()
+  const unique = new Map<string, { card: Card; roles: Set<string> }>()
   for (const person of people) {
     const id = person.person_id
-    if (!id || unique.has(id)) continue
-    unique.set(id, { kind: 'person', id, title: person.name, poster: person.headshot_url,
-      caption: person.character_name || person.job || '' })
+    if (!id) continue
+    let entry = unique.get(id)
+    if (!entry) {
+      entry = { card: { kind: 'person', id, title: person.name }, roles: new Set() }
+      unique.set(id, entry)
+    }
+    entry.card.poster ||= person.headshot_url
+    const role = person.character_name || person.job
+    if (role) entry.roles.add(role)
   }
-  return Array.from(unique.values())
+  return Array.from(unique.values(), ({ card, roles }) => ({ ...card, caption: Array.from(roles).join(' · ') }))
 }
 
 function chapters(cards: Card[], episodes: boolean) {

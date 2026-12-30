@@ -1,7 +1,27 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { screen, withSession } from './fixtures.mjs'
-import { home, respond, season, show } from './catalog.mjs'
+import { home, movie, respond, season, show } from './catalog.mjs'
+
+await test('one person retains distinct characters and crew jobs in server order', async t => {
+  const page = await screen(t)
+  const person = { person_id: 'p', name: 'Alex Rivera' }
+  await respond(page, 'home', home())
+  await respond(page, 'items/m', movie({
+    cast: [
+      { ...person, character_name: 'Keeper' },
+      { person_id: 'q', name: 'Alex Rivera', character_name: 'Pilot' },
+      { ...person, character_name: 'Narrator' },
+      { ...person, character_name: 'Keeper' },
+    ],
+    crew: ['Writer', 'Director', 'Writer'].map(job => ({ ...person, job })),
+  }))
+  await withSession(page)
+  await page.getByText('Details', { exact: true }).click()
+  await page.locator('[data-row=cast]').waitFor()
+  assert.deepEqual(await page.locator('[data-row=cast] small').allTextContents(), ['Keeper · Narrator', 'Pilot'])
+  assert.deepEqual(await page.locator('[data-row=crew] small').allTextContents(), ['Writer · Director'])
+})
 
 await test('remote arrows reach the full show cast across page boundaries', async t => {
   const page = await screen(t)
