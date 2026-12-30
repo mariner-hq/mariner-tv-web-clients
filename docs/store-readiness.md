@@ -115,6 +115,10 @@ the following preview outputs.
 
 ## Decisions before submission
 
+Use the [TV data guide](privacy.md) to check disclosures against the
+candidate build. The publisher still needs to confirm the public policy
+URL, contact details and any retention terms for services it operates.
+
 - **LG:** Confirm seller ownership of the app ID, update path, accepted
   IPK and manifest settings. Test directional input, Magic Remote pointer,
   Back and exit on the proposed models. The [recorded LG run](platforms.md#physical-tv-results)
