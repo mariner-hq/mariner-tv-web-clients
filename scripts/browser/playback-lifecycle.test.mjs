@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { player } from './playback.mjs'
+import { pausedAt, player } from './playback.mjs'
 
 await test('repeated playback, caption changes and far seeks release every reader and object URL', async t => {
   const { page, log } = await player(t)
@@ -26,7 +26,7 @@ await test('repeated playback, caption changes and far seeks release every reade
     await page.getByRole('button', { name: 'en', exact: true }).click()
     await page.waitForFunction(() => globalThis.document.querySelector('video track')?.track.mode === 'showing')
     await page.getByText('Skip intro').click()
-    await page.getByText('Pause', { exact: true }).click()
+    await pausedAt(page, 60)
     await page.waitForFunction(() => globalThis.document.querySelector('video track')?.track.mode === 'showing')
     assert.deepEqual(await page.evaluate(() => globalThis.playbackUrls()), ['media', 'text/vtt'])
     const stopped = page.waitForResponse(response => response.request().method() === 'DELETE' &&

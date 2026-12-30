@@ -32,10 +32,10 @@ function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, 
     const playing = () => { running = played.current = true }
     const save = () => { if (running) record(current) }
     const tick = () => {
-      if (!running || !video.readyState) return
+      if (!video.readyState) return
       current = video.currentTime + anchor
       update(current)
-      record(current, true)
+      if (running) record(current, true)
     }
     const ended = () => {
       tick()
@@ -71,12 +71,12 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
     const target = clampSeek(seconds, duration - 0.1)
     const time = target - stream.start_seconds
     if (buffered(video, time)) video.currentTime = time
-    else reload(target)
+    else reload(target, video.paused && !video.autoplay)
   }
   // Until this reader plays, the last decoded position may belong to a previous seek.
   const retry = () => { reload(played.current ? position : request.at, !played.current && request.paused) }
   function changeTrack() {
-    if (video && stream && played.current) reload(position, video.paused)
+    if (video?.readyState && stream) reload(position, video.paused)
     else retry()
   }
   const restart = () => {

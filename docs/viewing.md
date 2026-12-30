@@ -55,7 +55,8 @@ to jump. The timeline shows buffered video, chapter names and preview images
 when available. If playback stalls for eight seconds, **Try again** lets you
 restart the stream. If a jump fails before playback resumes, retry returns
 to the requested time. Pressing Pause while the stream loads or leaving
-the app keeps the video paused until you press Play.
+the app keeps the video paused until you press Play. Seeking, selecting
+a chapter or skipping an intro while paused also preserves the pause.
 Press Down from the playback buttons to change speed or choose
 from the stream's available quality levels. Auto lets the player adjust
 quality as bandwidth changes. Back closes an open menu or stops playback.

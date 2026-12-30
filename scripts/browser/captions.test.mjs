@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { player } from './playback.mjs'
+import { pausedAt, player } from './playback.mjs'
 import { respond } from './catalog.mjs'
 
 await test('foreign audio leaves default subtitles off for matching audio', async t => {
@@ -148,7 +148,7 @@ await test('retrying a failed seek retains subtitle selection, appearance and ti
   await page.getByText('Skip intro').click()
   await page.locator('.hud button:focus').filter({ hasText: 'Try again' }).waitFor()
   await page.keyboard.press('Enter')
-  await page.getByText('Pause', { exact: true }).click()
+  await pausedAt(page, 60)
   await page.waitForFunction(() => globalThis.document.querySelector('video track')?.track.cues?.[0]?.startTime === .25)
   assert.equal(downloads, 1)
   await page.getByText('Subtitles: English · SDH').click()

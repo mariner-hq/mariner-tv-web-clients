@@ -1,6 +1,24 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { player } from './playback.mjs'
+import { pausedAt, player } from './playback.mjs'
+
+await test('paused scrubbing across readers and within the buffer waits for Play', async t => {
+  const { page, log } = await player(t)
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).click()
+  for (const key of ['ArrowUp', 'Home', 'ArrowRight', 'Enter']) await page.keyboard.press(key)
+  await pausedAt(page, 1)
+  for (const key of ['ArrowUp', 'ArrowRight', 'Enter']) await page.keyboard.press(key)
+  await pausedAt(page, 2)
+  assert.equal(log.starts.length, 2)
+  await page.locator('video').dispatchEvent('keydown', { keyCode: 417 })
+  await pausedAt(page, 12)
+  await page.locator('video').dispatchEvent('keydown', { keyCode: 412 })
+  await pausedAt(page, 2)
+  await page.keyboard.press('Space')
+  await page.waitForFunction(() => globalThis.document.querySelector('video').currentTime > .2)
+  assert.deepEqual(log.starts.map(entry => entry.start_seconds), [45, 1, 12, 2])
+})
 
 await test('a stalled segment after a seek shows buffering and offers recovery at the seek target', async t => {
   const { page, log } = await player(t)
@@ -15,7 +33,7 @@ await test('a stalled segment after a seek shows buffering and offers recovery a
   const retry = page.getByRole('button', { name: 'Try again' })
   await retry.waitFor({ timeout: 10000 })
   await retry.click()
-  await page.getByText('Pause', { exact: true }).waitFor()
+  await pausedAt(page, 60)
   assert.deepEqual(log.starts.map(entry => entry.start_seconds), [45, 60, 60])
   assert.deepEqual(log.stops, log.starts.slice(0, 2).map(entry => entry.reader))
 })
@@ -46,7 +64,7 @@ await test('retry after a failed far seek keeps the requested position without s
   await page.route(`${item}/hls?*`, route => route.fulfill({ status: 503 }), { times: 1 })
   await page.getByText('Skip intro').click()
   await page.getByRole('button', { name: 'Try again' }).click()
-  await page.getByText('Pause', { exact: true }).waitFor()
+  await pausedAt(page, 60)
   assert.deepEqual(log.starts.map(entry => entry.start_seconds), [45, 60])
   assert.ok(log.saves.every(save => save.position_seconds < 60))
 })

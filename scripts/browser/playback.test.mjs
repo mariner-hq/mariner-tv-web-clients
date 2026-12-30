@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { finish, nextEpisode, player } from './playback.mjs'
+import { finish, nextEpisode, pausedAt, player } from './playback.mjs'
 import { server } from './fixtures.mjs'
 
 await test('without AbortController a late playlist cannot restart playback after Back', async t => {
@@ -155,7 +155,7 @@ await test('pause, skip intro and restart use the full timeline', async t => {
   await page.keyboard.press('Space')
   await page.getByText('Play', { exact: true }).waitFor()
   await page.getByText('Skip intro').click()
-  await page.getByText('Pause', { exact: true }).waitFor()
+  await pausedAt(page, 60)
   assert.deepEqual(log.starts.map(entry => entry.start_seconds), [45, 60])
   await page.keyboard.press('Escape')
   await page.getByText('Start over').click()

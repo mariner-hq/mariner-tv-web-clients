@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { respond } from './catalog.mjs'
-import { player } from './playback.mjs'
+import { pausedAt, player } from './playback.mjs'
 
 async function pauseAtResume(page) {
   await page.keyboard.press('Enter')
@@ -56,7 +56,7 @@ await test('chapter drawer highlights the resumed chapter, restores focus and se
   await page.keyboard.press('ArrowDown')
   assert.match(await drawer.locator('button:focus').innerText(), /Chapter 3/)
   await page.keyboard.press('Enter')
-  await page.getByText('Pause', { exact: true }).waitFor()
+  await pausedAt(page, 90)
   assert.deepEqual(log.starts.map(entry => entry.start_seconds), [45, 90])
   await page.keyboard.press('Escape')
 })
@@ -77,7 +77,7 @@ await test('pending analysis can add Skip credits over a chapter without obscuri
   await page.getByRole('button', { name: 'Chapters' }).waitFor()
   assert.equal(await page.getByRole('button', { name: /^Skip/ }).count(), 0)
   await page.getByRole('button', { name: 'Skip credits' }).click({ timeout: 8000 })
-  await page.getByText('Pause', { exact: true }).waitFor()
+  await pausedAt(page, 83)
   assert.deepEqual(log.starts.map(entry => entry.start_seconds), [45, 83])
   assert.equal(await page.getByRole('button', { name: /^Skip/ }).count(), 0)
   await page.keyboard.press('Escape')

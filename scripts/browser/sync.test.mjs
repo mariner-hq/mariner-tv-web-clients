@@ -103,7 +103,10 @@ await test('one sync launch spans seeks, advances revisions and stops saving on 
     await page.keyboard.press('Space')
   }
   await advance()
+  const replacement = page.waitForRequest('**/session-2/master.m3u8')
   await page.getByRole('button', { name: 'Forward 10 seconds' }).click()
+  await replacement
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
   await page.getByText('Pause', { exact: true }).waitFor()
   await advance()
   await page.getByRole('alert').waitFor()

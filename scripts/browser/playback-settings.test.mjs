@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { server } from './fixtures.mjs'
-import { player } from './playback.mjs'
+import { pausedAt, player } from './playback.mjs'
 
 async function paused(page) {
   await page.keyboard.press('Enter')
@@ -95,7 +95,7 @@ await test('a new playlist drops unavailable quality choices after a far seek', 
   await page.getByRole('button', { name: /^Quality: Auto/ }).click()
   await page.getByText('400 kb/s', { exact: true }).click()
   await page.getByText('Skip intro').click()
-  await page.getByText('Pause', { exact: true }).waitFor()
+  await pausedAt(page, 60)
   await page.getByRole('button', { name: /^Quality: Auto/ }).click()
   const choices = page.getByRole('dialog').locator('[aria-pressed]')
   assert.deepEqual(await choices.allTextContents(), ['Auto', '90p · 200 kb/s'])

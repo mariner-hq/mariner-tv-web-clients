@@ -71,6 +71,22 @@ function Settings({ session, controls, props, video, extras }: ButtonsProps) {
   </div>
 }
 
+function usePlayerFocus({ controls, session, extras, video }: ButtonsProps, waiting: boolean) {
+  const { failed, ended } = session
+  useLayoutEffect(() => {
+    if (ended) return
+    if (controls.hidden) {
+      const target = document.querySelector<HTMLButtonElement>('.quiet .intro') ?? video
+      target?.focus()
+    } else if (controls.focus.current) {
+      controls.focus.current.focus()
+      controls.focus.current = null
+    } else if (document.activeElement === document.body || document.activeElement === video || failed) {
+      document.querySelector<HTMLButtonElement>('.player button')?.focus()
+    }
+  }, [failed, ended, controls.hidden, extras.skip?.target, session.stream, waiting, session.request])
+}
+
 function selectedLanguage(tracks: ReturnType<typeof useAudio>, index?: number) {
   if (index === undefined) return undefined
   // An untagged alternate track must not inherit the primary track's language.
@@ -90,22 +106,13 @@ export function Player(props: Props) {
   const [ready, markReady] = useState<typeof session.request>()
   const waiting = ready !== session.request
   const controls = useControls(video, close, session, waiting)
-  useLayoutEffect(() => {
-    if (ended) return
-    if (controls.hidden) {
-      const target = document.querySelector<HTMLButtonElement>('.quiet .intro') ?? video
-      target?.focus()
-    } else if (controls.focus.current) {
-      controls.focus.current.focus()
-      controls.focus.current = null
-    } else if (document.activeElement === document.body || document.activeElement === video || failed) {
-      document.querySelector<HTMLButtonElement>('.player button')?.focus()
-    }
-  }, [failed, ended, controls.hidden, extras.skip?.target, session.stream, waiting, session.request])
+  const buttons = { session, controls, extras, video, props }
+  usePlayerFocus(buttons, waiting)
   return <main class={`player solo${contrast ? ' contrast' : ''}`} onMouseMove={controls.reveal}>
     <video ref={setVideo} tabIndex={-1} playsInline
       onClick={ended || failed ? undefined : controls.toggle} onWaiting={() => { markReady(undefined) }}
-      onPlaying={() => { markReady(session.request); controls.pause(false) }} onCanPlay={() => { markReady(session.request) }}
+      onPlaying={() => { markReady(session.request); controls.pause(false) }}
+      onCanPlay={event => { markReady(session.request); controls.pause(event.currentTarget.paused) }}
       onPause={() => { controls.pause(true) }} onEnded={() => { controls.pause(true) }} />
     <section class={controls.hidden ? 'hud quiet' : 'hud'} style={bufferStyle(session, video, controls.hidden)}>
       {ended ? <>
@@ -118,11 +125,11 @@ export function Player(props: Props) {
         {!failed && <Timeline api={api} id={selection.id} position={position} duration={session.duration} seek={session.seek}
           chapters={extras.chapters} scrub={controls.scrub} />}
         <div data-row="controls">
-          <Buttons session={session} controls={controls} extras={extras} video={video} props={props} />
+          <Buttons {...buttons} />
           <Retry waiting={waiting} session={session} />
           <Transport icon="stop" label={s.stop} action={close} />
         </div>
-        <Settings session={session} controls={controls} props={props} video={video} extras={extras} />
+        <Settings {...buttons} />
       </>}
     </section>
   </main>

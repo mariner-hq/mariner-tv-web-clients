@@ -64,6 +64,16 @@ export async function nextEpisode(page) {
   } }))
 }
 
+export async function pausedAt(page, position) {
+  await page.waitForFunction(target => {
+    const video = globalThis.document.querySelector('video')
+    const slider = globalThis.document.querySelector('.timeline input')
+    return video?.readyState >= 3 && !video.seeking && slider && Math.abs(slider.valueAsNumber - target) < .1
+  }, position)
+  assert.equal(await page.locator('video').evaluate(video => video.paused), true)
+  await page.getByRole('button', { name: 'Play', exact: true }).waitFor()
+}
+
 export async function finish(t, autoplay, duration = 50, target = 'stay') {
   const fixture = await player(t, duration)
   const { page } = fixture
