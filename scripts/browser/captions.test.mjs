@@ -54,7 +54,8 @@ await test('burnable tracks start a new reader at the current position and Off d
   const start = page.waitForRequest(`${item}/hls?*`)
   await page.getByText('en · Burned in', { exact: true }).click()
   assert.match((await start).url(), /subtitle_track_id=bitmap/)
-  await page.getByText('Pause', { exact: true }).waitFor()
+  await page.waitForFunction(() => globalThis.document.querySelector('video').readyState >= 3)
+  assert.equal(await page.locator('video').evaluate(video => video.paused), true)
   assert.ok(log.starts[1].start_seconds >= 45)
   assert.deepEqual(log.stops, [log.starts[0].reader])
   await page.getByText('Subtitles: en · Burned in').click()
@@ -62,6 +63,9 @@ await test('burnable tracks start a new reader at the current position and Off d
   await page.getByRole('button', { name: 'Off', exact: true }).click()
   assert.doesNotMatch((await stop).url(), /subtitle_track_id/)
   await page.getByText('Subtitles: Off').waitFor()
+  await page.waitForFunction(() => globalThis.document.querySelector('video').readyState >= 3)
+  await page.getByText('Play', { exact: true }).click()
+  await page.getByText('Pause', { exact: true }).waitFor()
 })
 
 async function pausedPlayer(t) {

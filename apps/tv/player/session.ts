@@ -74,7 +74,11 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
     else reload(target)
   }
   // Until this reader plays, the last decoded position may belong to a previous seek.
-  const retry = () => { reload(played.current ? position : request.at) }
+  const retry = () => { reload(played.current ? position : request.at, !played.current && request.paused) }
+  function changeTrack() {
+    if (video && stream && played.current) reload(position, video.paused)
+    else retry()
+  }
   const restart = () => {
     source.launch.replay()
     reload(0)
@@ -82,12 +86,12 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
   function subtitles(track?: string) {
     if (source.bitmap === track) return
     source.burn(track)
-    retry()
+    changeTrack()
   }
   function selectAudio(index?: number) {
     if (source.audio === index) return
     source.select(index)
-    retry()
+    changeTrack()
   }
   return { stream, request, position, duration, warning, failed, ended, seek, retry, restart, quality: source.quality,
     audio: source.audio, selectAudio,

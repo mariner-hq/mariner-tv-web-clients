@@ -25,7 +25,7 @@ function useLaunch(api: Playback, selection: Selection) {
 }
 
 export function useStream(api: Playback, selection: Selection, video: HTMLVideoElement | null) {
-  const [request, start] = useState<{ at?: number }>({})
+  const [request, start] = useState<{ at: number | undefined; paused: boolean }>({ at: undefined, paused: false })
   const [stream, setStream] = useState<Stream>()
   const [failed, fail] = useState(false)
   const [quality, update] = useState<Quality>()
@@ -43,9 +43,9 @@ export function useStream(api: Playback, selection: Selection, video: HTMLVideoE
       setStream(undefined)
     }
   }, [api, selection, video, request, failed, bitmap, audio])
-  function reload(at?: number) {
+  function reload(at?: number, paused = false) {
     fail(false)
-    start(at === undefined ? {} : { at })
+    start({ at, paused })
   }
   return { stream, failed, reload, fail, request, quality, bitmap, burn, launch, audio, select }
 }

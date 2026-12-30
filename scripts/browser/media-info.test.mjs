@@ -50,11 +50,27 @@ await test('alternate audio sends the absolute stream index and survives an unbu
   const switched = page.waitForRequest(/session-2\/master/)
   await page.getByText('2 · es · AC3 · 6 ch').click()
   await switched
+  await page.waitForFunction(() => globalThis.document.querySelector('video').currentTime > 0)
   const sought = page.waitForRequest(/session-3\/master/)
   await page.getByRole('button', { name: 'Forward 10 seconds' }).click()
   await sought
   assert.deepEqual(indexes, [null, '7', '7'])
   assert.ok(log.starts[1].start_seconds >= 45)
+})
+
+await test('switching audio while paused waits for explicit Play', async t => {
+  const { page } = await player(t)
+  await respond(page, 'items/m/technical-info', info(true))
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).click()
+  await page.getByText('Audio: ja').click()
+  const switched = page.waitForRequest(/session-2\/master/)
+  await page.getByText('2 · es · AC3 · 6 ch').click()
+  await switched
+  await page.waitForFunction(() => globalThis.document.querySelector('video').readyState >= 3)
+  assert.equal(await page.locator('video').evaluate(video => video.paused), true)
+  await page.keyboard.press('Space')
+  await page.getByText('Pause', { exact: true }).waitFor()
 })
 
 await test('scrub previews use authenticated local sprites and never follow a manifest URL', async t => {
