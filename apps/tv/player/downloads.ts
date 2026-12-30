@@ -5,15 +5,29 @@ export function cancellation() {
   return typeof AbortController === 'undefined' ? undefined : new AbortController()
 }
 
+// A 404 while the server prepares the playlist does not consume network retries.
+function playlistBackoff() {
+  let retries = 0
+  return (error: unknown) => {
+    if (error instanceof RequestError && error.status === 404) return 350
+    const gateway = error instanceof RequestError && [502, 503, 504].includes(error.status)
+    if ((!gateway && !(error instanceof TypeError)) || retries >= 2) throw error
+    return 350 * 2 ** retries++
+  }
+}
+
 export async function playlist(client: Playback['client'], stream: Stream, active: () => boolean, signal?: AbortSignal) {
   const deadline = Date.now() + 120000
+  const backoff = playlistBackoff()
   while (active()) {
     try {
       const response = await client.asset(stream.session_id, stream.master_playlist_url, signal)
       return await client.timed(response.text())
     } catch (error) {
-      if (!(error instanceof RequestError) || error.status !== 404 || Date.now() >= deadline) throw error
-      await new Promise(resolve => window.setTimeout(resolve, 350))
+      if (!active()) return undefined
+      const delay = backoff(error)
+      if (Date.now() + delay >= deadline) throw error
+      await new Promise(resolve => window.setTimeout(resolve, delay))
     }
   }
   return undefined
