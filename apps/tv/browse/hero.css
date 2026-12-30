@@ -21,6 +21,9 @@
 .contrast .hero::after {
   background: linear-gradient(90deg, black 63%, transparent 84%), linear-gradient(black 19%, transparent 35%, transparent 65%, black 92%);
 }
+@media (forced-colors: active) {
+  .hero .backdrop { visibility: hidden }
+}
 .summary { z-index: 1; position: relative; width: 57%; padding: .55rem 0; word-break: break-word; text-shadow: 0 .08rem .3rem #050a11 }
 .summary p, .summary small, .summary h1, .summary strong, .tile b, .tile small, .browse h2, .eyebrow {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;

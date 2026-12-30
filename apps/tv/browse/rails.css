@@ -34,6 +34,13 @@ progress::-webkit-progress-value { background: var(--accent) }
   background: linear-gradient(transparent 20%, rgba(3,8,16,.72) 61%, #060c15);
   box-shadow: inset 0 0 0 .06rem rgba(255,255,255,.13); border-radius: inherit;
 }
+/* Leave room for both caption lines at the larger TV guide text size. */
+.contrast .wide .tile::after { top: auto; height: 4.25rem; background: black }
+@media (forced-colors: active) {
+  /* System colors suppress both the shadow focus ring and artwork gradients. */
+  main.browse button:focus, main.browse input:focus { outline: .2rem solid Highlight; outline-offset: .1rem }
+  .wide .tile::after { top: auto; height: 4.25rem; background: Canvas }
+}
 .wide .tile b, .wide .tile small {
   -webkit-line-clamp: 1; position: absolute; left: 0; width: 100%; margin: 0; z-index: 1;
   padding: 0 .8rem; color: white; text-shadow: 0 .06rem .32rem black;
