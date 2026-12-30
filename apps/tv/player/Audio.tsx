@@ -10,15 +10,11 @@ export const audioLabel = () => names[document.documentElement.lang] ?? 'Audio'
 
 export function useAudio(api: Playback, id: string) {
   const [tracks, set] = useState<Track[]>([])
-  useEffect(() => {
-    let active = true
-    void technical(api.client, id).then(info => {
-      if (!active || !info.hls_audio_selection) return
-      const valid = info.audio_tracks.every(({ track_index: n }) => n != null && Number.isSafeInteger(n) && n >= 0)
-      if (valid) set(info.audio_tracks)
-    }).catch(() => undefined)
-    return () => { active = false }
-  }, [api, id])
+  useEffect(() => technical(api.client, id, info => {
+    if (!info?.hls_audio_selection) return
+    const valid = info.audio_tracks.every(({ track_index: n }) => n != null && Number.isSafeInteger(n) && n >= 0)
+    if (valid) set(info.audio_tracks)
+  }), [api, id])
   return tracks
 }
 

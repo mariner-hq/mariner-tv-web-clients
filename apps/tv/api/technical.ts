@@ -5,6 +5,7 @@ import type { transport } from './transport.ts'
 const text = v.nullish(v.string())
 const number = v.nullish(v.number())
 const schema = v.object({
+  probe_state: text,
   hls_audio_selection: v.nullish(v.boolean()),
   source_hdr: v.nullish(v.boolean()),
   audio_tracks: v.array(v.object({ track_index: number, language: text, codec: text, channels: number })),
@@ -19,11 +20,33 @@ export type Technical = v.InferOutput<typeof schema>
 type Client = ReturnType<typeof transport>
 const recent = new WeakMap<Client, { id: string; until: number; request: Promise<Technical> }>()
 
-export function technical(client: Client, id: string) {
+function probe(client: Client, id: string) {
   const entry = recent.get(client)
   if (entry?.id === id && Date.now() < entry.until) return entry.request
   const request = client.read(schema, endpoints.technical, { id })
-  recent.set(client, { id, request, until: Date.now() + 15000 })
-  void request.catch(() => { if (recent.get(client)?.request === request) recent.delete(client) })
+  const next = { id, request, until: Infinity }
+  recent.set(client, next)
+  void request.then(info => {
+    next.until = Date.now() + (info.probe_state === 'pending' ? 750 : 15000)
+  }, () => { if (recent.get(client) === next) recent.delete(client) })
   return request
+}
+
+// The first read may queue a probe. Share each read across audio and captions,
+// and stop scheduling retries as soon as the requesting screen closes.
+export function technical(client: Client, id: string, receive: (info?: Technical) => void) {
+  let active = true
+  let timer: number | undefined
+  let delay = 1000
+  function load() {
+    void probe(client, id).then(info => {
+      if (!active) return
+      if (info.probe_state === 'pending' && delay <= 4000) {
+        timer = window.setTimeout(load, delay)
+        delay *= 2
+      } else receive(info)
+    }, () => { if (active) receive() })
+  }
+  load()
+  return () => { active = false; window.clearTimeout(timer) }
 }

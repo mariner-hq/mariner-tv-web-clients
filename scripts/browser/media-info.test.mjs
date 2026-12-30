@@ -37,6 +37,71 @@ await test('media details load on demand, Back restores focus and older servers 
   assert.equal(await page.getByText(/^Audio:/).count(), 0)
 })
 
+await test('a pending probe resolves audio and foreign-language captions without restarting playback', async t => {
+  const { page, item, log } = await player(t)
+  await respond(page, 'me/preferences', { preferences: [
+    { key: 'subtitles.default_mode', value: 'foreign_audio' },
+    { key: 'subtitles.preferred_language', value: 'en' },
+  ] })
+  let probes = 0
+  await page.route(`${item}/technical-info`, route => route.fulfill({ json: ++probes === 1
+    ? { probe_state: 'pending', audio_tracks: [] }
+    : { ...info(true), probe_state: 'ok' } }))
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).click()
+  await page.getByText('Audio: ja').waitFor()
+  await page.getByText('Subtitles: en').waitFor()
+  assert.equal(probes, 2)
+  assert.equal(log.starts.length, 1)
+  assert.ok(await page.locator('video').evaluate(video => video.paused))
+})
+
+await test('media details distinguish pending and failed probes and never show private diagnostics', async t => {
+  const { page, item } = await player(t)
+  await respond(page, 'items/m', movie())
+  let probes = 0
+  await page.route(`${item}/technical-info`, route => route.fulfill({ json: {
+    probe_state: ++probes === 1 ? 'pending' : 'failed', audio_tracks: [], probe_error: '/private/movie.mkv',
+  } }))
+  await page.getByText('Details', { exact: true }).click()
+  await page.locator('[data-key=info]').click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByText(/Loading/).waitFor()
+  await dialog.getByText(/unavailable/i).waitFor()
+  assert.ok(!(await dialog.innerText()).includes('/private'))
+  assert.equal(probes, 2)
+})
+
+await test('closing media details cancels pending probe retries and a persistent probe stays bounded', async t => {
+  const { page, item } = await player(t)
+  await respond(page, 'items/m', movie())
+  let probes = 0
+  await page.route(`${item}/technical-info`, route => {
+    probes++
+    return route.fulfill({ json: { probe_state: 'pending', audio_tracks: [] } })
+  })
+  await page.getByText('Details', { exact: true }).click()
+  await page.clock.install()
+  const open = async () => {
+    const response = page.waitForResponse(`${item}/technical-info`)
+    await page.locator('[data-key=info]').click()
+    await (await response).finished()
+  }
+  await open()
+  await page.keyboard.press('Escape')
+  await page.clock.fastForward(10000)
+  await open()
+  assert.equal(probes, 2)
+  for (const delay of [1100, 2100, 4100]) {
+    const response = page.waitForResponse(`${item}/technical-info`)
+    await page.clock.fastForward(delay)
+    await (await response).finished()
+  }
+  await page.getByRole('dialog').getByText('Unavailable').waitFor()
+  await page.clock.fastForward(20000)
+  assert.equal(probes, 5)
+})
+
 await test('alternate audio sends the absolute stream index and survives an unbuffered seek', async t => {
   const { page, item, log } = await player(t)
   await respond(page, 'items/m/technical-info', info(true))

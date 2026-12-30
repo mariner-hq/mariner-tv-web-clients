@@ -1,6 +1,5 @@
 import * as v from 'valibot'
 import { endpoints } from './endpoints.ts'
-import { technical } from './technical.ts'
 import type { transport } from './transport.ts'
 
 const label = v.exactOptional(v.nullable(v.string()))
@@ -15,10 +14,6 @@ type Client = ReturnType<typeof transport>
 export async function captionTracks(client: Client, id: string) {
   const tracks = await client.read(schema, endpoints.tracks, { id })
   return tracks.filter(track => track.servable || track.burnable)
-}
-
-export async function primaryAudio(client: Client, id: string) {
-  return (await technical(client, id)).audio_tracks[0]?.language
 }
 
 export async function captionBlob(client: Client, id: string, trackId: string) {

@@ -26,10 +26,10 @@ interface Props { viewer: Viewer; id: string }
 
 export function MediaInfo({ viewer, id }: Props) {
   const [text, set] = useState(s.loading)
-  useLayoutEffect(() => {
-    let active = true
-    void technical(viewer.media.client, id).then(describe).catch(() => s.failed).then(result => { if (active) set(result) })
-    return () => { active = false }
-  }, [viewer, id])
+  useLayoutEffect(() => technical(viewer.media.client, id, info => {
+    if (!info) set(s.failed)
+    else if (info.probe_state === 'pending' || info.probe_state === 'failed') set(s.unavailable)
+    else set(describe(info))
+  }), [viewer, id])
   return <span role="status">{text.split('\n').map(line => <span class="source-line">{line}</span>)}</span>
 }

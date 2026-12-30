@@ -62,6 +62,7 @@ function features() {
   const summary = object({ container: label, video_codec: label, video_profile: label, video_frame_rate: number,
     resolution_width: integer, resolution_height: integer, dolby_vision_profile: integer })
   const technical = object({
+    probe_state: { type: 'string', enum: ['pending', 'ok', 'failed'] },
     source_hdr: bool, audio_tracks: { type: 'array', items: track }, summary: { oneOf: [{ type: 'null' }, summary] },
     subtitle_tracks: { type: 'array', items: object({ language: label, format: text }) },
   })

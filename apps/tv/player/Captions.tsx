@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from 'preact/hooks'
-import { captionBlob, captionTracks, primaryAudio } from '../api/captions.ts'
+import { captionBlob, captionTracks } from '../api/captions.ts'
+import { technical } from '../api/technical.ts'
 import { preferred, type Defaults } from '../../../packages/captions/index.ts'
 import type { transport } from '../api/transport.ts'
 import { strings as s } from '../strings.ts'
@@ -77,13 +78,11 @@ function useDefault({ client, id, defaults, language }: Props, tracks?: Tracks |
   const [index, set] = useState(-1)
   useLayoutEffect(() => {
     if (!defaults || !tracks?.length) return
-    let active = true
     if (defaults.mode === 'foreign_audio' && defaults.language && language === undefined) {
-      void primaryAudio(client, id).catch(() => undefined).then(audio => {
-        if (active) set(preferred(tracks, defaults, audio))
-      })
-    } else set(preferred(tracks, defaults, language))
-    return () => { active = false }
+      return technical(client, id, info => { set(preferred(tracks, defaults, info?.audio_tracks[0]?.language)) })
+    }
+    set(preferred(tracks, defaults, language))
+    return undefined
   }, [client, id, tracks, defaults, language])
   return index
 }

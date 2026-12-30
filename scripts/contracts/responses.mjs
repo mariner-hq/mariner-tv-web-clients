@@ -55,6 +55,7 @@ const snapshot = {
 function technical(audio) {
   return {
     ...audio && { hls_audio_selection: optional(nullable(bool)) },
+    probe_state: optional(choices('pending', 'ok', 'failed')),
     source_hdr: optional(nullable(bool)),
     audio_tracks: [{ track_index: audio ? 'integer' : numeric, language: label, codec: label, channels: numeric }],
     subtitle_tracks: optional(nullable([{ language: label, format: label }])),
