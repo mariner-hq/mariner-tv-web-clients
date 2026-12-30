@@ -9,6 +9,7 @@ interface Props {
   client: ReturnType<typeof transport>
   id: string
   video: HTMLVideoElement
+  unavailable?: boolean
   anchor: number
   pin: (open: boolean) => void
   defaults: Defaults | undefined
@@ -34,7 +35,7 @@ function show(track: TextTrack, anchor: number) {
   track.mode = 'showing'
 }
 
-function useCaption({ client, id, video, anchor }: Props, attempt: number, delay: number, selected?: Tracks[number]) {
+function useCaption({ client, id, video, anchor, unavailable }: Props, attempt: number, delay: number, selected?: Tracks[number]) {
   const [source, setSource] = useState<{ track: Tracks[number]; blob: Blob }>()
   const [failed, setFailed] = useState(false)
   useLayoutEffect(() => {
@@ -49,7 +50,7 @@ function useCaption({ client, id, video, anchor }: Props, attempt: number, delay
   }, [client, id, selected, attempt])
 
   useLayoutEffect(() => {
-    if (!source || source.track !== selected || failed) return
+    if (!source || source.track !== selected || failed || unavailable) return
     const element = document.createElement('track')
     const url = URL.createObjectURL(source.blob)
     element.kind = 'subtitles'
@@ -66,7 +67,7 @@ function useCaption({ client, id, video, anchor }: Props, attempt: number, delay
       element.remove()
       URL.revokeObjectURL(url)
     }
-  }, [video, anchor, delay, source, selected, failed])
+  }, [video, anchor, delay, source, selected, failed, unavailable])
   return failed
 }
 
@@ -100,19 +101,23 @@ function useTracks({ client, id, burn }: Props) {
   return { tracks, retry: () => { retry(attempt + 1) } }
 }
 
-export function Captions(props: Props) {
-  const { tracks, retry } = useTracks(props)
+function useSelection(props: Props, tracks?: Tracks | null) {
   const [manual, select] = useState<number>()
-  const [reload, refresh] = useState(0)
-  const [delay, adjust] = useState(0)
   const automatic = useDefault(props, tracks)
   const index = props.bitmap && tracks ? tracks.findIndex(track => track.id === props.bitmap) : manual ?? automatic
-  const selected = tracks?.[index]
+  return { index, select, selected: tracks?.[index] }
+}
+
+export function Captions(props: Props) {
+  const { tracks, retry } = useTracks(props)
+  const { index, select, selected } = useSelection(props, tracks)
+  const [reload, refresh] = useState(0)
+  const [delay, adjust] = useState(0)
   const failed = useCaption(props, reload, delay, selected?.servable ? selected : undefined)
-  if (tracks === null) return <button onClick={retry}>{s.captionFailed} {s.retry}</button>
+  if (tracks === null && !props.unavailable) return <button onClick={retry}>{s.captionFailed} {s.retry}</button>
   if (!tracks?.length) return null
   return <CaptionPicker tracks={tracks} video={props.video} pin={props.pin} index={index} failed={failed}
-    delay={delay} adjust={adjust}
+    delay={delay} adjust={adjust} unavailable={!!props.unavailable}
     select={next => {
       if (failed && next === index) refresh(reload + 1)
       const track = tracks[next]

@@ -53,16 +53,21 @@ function Buttons({ session, controls, extras, props }: ButtonsProps) {
 
 function Settings({ session, controls, props, video, extras }: ButtonsProps) {
   const tracks = useAudio(props.api, props.selection.id)
-  if (!video || session.failed) return null
-  return <div data-row="settings">
-    <SpeedPicker video={video} pin={controls.pin} />
-    {!!session.quality?.levels.length && <QualityPicker quality={session.quality} pin={controls.pin} />}
-    <Captions client={props.api.client} id={props.selection.id} video={video} pin={controls.pin}
+  if (!video) return null
+  const available = !session.failed
+  return <div data-row={available ? 'settings' : undefined}>
+    {available && <>
+      <SpeedPicker video={video} pin={controls.pin} />
+      {!!session.quality?.levels.length && <QualityPicker quality={session.quality} pin={controls.pin} />}
+    </>}
+    <Captions client={props.api.client} id={props.selection.id} video={video} pin={controls.pin} unavailable={session.failed}
       language={tracks.find(track => track.track_index === session.audio)?.language}
       defaults={extras.settings?.captions} bitmap={session.bitmap} burn={session.subtitles}
-      anchor={session.stream?.start_seconds ?? 0} />
-    <Chapters chapters={extras.chapters} position={session.position} seek={session.seek} pin={controls.pin} />
-    <Audio tracks={tracks} session={session} pin={controls.pin} />
+      anchor={session.anchor} />
+    {available && <>
+      <Chapters chapters={extras.chapters} position={session.position} seek={session.seek} pin={controls.pin} />
+      <Audio tracks={tracks} session={session} pin={controls.pin} />
+    </>}
   </div>
 }
 

@@ -10,6 +10,7 @@ interface Props {
   tracks: Tracks
   index: number
   failed: boolean
+  unavailable: boolean
   video: HTMLVideoElement
   pin: (open: boolean) => void
   select: (index: number) => void
@@ -86,6 +87,7 @@ function Choices({ tracks, index, failed, select }: Props) {
 export function CaptionPicker(props: Props) {
   const { tracks, index, failed, pin, video } = props
   const appearance = useAppearance(video)
+  if (props.unavailable) return null
   const selected = tracks[index]
   const name = failed ? s.captionFailed : `${s.captions}: ${selected ? label(selected) : s.off}`
   return <Drawer title={s.captions} label={name} pin={pin} icon="captions">

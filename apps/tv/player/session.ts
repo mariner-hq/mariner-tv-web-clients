@@ -94,6 +94,6 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
     changeTrack()
   }
   return { stream, request, position, duration, warning, failed, ended, seek, retry, restart, quality: source.quality,
-    audio: source.audio, selectAudio,
+    audio: source.audio, selectAudio, anchor: stream?.start_seconds ?? 0,
     bitmap: source.bitmap, subtitles }
 }

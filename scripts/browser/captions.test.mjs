@@ -132,6 +132,31 @@ await test('subtitle timing adjusts the original cue without another stream or s
   assert.deepEqual(requests.filter(url => /\/hls\?|\/subtitles\//.test(url)), [`${item}/subtitles/cc`])
 })
 
+await test('retrying a failed seek retains subtitle selection, appearance and timing', async t => {
+  const { page, picker, item } = await pausedPlayer(t)
+  let downloads = 0
+  await page.route(`${item}/subtitles/cc`, route => {
+    downloads++
+    return route.fulfill({ contentType: 'text/vtt', body: 'WEBVTT\n\n00:01:00.000 --> 00:01:04.000\nHello\n' })
+  })
+  await picker.getByText('Large').click()
+  await picker.getByText('Yellow').click()
+  await picker.getByText('+0.25').click()
+  await picker.getByText('English · SDH').click()
+  await page.waitForFunction(() => globalThis.document.querySelector('video track')?.track.mode === 'showing')
+  await page.route(`${item}/hls?*`, route => route.fulfill({ status: 503 }), { times: 1 })
+  await page.getByText('Skip intro').click()
+  await page.locator('.hud button:focus').filter({ hasText: 'Try again' }).waitFor()
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).click()
+  await page.waitForFunction(() => globalThis.document.querySelector('video track')?.track.cues?.[0]?.startTime === .25)
+  assert.equal(downloads, 1)
+  await page.getByText('Subtitles: English · SDH').click()
+  await picker.getByRole('button', { name: 'Large', pressed: true }).waitFor()
+  await picker.getByRole('button', { name: 'Yellow', pressed: true }).waitFor()
+  assert.equal(await picker.locator('output').textContent(), '0.25')
+})
+
 await test('a failed subtitle can be retried without restarting playback', async t => {
   const { page, picker, item } = await pausedPlayer(t)
   await page.route(`${item}/subtitles/es`, route => route.fulfill({
