@@ -13,6 +13,7 @@ import { feedback } from './feedback.ts'
 
 interface Props extends Sources {
   media: SharedMedia
+  leaving: (request: Promise<Response>) => void
   viewer: string
   item: Card | undefined
   close: () => void
@@ -46,7 +47,7 @@ export function Party(props: Props) {
   const [failed, fail] = useState('')
   const joining = useRef<Promise<Room>>()
   const seat = useRef<string>()
-  function leave(id: string) { void api.leave(id).catch(() => undefined) }
+  function leave(id: string) { props.leaving(api.leave(id)) }
   useLayoutEffect(() => () => {
     joining.current = undefined
     if (seat.current) leave(seat.current)

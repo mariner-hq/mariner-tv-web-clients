@@ -1,6 +1,30 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { hold, join, root, setup, timeline } from './party.mjs'
+import { home, movie } from './catalog.mjs'
+import { server } from './fixtures.mjs'
+
+await test('Home reads Continue Watching after the server saves the departing seat', async t => {
+  const { page, detail, log } = await setup(t)
+  detail.state = 'live'
+  detail.transport = timeline(false, 42)
+  await page.locator('#watch-party').click()
+  await page.getByRole('button', { name: /Join .*Alex/ }).click()
+  await page.waitForFunction(() => globalThis.document.querySelector('video')?.readyState >= 2)
+  const pending = await hold(page, `${root}/group/leave`)
+  let saved = false
+  await page.route(`${server}/api/v1/home`, route => route.fulfill({ json: home({
+    continue_watching: [movie({ position_seconds: saved ? 42 : 12, duration_seconds: 120 })],
+  }) }))
+  await page.keyboard.press('Escape')
+  const leave = await pending()
+  await page.locator('article[data-page=home]').waitFor()
+  saved = true
+  await leave.fulfill({ status: 204 })
+  const progress = page.locator('[data-row=continue] progress')
+  assert.equal(await progress.evaluate(node => node.value), 42 / 120)
+  assert.deepEqual(log, { starts: [], stops: [], saves: [] })
+})
 
 await test('playing video catches up after a clock gap without another room event', async t => {
   const { page, detail } = await setup(t)

@@ -121,5 +121,9 @@ export function progress(client: Client, viewer: string) {
     pending = result.catch(() => undefined)
     return result
   }
-  return { saved: () => pending, state: stateFor, launch, save, sync: () => !!version }
+  // The server checkpoints a participant before acknowledging Leave.
+  function leaving(request: Promise<Response>) {
+    pending = Promise.all([pending, request.catch(() => undefined)]).then(() => undefined)
+  }
+  return { saved: () => pending, leaving, state: stateFor, launch, save, sync: () => !!version }
 }

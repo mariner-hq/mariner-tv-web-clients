@@ -35,7 +35,9 @@ compared with bundling these modules twice. Opening only one mode costs one
 extra local script read and about 2 KiB more JavaScript overall.
 
 The viewer creates one preferences client and one progress queue. Rooms
-receive the transport and preferences only. The solo screen creates its
+receive the transport and preferences and report pending Leave requests.
+The server saves the departing viewer’s position during Leave. Home and
+solo resume reads wait for that request to settle. The solo screen creates its
 reader controls on demand and uses the viewer’s queue, so returning Home
 can still wait for the final save. The architecture check rejects runtime
 imports of solo playback and progress from room code.
