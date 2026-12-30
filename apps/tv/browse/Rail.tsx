@@ -42,8 +42,8 @@ function crossPage(event: KeyboardEvent) {
 
 export function Rail({ row, nav, preview }: Props) {
   // A refresh can move the selected card across the twelve-card window.
-  const [page, setPage] = useState<{ row: Row; offset: number }>()
-  const first = page?.row === row ? page.offset : start(row, nav)
+  const [page, setPage] = useState<{ cards: Card[]; offset: number }>()
+  const first = page?.cards === row.cards ? page.offset : start(row, nav)
   const rail = useRef<HTMLDivElement>(null)
   const moving = useRef(0)
   useLayoutEffect(() => {
@@ -54,7 +54,7 @@ export function Rail({ row, nav, preview }: Props) {
   }, [first])
   const move = (delta: number) => {
     moving.current = delta
-    setPage({ row, offset: first + delta })
+    setPage({ cards: row.cards, offset: first + delta })
   }
   const cast = row.id === 'cast' && row.cards.length > limit
   return <section class="shelf">

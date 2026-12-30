@@ -56,6 +56,25 @@ await test('movie details show ranked recommendations without a genre and preser
   assert.deepEqual(await row.locator('b').allTextContents(), ['Second', 'First'])
 })
 
+await test('opening a profile leaves the current page of related movies in place', async t => {
+  const page = await screen(t)
+  await respond(page, 'home', home())
+  await respond(page, 'items/m', movie())
+  await respond(page, 'items/m/related', listing(Array.from({ length: 15 }, (_, i) => ({
+    kind: 'movie', item: movie({ id: `m${i}`, title: `Film ${i}` }),
+  }))))
+  await withSession(page)
+  await page.getByText('Details', { exact: true }).click()
+  const row = page.locator('[data-row=related]')
+  await row.getByText('Next page').click()
+  await row.getByText('Film 12').waitFor()
+  await page.locator('#viewer').click()
+  await page.getByText('Sign out').waitFor()
+  await page.keyboard.press('Escape')
+  await page.locator('#viewer:focus').waitFor()
+  assert.deepEqual(await row.locator('b').allTextContents(), ['Film 12', 'Film 13', 'Film 14'])
+})
+
 await test('a slow genre fallback leaves Play available and related titles exclude the current movie', async t => {
   const page = await screen(t)
   await respond(page, 'home', home())
