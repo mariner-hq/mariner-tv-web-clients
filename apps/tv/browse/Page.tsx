@@ -22,7 +22,11 @@ function usePage(viewer: Viewer, nav: Navigation) {
   const [view, setView] = useState(() => viewer.pages.get(route))
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(!view || route.destination.kind === 'home')
-  const refresh = () => { setFailed(false); setLoading(true) }
+  const refresh = () => {
+    if (view?.seasons) viewer.catalog.forgetSuggestions()
+    setFailed(false)
+    setLoading(true)
+  }
   const wake = useWake(route.destination.kind === 'home', viewer, refresh)
   useLayoutEffect(() => {
     if (!loading) return

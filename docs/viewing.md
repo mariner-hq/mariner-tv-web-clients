@@ -28,7 +28,8 @@ row to preview a title. Press Up to reach its playback controls. Back from
 a Home row returns to the navigation bar. When you return to Home after
 the app was in the background, the rows refresh to reflect recent viewing
 on other devices. Returning to a movie or episode’s details also refreshes
-its resume point and watched status.
+its resume point and watched status. Series and season pages check which
+episode to play next on return or when you select **Refresh**.
 
 Open a library directly from Home to search
 within it. Page Up and Page Down move between result pages on keyboards.

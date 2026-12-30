@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { home, movie, respond } from './catalog.mjs'
+import { episode, home, movie, respond, season, show } from './catalog.mjs'
 import { screen, server, withSession } from './fixtures.mjs'
 
 async function wake(page) {
@@ -16,6 +16,33 @@ async function wake(page) {
     host.dispatchEvent(new host.Event('pageshow'))
   })
 }
+
+await test('series refresh and wake replace a cached episode suggestion without losing focus', async t => {
+  const page = await screen(t)
+  let title = 'Harbor dawn'
+  let feeds = 0
+  await page.route(`${server}/api/v1/home`, route => {
+    feeds++
+    return route.fulfill({ json: home({
+      featured: [{ kind: 'tv', show: show() }],
+      up_next: [{ ...episode(), season_id: 's1', title, id: `e${feeds}` }],
+    }) })
+  })
+  await respond(page, 'shows/tv', { show: show(), seasons: [season()] })
+  await withSession(page)
+  await page.getByText('Harbour', { exact: true }).click()
+  const action = page.locator('[data-key=episode]')
+  await action.filter({ hasText: title }).waitFor()
+  assert.equal(feeds, 1)
+  title = 'Across the bay'
+  await page.getByText('Refresh', { exact: true }).click()
+  await action.filter({ hasText: title }).waitFor()
+  await action.focus()
+  title = 'The lighthouse'
+  await wake(page)
+  await action.filter({ hasText: title }).and(page.locator(':focus')).waitFor()
+  assert.equal(feeds, 3)
+})
 
 await test('waking on Details refreshes only progress and restores Play when Start over disappears', async t => {
   const page = await screen(t)

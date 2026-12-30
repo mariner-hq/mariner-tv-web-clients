@@ -13,6 +13,7 @@ export function useWake(enabled: boolean, viewer: Viewer, refresh?: () => void) 
       else if (away) {
         away = false
         viewer.pages.invalidate()
+        viewer.catalog.forgetSuggestions()
         update(value => value + 1)
         refresh?.()
       }

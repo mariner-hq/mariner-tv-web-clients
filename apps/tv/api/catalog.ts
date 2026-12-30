@@ -71,6 +71,7 @@ export function catalog({ read, request, revision }: ReturnType<typeof transport
   return {
     home: () => feed(),
     suggestions: () => feed(true),
+    forgetSuggestions: () => { recent = undefined },
     libraries: () => read(v.array(library), api.libraries),
     genres: () => read(v.array(v.object({ ...group, image_url: optional })), api.genres),
     people: (offset: number, options?: PeopleOptions) =>
