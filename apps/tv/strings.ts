@@ -32,7 +32,7 @@ const en = {
   recent: 'Recently added', season: 'Season', episode: 'Episode', untitled: 'Untitled',
   add: 'Add to favorites', remove: 'Remove from favorites', earlier: 'Previous page', later: 'Next page',
   unavailable: 'Unavailable', refresh: 'Refresh', updateFailed: 'Could not update favorites. Try again.',
-  minutes: 'min left', failed: 'Could not load this page.', find: 'Search by title',
+  minuteUnit: 'min', minutes: 'min left', failed: 'Could not load this page.', find: 'Search by title',
   tagline: 'Your media. Your server. Your rules, forever.',
   signIn: 'Sign in', signOut: 'Sign out', address: 'Server address',
   username: 'Username', password: 'Password', remember: 'Stay signed in on this TV',

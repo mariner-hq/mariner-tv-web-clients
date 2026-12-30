@@ -55,7 +55,7 @@ function related(data: Credits): Row[] {
 
 function metadata(data: Details | Show, runtime: number | null | undefined, credits: Credits) {
   const rating = data.mariner_score == null ? '' : `${String(Math.round(data.mariner_score))}/100`
-  const minutes = runtime ? `${String(runtime)} min` : ''
+  const minutes = runtime ? `${String(runtime)} ${s.minuteUnit}` : ''
   const facts = [data.content_rating, minutes, rating, data.original_language?.toUpperCase()]
     .filter((value): value is string => !!value)
   return { facts, credits: credits.genres.map(genre => genre.name).join(' · ') }

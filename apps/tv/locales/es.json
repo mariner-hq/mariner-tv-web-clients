@@ -88,6 +88,7 @@
     "unavailable": "No disponible",
     "refresh": "Actualizar",
     "updateFailed": "No se pudieron actualizar los favoritos.",
+    "minuteUnit": "min",
     "minutes": "min restantes",
     "failed": "No se pudo cargar esta página.",
     "find": "Buscar por título",
