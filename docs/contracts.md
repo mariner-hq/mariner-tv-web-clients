@@ -11,7 +11,9 @@ MARINER_SPEC=/path/to/current.json node scripts/contracts.mjs
 MARINER_CONTRACT=baseline MARINER_SPEC=/path/to/older.json node scripts/contracts.mjs
 ```
 
-The default (`full`) requires every TV operation and both feature groups.
+Both modes check ranked related series when the server declares the route.
+The TV uses genre matches when an older server returns 404.
+The default (`full`) requires every other TV operation and both feature groups.
 Use `baseline` only for older releases. It permits each group to be absent
 independently:
 

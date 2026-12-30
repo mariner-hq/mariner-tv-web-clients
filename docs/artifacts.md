@@ -43,5 +43,5 @@ are distributed under MIT; hls.js uses Apache 2.0. Their notices are in
 `preact-license.txt`, `valibot-license.txt`, `qr-license.txt` and
 `hls-license.txt`. Inter's SIL Open Font License is in `fonts/Inter-OFL.txt`.
 `hls-notices.txt` includes EventEmitter3, url-toolkit and the SVTA Common
-Media Library. Review the light bundle's source map and upstream notices
+Media Library. Review the full bundle's source map and upstream notices
 when upgrading hls.js.
