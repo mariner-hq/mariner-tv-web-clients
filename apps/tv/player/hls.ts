@@ -1,4 +1,5 @@
 import type Hls from 'hls.js'
+import { reachedEnd } from '../../../packages/playback/index.ts'
 import type { LoaderCallbacks, LoaderConfiguration, LoaderContext, LoaderStats } from 'hls.js'
 import type { Playback, SharedMedia, Stream } from '../api/playback.ts'
 import { RequestError } from '../api/transport.ts'
@@ -140,7 +141,16 @@ function decode(api: SharedMedia, video: HTMLVideoElement, prepare: (active: () 
 
 // Only the party service owns this session and its watch history.
 export function attachParty(api: SharedMedia, video: HTMLVideoElement, stream: Stream, offset: number, failed: () => void) {
-  return decode(api, video, () => Promise.resolve(stream), () => undefined, failed, undefined, offset)
+  const stop = decode(api, video, () => Promise.resolve(stream), () => undefined, failed, undefined, offset)
+  const ended = () => {
+    const { start_seconds, duration_seconds } = stream
+    if (video.ended && duration_seconds > 0 && !reachedEnd(start_seconds + video.currentTime, duration_seconds)) failed()
+  }
+  video.addEventListener('ended', ended)
+  return () => {
+    video.removeEventListener('ended', ended)
+    stop()
+  }
 }
 
 export function attach(api: Playback, video: HTMLVideoElement, id: string, position: Promise<number>,

@@ -9,6 +9,11 @@ export function clampSeek(seconds: number, duration: number): number {
   return Math.max(0, Math.min(seconds, duration))
 }
 
+// Allow timestamp rounding at the end of a playlist, including short clips.
+export function reachedEnd(position: number, duration: number) {
+  return duration > 0 && duration - position <= Math.min(1, duration * 0.02)
+}
+
 export function resumePoint(state: PlaybackState | undefined): number {
   if (!state || state.completed || state.position_seconds >= state.duration_seconds) return 0
   return clampSeek(state.position_seconds, state.duration_seconds)

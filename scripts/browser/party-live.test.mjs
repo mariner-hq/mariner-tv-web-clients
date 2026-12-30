@@ -2,6 +2,30 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { hold, join, root, setup, timeline } from './party.mjs'
 
+for (const duration of [45, 120]) {
+  await test(`room playlist ends at 45s of ${duration}s: only an early end needs local recovery`, async t => {
+    const { page, detail, log } = await setup(t)
+    detail.state = 'live'
+    detail.duration_seconds = duration
+    detail.transport = timeline(true, 44)
+    const commands = []
+    page.on('request', request => {
+      if (request.url().endsWith('/control')) commands.push(request.postDataJSON())
+    })
+    await join(page)
+    await page.waitForFunction(() => globalThis.document.querySelector('video')?.ended)
+    const retry = page.getByRole('button', { name: 'Try again' })
+    if (duration === 120) {
+      await retry.and(page.locator(':focus')).waitFor()
+      const replacement = page.waitForRequest('**/shared/master.m3u8')
+      await page.keyboard.press('Enter')
+      await replacement
+    } else assert.equal(await retry.count(), 0)
+    assert.deepEqual(commands, [])
+    assert.deepEqual(log, { starts: [], stops: [], saves: [] })
+  })
+}
+
 async function live(t, playing = true) {
   const { page, detail } = await setup(t)
   detail.state = 'live'

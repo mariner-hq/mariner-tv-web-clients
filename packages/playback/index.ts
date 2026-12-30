@@ -1,1 +1,1 @@
-export { clampSeek, clock, resumePoint } from './timeline.ts'
+export { clampSeek, clock, reachedEnd, resumePoint } from './timeline.ts'

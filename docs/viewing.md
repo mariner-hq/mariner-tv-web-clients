@@ -120,8 +120,9 @@ Ask friends on the same server to open **Watch Together** and select
 while visible. The lobby shows who’s connected. Each viewer selects **Ready**.
 Once at least two viewers are present and everyone is ready, select **Start**.
 Play, pause and seeking affect the group. Text subtitles are local to your TV.
-If the video keeps buffering for eight seconds, **Try again** reconnects
-your TV to the shared stream without pausing or seeking for anyone else.
+If the video ends early or keeps buffering for eight seconds, **Try again**
+reconnects your TV to the shared stream without pausing or seeking for
+anyone else.
 Open **Chat** during playback to send a message or reaction. Back closes
 chat and keeps an unsent draft. When controls are hidden, press an arrow
 to reveal them or Select to pause. Press Back from the controls to leave.

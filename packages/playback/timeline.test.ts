@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { playbackState } from '../testing/playback.ts'
-import { clampSeek, clock, resumePoint } from './index.ts'
+import { clampSeek, clock, reachedEnd, resumePoint } from './index.ts'
+
+await test('playlist rounding allows up to two percent of a title capped at one second', () => {
+  assert.equal(reachedEnd(45, 0), false)
+  assert.equal(reachedEnd(45, 120), false)
+  assert.equal(reachedEnd(119, 120), true)
+  assert.equal(reachedEnd(118.99, 120), false)
+  assert.equal(reachedEnd(9.75, 10), false)
+  assert.equal(reachedEnd(9.9, 10), true)
+})
 
 await test('only unfinished, in-range positions resume', () => {
   assert.equal(resumePoint(playbackState({ position_seconds: 30.75 })), 30.75)

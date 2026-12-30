@@ -51,7 +51,7 @@ export function useStream({ media, timeline, room, offline }: {
       session_id: session.session_id, start_seconds: anchor, duration_seconds: room.duration_seconds,
       master_playlist_url: `/api/v1/hls/${session.session_id}/master.m3u8`,
     }, Math.max(0, position() - anchor), () => { fail(true) })
-  }, [media, video, session?.session_id, anchor, attempt, offline])
+  }, [media, video, session?.session_id, anchor, attempt, offline, room.duration_seconds])
   useLayoutEffect(() => {
     if (!video) return
     let active = true
