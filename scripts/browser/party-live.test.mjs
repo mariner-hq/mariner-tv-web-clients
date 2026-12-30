@@ -10,8 +10,39 @@ async function live(t, playing = true) {
   await page.clock.install()
   await join(page)
   await page.waitForFunction(() => globalThis.document.querySelector('video')?.readyState >= 2)
+  await page.getByText('Buffering…').waitFor({ state: 'hidden' })
   return page
 }
+
+await test('a stalled group stream can retry locally without moving the group or replacing its reader', async t => {
+  const { page, detail, log } = await setup(t)
+  detail.state = 'live'
+  detail.transport = timeline(false, 42)
+  await page.clock.install()
+  const stalled = await hold(page, '**/shared/low/clip.ts')
+  const controls = []
+  page.on('request', request => {
+    if (request.url().endsWith('/control')) controls.push(request.postDataJSON())
+  })
+  await join(page)
+  await stalled()
+  const feedback = page.getByText('Buffering…')
+  await feedback.waitFor()
+  const retry = page.getByRole('button', { name: 'Try again' })
+  assert.equal(await retry.count(), 0)
+  await page.clock.fastForward(8100)
+  const replacement = page.waitForRequest('**/shared/master.m3u8')
+  await retry.click()
+  await replacement
+  await feedback.waitFor({ state: 'hidden' })
+  await page.getByRole('button', { name: 'Play', exact: true }).and(page.locator(':focus')).waitFor()
+  await page.waitForFunction(() => {
+    const video = globalThis.document.querySelector('video')
+    return video.paused && Math.abs(video.currentTime - 2) < .1
+  })
+  assert.deepEqual(controls, [])
+  assert.deepEqual(log, { starts: [], stops: [], saves: [] })
+})
 
 function message(page, id, user_id = 'friend') {
   return page.evaluate(message => globalThis.emit({ event: 'party.chat', message }), {

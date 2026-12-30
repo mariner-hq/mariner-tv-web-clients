@@ -5,7 +5,7 @@ import { Portrait } from './Portrait.tsx'
 import type { Control, Parties, Room, Timeline } from '../api/party.ts'
 import type { Playback } from '../api/playback.ts'
 import { Chat } from './Chat.tsx'
-import { Timeline as Scrubber, Transport, Captions, labels as controlsText } from '../player/shared.ts'
+import { Timeline as Scrubber, Transport, Captions, bufferingLabel, labels as controlsText } from '../player/shared.ts'
 import { useStream } from './stream.ts'
 import { mediaKeys, remoteCode } from '../remote.ts'
 import { strings as s } from '../strings.ts'
@@ -140,25 +140,41 @@ function PlaybackButtons({ playing, controls }: { playing: boolean; controls: Re
   </>
 }
 
+function StreamStatus({ stream, offline }: { stream: ReturnType<typeof useStream>; offline: boolean }) {
+  if (offline) return null
+  if (stream.failed) return <p role="alert">{s.streamFailed}</p>
+  return stream.buffering ? <p role="status">{bufferingLabel()}</p> : null
+}
+
+function usePlaybackFocus(hidden: boolean, stream: ReturnType<typeof useStream>, editing: boolean) {
+  useLayoutEffect(() => {
+    if (!hidden && !editing) document.querySelector<HTMLButtonElement>('.hud button')?.focus()
+  }, [hidden, stream.failed])
+  useLayoutEffect(() => {
+    if (!hidden && !editing && document.activeElement === document.body) {
+      document.querySelector<HTMLButtonElement>('.hud button')?.focus()
+    }
+  }, [stream.canRetry])
+}
+
 export function Live(props: Props) {
   const { timeline, contrast } = props
   const [drawer, pin] = useState(false)
   const [scrubbing, scrub] = useState(false)
   const stream = useStream(props)
-  const controls = useRemote(props, stream.position, drawer || scrubbing || stream.failed)
+  const editing = drawer || scrubbing
+  const controls = useRemote(props, stream.position, editing || stream.failed || stream.buffering)
   const l = labels()
-  useLayoutEffect(() => {
-    if (!controls.hidden) document.querySelector<HTMLButtonElement>('.hud button')?.focus()
-  }, [controls.hidden, stream.failed])
+  usePlaybackFocus(controls.hidden, stream, editing)
   return <main class={`player party-live${contrast ? ' contrast' : ''}`} onMouseMove={controls.reveal}>
     <video ref={stream.bind} playsInline onClick={() => { controls.reveal(); controls.toggle() }} />
     <section class={controls.hidden ? 'hud quiet' : 'hud'}>
       <Presence {...props} />
       {!controls.hidden && <Heading {...props} position={stream.position} seek={controls.jump} scrub={scrub} />}
       {controls.failed && <p role="alert">{s.changeFailed}</p>}
-      {stream.failed && <p role="alert">{s.streamFailed}</p>}
+      <StreamStatus stream={stream} offline={props.offline} />
       <div data-row="controls">
-        {stream.failed && <button onClick={stream.retry}>{s.retry}</button>}
+        {stream.canRetry && <button onClick={stream.retry}>{s.retry}</button>}
         <PlaybackButtons playing={timeline.playing} controls={controls} />
         <Chat {...props} pin={pin} />
         <button onClick={props.close}><Icon name="close" />{l.leave}</button>
