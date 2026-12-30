@@ -27,6 +27,32 @@ await test('joining waits for confirmed membership before fetching the shared pl
   assert.deepEqual(log, { starts: [], stops: [], saves: [] })
 })
 
+await test('a lost subscription invalidates its pending snapshot even with queued events', async t => {
+  const { page, detail } = await setup(t)
+  detail.state = 'live'
+  detail.transport = timeline(true)
+  const pending = await hold(page, `${root}/group`)
+  const playlists = []
+  page.on('request', request => {
+    if (request.url().endsWith('master.m3u8')) playlists.push(request.url())
+  })
+  await join(page)
+  const stale = await pending()
+  const fresh = page.waitForRequest(`${root}/group`)
+  const next = await hold(page, `${root}/group`)
+  await page.evaluate(transport => {
+    globalThis.emit({ event: 'party.transport', transport })
+    globalThis.drop()
+  }, timeline(true, 41, 'obsolete'))
+  await fresh
+  const replacement = await next()
+  await stale.fulfill({ json: detail })
+  await replacement.fulfill({ json: { ...detail, transport: timeline(false, 42, 'latest') } })
+  await page.waitForFunction(() => globalThis.document.querySelector('video')?.readyState >= 2)
+  assert.equal(playlists.length, 1)
+  assert.match(playlists[0], /latest\/master\.m3u8$/)
+})
+
 await test('a suspended TV reconnects to the new room timeline before resuming playback', async t => {
   const { page, detail, log } = await setup(t)
   detail.state = 'live'

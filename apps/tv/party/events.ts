@@ -27,10 +27,31 @@ async function consume(reader: ReadableStreamDefaultReader<Uint8Array>, receive:
   }
 }
 
+async function follow(reader: ReadableStreamDefaultReader<Uint8Array>, snapshot: Promise<Room>,
+  ready: (room: Room) => void, receive: (line: string) => void) {
+  // Drain even while the snapshot is pending: queued bytes can hide a closed connection.
+  let pending: string[] | undefined = []
+  let size = 0
+  const end = consume(reader, line => {
+    if (!pending) {
+      receive(line)
+      return
+    }
+    size += line.length + 1
+    if (size > 1024 * 1024) throw Error('Oversized party backlog')
+    pending.push(line)
+  })
+  const room = await Promise.race([end, snapshot])
+  if (!room) return
+  ready(room)
+  for (const line of pending) receive(line)
+  pending = undefined
+  await end
+}
+
 function subscribe(api: Parties, id: string, viewer: string, current: { current: Room | undefined },
   set: (value: Room | undefined) => void, disconnect: (value: boolean) => void, unavailable: () => void) {
   let active = true
-  const stopped = () => !active
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
   let timer: number | undefined
   function accept(next?: Room) {
@@ -51,12 +72,11 @@ function subscribe(api: Parties, id: string, viewer: string, current: { current:
         unavailable()
         return
       }
-      // Subscribe first so changes during the snapshot are queued.
-      const snapshot = await api.get(id)
-      if (stopped()) return
-      disconnect(false)
-      accept(snapshot)
-      await consume(reader, line => {
+      await follow(reader, api.get(id), snapshot => {
+        if (!active) return
+        disconnect(false)
+        accept(snapshot)
+      }, line => {
         if (current.current) accept(roomUpdate(line)(current.current))
       })
     } catch (error) {
