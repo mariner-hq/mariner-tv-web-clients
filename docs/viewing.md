@@ -100,6 +100,11 @@ Open **Chat** during playback to send a message or reaction. Back closes
 chat and keeps an unsent draft. When controls are hidden, press an arrow
 to reveal them or Select to pause. Press Back from the controls to leave.
 
+When the TV backgrounds the app, it disconnects from the room without
+pausing everyone else. On return it checks membership and the current
+playback position before loading video. If the server has released your
+seat, open Watch Together again to join an available room.
+
 ## Server capabilities
 
 Playback requires Media Source Extensions and a

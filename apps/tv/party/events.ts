@@ -86,7 +86,28 @@ export function useRoom(api: Parties, initial: Room, viewer: string) {
   }
   const [offline, disconnect] = useState<boolean>()
   const [unavailable, block] = useState(false)
-  useLayoutEffect(() => subscribe(api, initial.id, viewer, current, set, disconnect, () => { block(true) }), [api, initial, viewer])
+  useLayoutEffect(() => {
+    let stop: (() => void) | undefined
+    function suspend() {
+      stop?.()
+      stop = undefined
+      disconnect(true)
+    }
+    function resume() {
+      if (document.hidden) suspend()
+      else if (!stop && current.current) stop = subscribe(api, initial.id, viewer, current, set, disconnect, () => { block(true) })
+    }
+    resume()
+    document.addEventListener('visibilitychange', resume)
+    window.addEventListener('pagehide', suspend)
+    window.addEventListener('pageshow', resume)
+    return () => {
+      stop?.()
+      document.removeEventListener('visibilitychange', resume)
+      window.removeEventListener('pagehide', suspend)
+      window.removeEventListener('pageshow', resume)
+    }
+  }, [api, initial, viewer])
   // The caller captured this render's room before sending Ready or Start.
   function applyLobby(next: Room) {
     const latest = current.current

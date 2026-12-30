@@ -14,13 +14,14 @@ export function useStream({ media, timeline, room, offline }: {
   const anchor = session?.session_start_seconds ?? 0
   const { position, correction } = useMemo(() => roomClock(timeline, anchor, () => performance.now()), [timeline, anchor])
   useLayoutEffect(() => {
-    if (!session || !video) return
+    // The join response and the pre-suspend timeline may refer to a retired session.
+    if (!session || !video || offline) return
     fail(false)
     return attachParty(media, video, {
       session_id: session.session_id, start_seconds: anchor, duration_seconds: room.duration_seconds,
       master_playlist_url: `/api/v1/hls/${session.session_id}/master.m3u8`,
     }, Math.max(0, position() - anchor), () => { fail(true) })
-  }, [media, video, session?.session_id, anchor, attempt])
+  }, [media, video, session?.session_id, anchor, attempt, offline])
   useLayoutEffect(() => {
     if (!video) return
     let active = true
@@ -42,12 +43,10 @@ export function useStream({ media, timeline, room, offline }: {
       if (!video.seeking && video.readyState >= video.HAVE_FUTURE_DATA) resume()
     }, 1000) : undefined
     video.addEventListener('canplay', resume)
-    document.addEventListener('visibilitychange', resume)
     return () => {
       active = false
       window.clearInterval(timer)
       video.removeEventListener('canplay', resume)
-      document.removeEventListener('visibilitychange', resume)
     }
   }, [video, timeline, failed, offline])
   return { video, anchor, bind, failed, position, retry: () => { retry(attempt + 1) } }
