@@ -62,6 +62,29 @@ actual origin and preflight requests, and artwork and HLS playback work
 without redirects. The browser development proxy is absent from both
 packages. See [server access](platforms.md#connecting-to-a-server).
 
+### Local rehearsal movie
+
+Generate **Beacon Passage**, a three-minute animated sailing scene, with
+Node 24, Chrome, FFmpeg (including libx264) and ffprobe. Use a new directory
+outside the checkout. The command refuses to overwrite an existing folder.
+
+```sh
+node scripts/review-movie.mjs "$HOME/Beacon Passage"
+```
+
+The generator draws the frames locally and synthesizes stereo surf from
+filtered noise. It checks the resulting 720p24 H.264 movie, AAC channels
+and embedded English text track. The folder also contains a poster,
+backdrop and the caption source. Import just the MP4 into the isolated
+review library. Assign the JPEGs separately and verify the title and
+artwork before taking screenshots. Keep the SRT outside the library to
+avoid duplicate subtitles.
+
+For a reproducible check, enable English subtitles and seek to 1:21.
+The sailboat should cross the sun’s reflection while the matching caption
+is visible. Pause and return to details to check the resume point.
+Generation does not provision a server or give anyone access.
+
 ## Reviewer walkthrough for either TV
 
 Use the directional pad, Select (OK/Enter) and Back. These labels assume
