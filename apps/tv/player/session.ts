@@ -20,6 +20,7 @@ function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, 
   const [warning, warn] = useState(false)
   const [position, update] = useState(0)
   const played = useRef(false)
+  useLayoutEffect(() => { played.current = false }, [source.request])
   useLayoutEffect(() => {
     if (!video || !stream) return
     const { start_seconds: anchor, duration_seconds: duration } = stream
@@ -62,7 +63,7 @@ function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, 
 
 export function useSession(api: Playback, selection: Selection, video: HTMLVideoElement | null) {
   const source = useStream(api, selection, video)
-  const { stream, reload, failed } = source
+  const { stream, reload, failed, request } = source
   const { position, warning, played, ended } = useProgress(api, selection.id, video, source)
   const duration = stream?.duration_seconds ?? 0
   const seek = (seconds: number) => {
@@ -72,23 +73,23 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
     if (buffered(video, time)) video.currentTime = time
     else reload(target)
   }
-  const retry = () => { reload(played.current && (stream || failed) ? position : source.request.at) }
+  // Until this reader plays, the last decoded position may belong to a previous seek.
+  const retry = () => { reload(played.current ? position : request.at) }
   const restart = () => {
-    played.current = false
     source.launch.replay()
     reload(0)
   }
   function subtitles(track?: string) {
     if (source.bitmap === track) return
     source.burn(track)
-    reload(stream ? position : source.request.at)
+    retry()
   }
   function selectAudio(index?: number) {
     if (source.audio === index) return
     source.select(index)
-    reload(stream ? position : source.request.at)
+    retry()
   }
-  return { stream, request: source.request, position, duration, warning, failed, ended, seek, retry, restart, quality: source.quality,
+  return { stream, request, position, duration, warning, failed, ended, seek, retry, restart, quality: source.quality,
     audio: source.audio, selectAudio,
     bitmap: source.bitmap, subtitles }
 }
