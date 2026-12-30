@@ -3,6 +3,28 @@ import { test } from 'node:test'
 import { home, respond, withCredits } from './catalog.mjs'
 import { screen, withSession } from './fixtures.mjs'
 
+for (const value of ['de', 'fr']) {
+  await test(`${value} Resume, Start over, Watch Together and Favorite share one remote row`, async t => {
+    const page = await screen(t)
+    await respond(page, 'me/preferences', { preferences: [{ key: 'interface.language', value }] })
+    await respond(page, 'home', home())
+    await respond(page, 'items/m', withCredits(1))
+    await respond(page, 'items/m/playback-state', { position_seconds: 80, duration_seconds: 180, completed: false })
+    await withSession(page)
+    await page.locator(`html[lang=${value}] .hero [data-key="item:m"]`).click()
+    await page.locator('[data-key=restart]').waitFor()
+    const actions = page.locator('.detail [data-row=spotlight] button')
+    for (const width of [1280, 1920]) {
+      await page.setViewportSize({ width, height: width * 9 / 16 })
+      const tops = await actions.evaluateAll(buttons => buttons.map(button => button.offsetTop))
+      assert.equal(tops.length, 4)
+      assert.equal(new Set(tops).size, 1)
+    }
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight')
+    await page.locator('[data-key=favorite]:focus').waitFor()
+  })
+}
+
 await test('Arabic details display the runtime with the local minute abbreviation', async t => {
   const page = await screen(t)
   await respond(page, 'me/preferences', { preferences: [{ key: 'interface.language', value: 'ar' }] })

@@ -14,6 +14,7 @@
 }
 .facts bdi:first-child { color: var(--accent); background: transparent; padding-inline-start: 0; border: 0 }
 .contrast .facts bdi { border-color: white }
+.detail .summary [data-row=spotlight] { width: 66vw }
 .detail .summary [data-row=spotlight] .play { padding-inline-start: 1.5rem; padding-inline-end: 1.5rem }
 .detail .summary button[data-key=party]:not(:focus) {
   color: var(--accent); border-color: currentColor; background: #0c1930;
