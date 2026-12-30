@@ -17,3 +17,19 @@ one warmup it reports five round trips, allowing two animation callbacks
 after each key and waiting for endpoint posters. Compare interval distributions
 on the same idle host and Chrome version. Callback gaps include test overhead.
 They have no pass threshold. Verify displayed frames separately on each TV.
+
+## Playback buffers
+
+After `pnpm build`, run `node --test scripts/playback-soak.mjs` with
+Chrome and FFmpeg (libx264 and AAC) installed. It generates two minutes of
+1080p24 test video with silent stereo audio in a temporary directory.
+Playwright serves MPEG-TS to the webOS build and fragmented MP4 to the
+Tizen build. Both run in desktop Chrome. All requests use local fixtures.
+
+The test checks segment delivery, progress checkpoints, completion and
+reader cleanup. It measures the buffered timeline, not heap usage. While
+loading, the player targets at most 45 seconds ahead and trims to 30
+seconds behind at fragment boundaries. Once the final fragment closes
+the source buffer, hls.js stops trimming. The test checks the total retained
+span through completion, allowing two four-second fragments for rounding
+and keyframe alignment. Frame counts are browser diagnostics.

@@ -142,6 +142,17 @@ model, installed OS, engine, server version, input device and outcome.
 
 ## Physical TV results
 
+### LG 65UR73006LA · client `eeeaba4`
+
+On firmware 33.31.90, SDK 10.3.2 and Chromium 120, a separate test install
+played a two-minute 1920×1080, 24 fps H.264 frame counter with silent AAC
+stereo from a local HTTP fixture (fragmented MP4 HLS, four-second segments).
+The inspector reported 2,881 frames, zero dropped frames and no `waiting`
+events. The finish screen appeared. The fixture received 12 progress saves,
+ending at 165 seconds from a 45-second start. Inspector-dispatched Back
+released the reader and returned to Home. This low-motion test does not
+establish high-bitrate performance, audible output or long-session stability.
+
 ### LG 65UR73006LA · client `e0d6315`
 
 The webOS package ran under a separate test ID and title on firmware
