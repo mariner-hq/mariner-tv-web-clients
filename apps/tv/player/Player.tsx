@@ -91,7 +91,7 @@ export function Player(props: Props) {
     }
   }, [failed, ended, controls.hidden, extras.skip?.target, session.stream, waiting, session.request])
   return <main class={`player solo${contrast ? ' contrast' : ''}`} onMouseMove={controls.reveal}>
-    <video ref={setVideo} tabIndex={-1} autoPlay={!session.request.paused} playsInline
+    <video ref={setVideo} tabIndex={-1} playsInline
       onClick={ended || failed ? undefined : controls.toggle} onWaiting={() => { wait(true) }}
       onPlaying={() => { wait(false); controls.pause(false) }} onCanPlay={() => { wait(false) }}
       onPause={() => { controls.pause(true) }} onEnded={() => { controls.pause(true) }} />

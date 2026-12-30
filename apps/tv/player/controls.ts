@@ -4,19 +4,28 @@ import type { useSession } from './session.ts'
 
 type Session = ReturnType<typeof useSession>
 
-function useSuspend(video: HTMLVideoElement | null) {
+function hold(video: HTMLVideoElement | null) {
+  if (!video) return
+  // pause() alone cannot cancel autoplay before the reader attaches its source.
+  video.autoplay = false
+  video.pause()
+}
+
+function useSuspend(video: HTMLVideoElement | null, request: Session['request']) {
   useLayoutEffect(() => {
-    const pause = () => { video?.pause() }
+    if (!video) return
+    video.autoplay = !request.paused && !document.hidden
+    const pause = () => { hold(video) }
     const background = () => { if (document.hidden) pause() }
     document.addEventListener('visibilitychange', background)
-    video?.addEventListener('playing', background)
+    video.addEventListener('playing', background)
     window.addEventListener('pagehide', pause)
     return () => {
       document.removeEventListener('visibilitychange', background)
-      video?.removeEventListener('playing', background)
+      video.removeEventListener('playing', background)
       window.removeEventListener('pagehide', pause)
     }
-  }, [video])
+  }, [video, request])
 }
 
 function quietActions(actions: Map<number, () => void>, seek: (delta: number) => void, toggle: () => void,
@@ -69,7 +78,7 @@ function useVisibility(pinned: boolean) {
 }
 
 export function useControls(video: HTMLVideoElement | null, close: () => void, session: Session, waiting: boolean) {
-  useSuspend(video)
+  useSuspend(video, session.request)
   const { stream, warning, ended, failed } = session
   const current = useRef(session)
   current.current = session
@@ -79,12 +88,16 @@ export function useControls(video: HTMLVideoElement | null, close: () => void, s
   const [scrubbing, scrub] = useState(false)
   const { reveal, hidden } = useVisibility(waiting || !stream || warning || ended || failed || drawer || paused || scrubbing)
   useLayoutEffect(() => mediaKeys(window), [])
-  const play = () => { void video?.play().catch(() => { pause(true) }) }
-  const toggle = () => { if (video?.paused) play(); else video?.pause() }
+  const play = () => {
+    if (!video || document.hidden) return
+    video.autoplay = true
+    if (video.src) void video.play().catch(() => { pause(true) })
+  }
+  const toggle = () => { if (video?.paused) play(); else hold(video) }
   useLayoutEffect(() => {
     const seek = (delta: number) => { current.current.seek(current.current.position + delta) }
     const actions = new Map<number, () => void>([
-      [415, play], [19, () => { video?.pause() }], [413, close], [10252, toggle], [32, toggle],
+      [415, play], [19, () => { hold(video) }], [413, close], [10252, toggle], [32, toggle],
       [412, () => { seek(-10) }], [417, () => { seek(10) }],
     ])
     if (hidden) quietActions(actions, seek, toggle, focus)

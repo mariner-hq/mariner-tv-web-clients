@@ -53,13 +53,16 @@ Play or resume video through Mariner's HLS service. Press Up from the
 player controls to scrub, Left or Right to preview a position, and Select
 to jump. The timeline shows buffered video, chapter names and preview images
 when available. If playback stalls for eight seconds, **Try again** lets you
-restart the stream.
+restart the stream. If a jump fails before playback resumes, retry returns
+to the requested time. Pressing Pause while the stream loads or leaving
+the app keeps the video paused until you press Play.
 Press Down from the playback buttons to change speed or choose
 from the stream's available quality levels. Auto lets the player adjust
 quality as bandwidth changes. Back closes an open menu or stops playback.
 Choose a text subtitle track and adjust size, color and timing for the
 current video. Selecting a supported bitmap track restarts
 the stream at the current position with subtitles burned into the video.
+Changing audio or subtitles while paused keeps the video paused.
 Chapters, Skip intro, Skip credits and Next episode appear when available.
 Series and season pages offer the matching episode
 from Continue Watching or Up Next, falling back to the first available
