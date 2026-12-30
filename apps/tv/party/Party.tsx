@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { parties, type Parties, type Room } from '../api/party.ts'
-import type { Playback } from '../api/playback.ts'
+import type { SharedMedia } from '../api/playback.ts'
 import { strings as s } from '../strings.ts'
 import type { Card } from '../browse/cards.ts'
 import { Lobby } from './Lobby.tsx'
@@ -12,7 +12,7 @@ import type { Sources } from './Picker.tsx'
 import { feedback } from './feedback.ts'
 
 interface Props extends Sources {
-  media: Playback
+  media: SharedMedia
   viewer: string
   item: Card | undefined
   close: () => void

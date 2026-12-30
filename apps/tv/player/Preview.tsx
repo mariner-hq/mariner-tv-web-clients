@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'preact/hooks'
-import type { Playback } from '../api/playback.ts'
+import type { SharedMedia } from '../api/playback.ts'
 import { thumbnails } from '../api/previews.ts'
 
 type Sheet = NonNullable<Awaited<ReturnType<typeof thumbnails>>>
 
-export function Preview({ api, id, time }: { api: Playback; id: string; time: number | undefined }) {
+export function Preview({ api, id, time }: { api: SharedMedia; id: string; time: number | undefined }) {
   const [sheet, set] = useState<{ data: Sheet; url: string }>()
   const [requested, request] = useState(false)
   const visible = time !== undefined

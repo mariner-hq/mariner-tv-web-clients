@@ -3,7 +3,7 @@ import { Icon } from '../Icon.tsx'
 import { social } from './social.ts'
 import { Portrait } from './Portrait.tsx'
 import type { Control, Parties, Room, Timeline } from '../api/party.ts'
-import type { Playback } from '../api/playback.ts'
+import type { SharedMedia } from '../api/playback.ts'
 import { Chat } from './Chat.tsx'
 import { Timeline as Scrubber, Transport, Captions, bufferingLabel, labels as controlsText } from '../player/shared.ts'
 import { useStream } from './stream.ts'
@@ -13,7 +13,7 @@ import { labels } from './labels.ts'
 
 interface Props {
   api: Parties
-  media: Playback
+  media: SharedMedia
   room: Room
   viewer: string
   timeline: Timeline
@@ -116,7 +116,7 @@ function Heading({ room, media, timeline, position, seek, scrub }: Props & {
 function LocalSettings({ media, room, stream, pin }: Props & {
   stream: ReturnType<typeof useStream>; pin: (value: boolean) => void
 }) {
-  const [values, set] = useState<Awaited<ReturnType<Playback['preferences']['playback']>>>()
+  const [values, set] = useState<Awaited<ReturnType<SharedMedia['preferences']['playback']>>>()
   useLayoutEffect(() => {
     let active = true
     void media.preferences.playback().then(settings => { if (active) set(settings) }).catch(() => undefined)

@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
-import type { Playback } from '../api/playback.ts'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'preact/hooks'
+import { playback, type Playback, type SoloMedia } from '../api/playback.ts'
 import type { FinishTarget } from '../api/preferences.ts'
 import { strings as s } from '../strings.ts'
 import { Icon } from '../Icon.tsx'
@@ -18,9 +18,9 @@ import { useSession, type Selection } from './session.ts'
 import { Heading, Retry, Status, bufferStyle } from './Hud.tsx'
 
 export type { Selection }
-interface Props {
+interface Props<T = Playback> {
   selection: Selection
-  api: Playback
+  api: T
   close: () => void
   finish: (target: FinishTarget) => void
   next: (selection: Selection) => void
@@ -95,7 +95,9 @@ function selectedLanguage(tracks: ReturnType<typeof useAudio>, index?: number) {
   return tracks.find(track => track.track_index === index)?.language ?? null
 }
 
-export function Player(props: Props) {
+export function Player(input: Props<SoloMedia>) {
+  const api = useMemo(() => playback(input.api), [input.api])
+  const props = { ...input, api }
   const [selected, choose] = useState<Selection>()
   if (!baseline() && !videoFormats().some(([, supported]) => supported)) {
     return <Unsupported {...props} />

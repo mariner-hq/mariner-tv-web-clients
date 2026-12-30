@@ -19,6 +19,10 @@ const consumers = new Map([
   ['party', new Set(['browse/cards.ts', 'player/shared.ts'])],
 ])
 
+function soloDependency(owner, entry) {
+  return owner === 'party' && ['api/playback.ts', 'api/progress.ts'].includes(entry)
+}
+
 function* screenEdges(file, targets) {
   if (!file.startsWith('apps/tv/')) return
   const owner = path.dirname(file).slice('apps/tv/'.length)
@@ -26,6 +30,7 @@ function* screenEdges(file, targets) {
     if (!target.startsWith('apps/tv/')) continue
     const entry = target.slice('apps/tv/'.length)
     const area = path.dirname(entry)
+    if (soloDependency(owner, entry)) yield `${file}: solo playback dependency: ${entry}`
     if (['.', 'api', owner].includes(area)) continue
     if (file === 'apps/tv/main.tsx' && entry === 'browse/Browser.tsx') continue
     if (!consumers.get(owner)?.has(entry)) yield `${file}: private screen dependency: ${entry}`

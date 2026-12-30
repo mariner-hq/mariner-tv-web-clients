@@ -34,6 +34,12 @@ exports. Loading both modes in one session saves about 17 KiB of JavaScript
 compared with bundling these modules twice. Opening only one mode costs one
 extra local script read and about 2 KiB more JavaScript overall.
 
+The viewer creates one preferences client and one progress queue. Rooms
+receive the transport and preferences only. The solo screen creates its
+reader controls on demand and uses the viewer’s queue, so returning Home
+can still wait for the final save. The architecture check rejects runtime
+imports of solo playback and progress from room code.
+
 At the 10,000-line review, revisit viewer cache invalidation, the size of
 the browser's navigation state and the API's progress writer. Check whether
 each has acquired a second owner or a policy that can be tested independently.

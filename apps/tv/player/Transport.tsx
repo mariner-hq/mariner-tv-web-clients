@@ -1,5 +1,5 @@
 import { Icon } from '../Icon.tsx'
-import type { Playback } from '../api/playback.ts'
+import type { SharedMedia } from '../api/playback.ts'
 import { Preview } from './Preview.tsx'
 import { useMemo, useRef, useState } from 'preact/hooks'
 import { clock } from '../../../packages/playback/index.ts'
@@ -25,7 +25,7 @@ export function Transport({ icon, label, action, detail }: Props) {
 }
 
 interface TimelineProps {
-  api: Playback
+  api: SharedMedia
   id: string
   position: number
   duration: number

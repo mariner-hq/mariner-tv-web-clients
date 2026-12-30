@@ -1,6 +1,6 @@
 import type Hls from 'hls.js'
 import type { LoaderCallbacks, LoaderConfiguration, LoaderContext, LoaderStats } from 'hls.js'
-import type { Playback, Stream } from '../api/playback.ts'
+import type { Playback, SharedMedia, Stream } from '../api/playback.ts'
 import { RequestError } from '../api/transport.ts'
 import { cancellation, downloads, playlist } from './downloads.ts'
 
@@ -101,7 +101,7 @@ function renditions(engine: Hls, Engine: typeof Hls, { preferred, update }: Qual
   engine.on(Engine.Events.LEVEL_SWITCHED, report)
 }
 
-function decode(api: Playback, video: HTMLVideoElement, prepare: (active: () => boolean) => Promise<Stream | undefined>,
+function decode(api: SharedMedia, video: HTMLVideoElement, prepare: (active: () => boolean) => Promise<Stream | undefined>,
   started: (stream: Stream) => void, failed: () => void, quality?: QualityEvents, offset = 0) {
   let active = true
   const controller = cancellation()
@@ -137,7 +137,7 @@ function decode(api: Playback, video: HTMLVideoElement, prepare: (active: () => 
 }
 
 // Only the party service owns this session and its watch history.
-export function attachParty(api: Playback, video: HTMLVideoElement, stream: Stream, offset: number, failed: () => void) {
+export function attachParty(api: SharedMedia, video: HTMLVideoElement, stream: Stream, offset: number, failed: () => void) {
   return decode(api, video, () => Promise.resolve(stream), () => undefined, failed, undefined, offset)
 }
 

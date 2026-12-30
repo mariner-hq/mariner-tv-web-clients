@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useState } from 'preact/hooks'
 import { roomClock } from '../../../packages/party/index.ts'
 import type { Room, Timeline } from '../api/party.ts'
-import type { Playback } from '../api/playback.ts'
+import type { SharedMedia } from '../api/playback.ts'
 import { attachParty, useDelayedRetry } from '../player/shared.ts'
 
 function useBuffering(video: HTMLVideoElement | null) {
@@ -31,7 +31,7 @@ function useBuffering(video: HTMLVideoElement | null) {
 }
 
 export function useStream({ media, timeline, room, offline }: {
-  media: Playback; timeline: Timeline; room: Room; offline: boolean
+  media: SharedMedia; timeline: Timeline; room: Room; offline: boolean
 }) {
   const [video, bind] = useState<HTMLVideoElement | null>(null)
   const [failed, fail] = useState(false)

@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { endpoints } from './endpoints.ts'
-import type { Playback } from './playback.ts'
+import type { SharedMedia } from './playback.ts'
 
 const n = v.number()
 const manifest = v.object({
@@ -8,7 +8,7 @@ const manifest = v.object({
   frames: v.array(v.object({ t: n, x: n, y: n })),
 })
 
-export async function thumbnails({ client }: Playback, id: string, active: () => boolean) {
+export async function thumbnails({ client }: SharedMedia, id: string, active: () => boolean) {
   const data = await client.read(manifest, endpoints.frames, { id })
   const { thumb_width: w, thumb_height: h, frames, tile_columns, tile_rows } = data
   const width = w * tile_columns
