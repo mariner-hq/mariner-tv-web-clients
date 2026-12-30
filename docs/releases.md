@@ -31,6 +31,8 @@ test artifacts. Never move a published tag.
 After CI, the read-only packaging job builds the LG IPK, Tizen emulator WGT
 and unsigned Samsung project ZIP. It compares all three extracted payloads
 with the builds and reruns the browser suite against the IPK and WGT.
+Both extracted packages must also pass the [generated media checks](performance.md#growing-playlists)
+for growing HLS, segment recovery and manual resolution changes in Chrome.
 The publication job downloads the same files without checking out code.
 It verifies checksums, generates GitHub provenance attestations, checks
 the remote tag still points to the triggering commit, and creates a GitHub
@@ -43,7 +45,7 @@ Verify provenance with `gh attestation verify FILE --repo OWNER/REPOSITORY`.
 ## Local rehearsal
 
 Use a clean Linux x86-64 checkout, Node 24, Chrome, webOS CLI 3.2.6 with
-the TV profile, Java, `curl`, GNU `ar`, `tar`, `sha256sum`, `zip` and
+the TV profile, Java, FFmpeg with libx264, `ffprobe`, `curl`, GNU `ar`, `tar`, `sha256sum`, `zip` and
 `unzip`. Run `pnpm verify`, then
 `bash scripts/release.sh` to prepare `dist/release/` without uploading.
 

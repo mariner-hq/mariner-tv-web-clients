@@ -10,6 +10,8 @@ mkdir "$out"
 node scripts/release.mjs "$tag" > "$out/notes.md"
 git diff --exit-code HEAD -- .
 unset MARINER_WEBOS_APP MARINER_TIZEN_APP TV_COVERAGE
+command -v ffmpeg
+command -v ffprobe
 node scripts/artifacts.mjs
 
 name="mariner-tv-web-clients-$version"
@@ -37,6 +39,8 @@ for platform in webos tizen; do
   fi
   node --test --test-concurrency=3 'scripts/browser/*.test.mjs'
 done
+MARINER_WEBOS_APP="$lg" MARINER_TIZEN_APP="$work/widget" \
+  node --test --test-concurrency=1 scripts/playback-growing.mjs scripts/playback-quality.mjs
 (
   cd "$out"
   sha256sum "$ipk" "$widget" "$project" "$name.tar.gz" > SHA256SUMS

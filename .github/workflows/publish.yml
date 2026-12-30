@@ -30,6 +30,12 @@ jobs:
         run: |
           node scripts/release.mjs "$TAG"
           git merge-base --is-ancestor HEAD origin/main
+      - name: Prepare media fixtures
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
       - name: Package and test the TV downloads
         run: |
           npm install --prefix "$RUNNER_TEMP/webos" --ignore-scripts --no-fund --no-audit @webos-tools/cli@3.2.6
