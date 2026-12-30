@@ -33,6 +33,8 @@ function mediaLoader(client: Playback['client'], stream: Stream, manifest: strin
     }
     destroy() { this.abort() }
     abort() {
+      // hls.js destroys completed loaders before sampling their bandwidth.
+      if (this.stats.loading.end) return
       this.stats.aborted = true
       this.controller?.abort()
     }

@@ -85,13 +85,19 @@ Both packaged builds must retry, decode audio and video, finish and release
 the original reader. Chrome’s audio byte counter confirms decoding only.
 Channel routing and sound output need separate tests on a TV.
 
-## Manual quality changes
+## Automatic and manual quality changes
 
 Run `node --test scripts/playback-quality.mjs` after building with Chrome
 and FFmpeg installed. The fixture encodes the same 48-second sequence at
-720p and 1080p with aligned six-second segments. Each build switches to the
-other resolution and back. The test reads the video element’s decoded
-height, checks that time advances and verifies the final save and single
-reader release. In desktop Chrome both builds switched from 720p to 1080p
-at about six seconds and back at twelve seconds. TV decoder transitions
-and automatic quality changes under constrained bandwidth need separate checks.
+720p and 1080p with aligned six-second segments. Each build runs twice:
+
+- Auto starts at 720p. The test delays segment bodies in proportion to
+  their size, simulating 16 Mbps through the first 1080p segment and
+  4 Mbps thereafter. Playback must switch up and back without buffering
+  after startup. Both builds changed at about six and eighteen seconds.
+- Manual selection switches to the other resolution and back. Both builds
+  changed at about six and twelve seconds.
+
+The test checks decoded height, advancing playback time, the final save
+and release of the original reader. These are desktop Chrome results.
+Check decoder transitions and variable network conditions on TVs separately.
