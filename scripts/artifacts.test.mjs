@@ -20,7 +20,7 @@ function fixture(t) {
     ['node_modules/valibot/LICENSE.md', 'valibot-license.txt'],
     ['node_modules/hls.js/LICENSE', 'hls-license.txt'],
     ['platforms/hls-notices.txt', 'hls-notices.txt'],
-    ['node_modules/hls.js/dist/hls.light.min.js', 'hls.js'],
+    ['node_modules/hls.js/dist/hls.min.js', 'hls.js'],
     ['node_modules/qrcode-generator/dist/qrcode.js', 'qr.js'],
     ['platforms/qr-license.txt', 'qr-license.txt'],
     ['.github/assets/logo.svg', 'logo.svg'], ['apps/tv/port.svg', 'port.svg'],

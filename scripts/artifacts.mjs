@@ -18,7 +18,7 @@ const copies = {
   'hls-license.txt': 'node_modules/hls.js/LICENSE',
   'hls-notices.txt': 'platforms/hls-notices.txt',
   'qr-license.txt': 'platforms/qr-license.txt',
-  'hls.js': 'node_modules/hls.js/dist/hls.light.min.js',
+  'hls.js': 'node_modules/hls.js/dist/hls.min.js',
   'qr.js': 'node_modules/qrcode-generator/dist/qrcode.js',
   'fonts/Inter-OFL.txt': 'apps/tv/fonts/Inter-OFL.txt',
   'fonts/inter-latin.woff2': 'apps/tv/fonts/inter-latin.woff2',

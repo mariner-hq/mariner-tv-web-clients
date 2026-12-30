@@ -141,6 +141,14 @@ Playback requires Media Source Extensions and a
 server capable of starting HLS sessions. In solo playback, **Audio**
 appears for titles with multiple tracks on servers that advertise HLS
 audio selection. Changing tracks restarts the stream at your current position.
+
+Solo playback starts in SDR. For HDR sources, **HDR** appears when the
+server can provide HEVC and the TV reports both a high dynamic range display
+and HEVC Main 10 playback support. Select it to request HDR for this playback.
+The label reports the server's output, including SDR if the server falls back.
+Select it again to return to SDR. If the stream fails, choose **SDR** to
+recover at the current position. The label cannot confirm the panel mode.
+
 On servers with playback sync, **Clear viewing progress** removes a movie
 or episode's resume point and watched status while keeping lifetime statistics.
 Direct play is pending. On servers with playback sync, an older player stops

@@ -8,6 +8,7 @@ import { Timeline, Transport } from './Transport.tsx'
 import { useControls } from './controls.ts'
 import { Captions } from './Captions.tsx'
 import { Audio, audioLabel, useAudio } from './Audio.tsx'
+import { DynamicRange } from './DynamicRange.tsx'
 import { Finish } from './Finish.tsx'
 import { ResumeChoice } from './ResumeChoice.tsx'
 import { Chapters } from './Markers.tsx'
@@ -40,6 +41,7 @@ function Buttons({ session, controls, extras, props }: ButtonsProps) {
   const { skip, following } = extras
   if (session.failed) return <>
     <button onClick={session.retry}><Icon name="restart" />{s.retry}</button>
+    {session.hdr && <button onClick={session.toggleHdr}>SDR</button>}
     {session.audio !== undefined && <button onClick={() => { session.selectAudio() }}>{audioLabel()}: {labels.auto}</button>}
     {session.bitmap && <button onClick={() => { session.subtitles() }}>{s.captions}: {s.off}</button>}
   </>
@@ -69,6 +71,7 @@ function Settings({ session, controls, props, video, extras }: ButtonsProps) {
     {available && <>
       <Chapters chapters={extras.chapters} position={session.position} seek={session.seek} pin={controls.pin} />
       <Audio tracks={tracks} session={session} pin={controls.pin} />
+      <DynamicRange client={props.api.client} id={props.selection.id} session={session} />
     </>}
   </div>
 }

@@ -95,7 +95,12 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
     source.select(index)
     changeTrack()
   }
+  function toggleHdr() {
+    source.setHdr(!source.hdr)
+    changeTrack()
+  }
   return { stream, request, position, duration, warning, failed, ended, seek, retry, restart, quality: source.quality,
+    hdr: source.hdr, toggleHdr,
     audio: source.audio, selectAudio, anchor: stream?.start_seconds ?? 0,
     bitmap: source.bitmap, subtitles }
 }

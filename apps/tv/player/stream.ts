@@ -34,21 +34,22 @@ export function useStream(api: Playback, selection: Selection, video: HTMLVideoE
   const [quality, update] = useState<Quality>()
   const [bitmap, burn] = useState<string>()
   const [audio, select] = useState<number>()
+  const [hdr, setHdr] = useState(false)
   const launch = useLaunch(api, selection)
   const preferred = useRef<string | undefined>(undefined)
   useLayoutEffect(() => {
     if (!video || failed) return
-    const stop = attach(api, video, selection.id, launch.position(request.at), bitmap, audio, setStream,
+    const stop = attach(api, video, selection.id, launch.position(request.at), { bitmap, audio, hdr }, setStream,
       () => { fail(true) }, { preferred, update })
     return () => {
       stop()
       update(undefined)
       setStream(undefined)
     }
-  }, [api, selection, video, request, failed, bitmap, audio])
+  }, [api, selection, video, request, failed, bitmap, audio, hdr])
   function reload(at?: number, paused = false) {
     fail(false)
     start({ at, paused })
   }
-  return { stream, failed, reload, fail, request, quality, bitmap, burn, launch, audio, select }
+  return { stream, failed, reload, fail, request, quality, bitmap, burn, launch, audio, select, hdr, setHdr }
 }

@@ -56,7 +56,7 @@ function technical(audio) {
   return {
     ...audio && { hls_audio_selection: optional(nullable(bool)) },
     probe_state: optional(choices('pending', 'ok', 'failed')),
-    source_hdr: optional(nullable(bool)),
+    source_hdr: optional(nullable(bool)), hdr_output_available: optional(nullable(bool)), hdr_output_codec: label,
     audio_tracks: [{ track_index: audio ? 'integer' : numeric, language: label, codec: label, channels: numeric }],
     subtitle_tracks: optional(nullable([{
       language: label, title: label, format: label, forced: optional(bool), hearing_impaired: optional(bool),
@@ -85,7 +85,7 @@ export function responses(audio) {
     deleteCollection: null, addCollectionItem: null, removeCollectionItem: null,
     playlists: [playlist], playlist, playlistItems: entries, createPlaylist: playlist, updatePlaylist: playlist,
     deletePlaylist: null, state, snapshot, launch: snapshot, sync: snapshot, progress: null,
-    start: { session_id: text, master_playlist_url: text, start_seconds: number, duration_seconds: number },
+    start: { session_id: text, master_playlist_url: text, start_seconds: number, duration_seconds: number, delivered_mode: label },
     stop: null, asset: null,
     tracks: [{
       id: text, servable: bool, language: label, title: label, format: text, forced: optional(bool),

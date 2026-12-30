@@ -15,6 +15,7 @@ const seconds = v.pipe(v.number(), v.minValue(0))
 const stream = v.object({
   session_id: v.pipe(v.string(), v.regex(/^[\w-]+$/)), master_playlist_url: v.string(),
   start_seconds: seconds, duration_seconds: seconds,
+  delivered_mode: v.nullish(v.string()),
 })
 const markers = v.object({ analysis_status: v.optional(v.string()), markers: v.array(v.object({
   kind: v.string(), title: v.nullish(v.string()), start_seconds: seconds, end_seconds: v.nullish(seconds),
@@ -27,11 +28,12 @@ export function playback(media: SoloMedia) {
   return {
     ...media,
     launch: (id: string, active: () => boolean) => media.launch(id, active, progressWriter),
-    start(id: string, position: number, reader: string, bitmap?: string, audio?: number) {
+    start(id: string, position: number, reader: string, hdr: boolean, bitmap?: string, audio?: number) {
       const subtitle = bitmap ? `&subtitle_track_id=${encodeURIComponent(bitmap)}` : ''
       const sync = media.sync() ? '&playback_sync=true' : ''
       const sound = audio === undefined ? '' : `&audio_track_index=${String(audio)}`
-      const query = `?client_session_id=${reader}&start_seconds=${String(position)}${subtitle}${sync}${sound}`
+      const range = hdr ? '&hdr=true' : ''
+      const query = `?client_session_id=${reader}&start_seconds=${String(position)}${subtitle}${sync}${sound}${range}`
       return read(stream, api.start, { id, query })
     },
     stop: (id: string, reader: string) => request(api.stop, { id, query: `?client_session_id=${reader}` }),

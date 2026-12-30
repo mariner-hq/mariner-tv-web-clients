@@ -55,14 +55,16 @@ test('login requires non-null nested identity even behind references', () => {
 
 function features() {
   const { spec } = login()
-  const start = get(object({ session_id: text, master_playlist_url: text, start_seconds: number, duration_seconds: number }))
+  const start = get(object({ session_id: text, master_playlist_url: text, start_seconds: number, duration_seconds: number,
+    delivered_mode: text }))
   start.parameters = [query('client_session_id', text), query('start_seconds', number),
-    query('playback_sync', bool), query('subtitle_track_id', text)]
+    query('playback_sync', bool), query('hdr', bool), query('subtitle_track_id', text)]
   const track = object({ track_index: integer, language: label, codec: label, channels: integer })
   const summary = object({ container: label, video_codec: label, video_profile: label, video_frame_rate: number,
     resolution_width: integer, resolution_height: integer, dolby_vision_profile: integer })
   const technical = object({
     probe_state: { type: 'string', enum: ['pending', 'ok', 'failed'] },
+    hdr_output_available: bool, hdr_output_codec: label,
     source_hdr: bool, audio_tracks: { type: 'array', items: track }, summary: { oneOf: [{ type: 'null' }, summary] },
     subtitle_tracks: { type: 'array', items: object({
       language: label, format: text, title: label, forced: bool, hearing_impaired: bool,
@@ -115,9 +117,10 @@ test('HLS checks inherited path parameters, optional queries and unsent required
   const { spec, start } = features()
   const check = () => checkOperation(spec, 'start', false)
   check()
-  start.parameters.push({ ...query('hdr', bool), required: true })
+  const hdr = start.parameters.find(param => param.name === 'hdr')
+  hdr.required = true
   assert.throws(check, /query.hdr/)
-  start.parameters.pop()
+  hdr.required = false
   start.parameters.at(-1).required = true
   assert.throws(check, /query.subtitle_track_id/)
   start.parameters.push({ ...id, required: false })

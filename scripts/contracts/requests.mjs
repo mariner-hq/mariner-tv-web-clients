@@ -50,7 +50,7 @@ export function queries(audio) {
     collections: { contains_item_id: optional(text), contains_show_id: optional(text) },
     activity: { page: count, per_page: count },
     start: {
-      client_session_id: text, start_seconds: 'number', playback_sync: optional('boolean'),
+      client_session_id: text, start_seconds: 'number', playback_sync: optional('boolean'), hdr: optional('boolean'),
       subtitle_track_id: optional(text), ...audio && { audio_track_index: optional(count) },
     },
     stop: { client_session_id: text },

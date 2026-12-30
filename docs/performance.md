@@ -26,6 +26,13 @@ They have no pass threshold. Verify displayed frames separately on each TV.
 
 ## Playback buffers
 
+The deferred full hls.js build adds 188,561 bytes over the light build
+to support HEVC in MPEG-TS. After building, `node --test scripts/playback-hevc.mjs`
+generates a short Main 10 clip with FFmpeg (libx265) and checks that each
+package passes an HEVC codec string to Media Source Extensions. The test
+simulates codec support and stops at buffer creation. Confirm decoding and
+HDR presentation on a physical TV.
+
 After `pnpm build`, run `node --test scripts/playback-soak.mjs` with
 Chrome and FFmpeg (libx264 and AAC) installed. It generates two minutes of
 1080p24 test video with silent stereo audio in a temporary directory.

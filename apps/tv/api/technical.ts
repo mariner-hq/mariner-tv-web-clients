@@ -8,6 +8,8 @@ const schema = v.object({
   probe_state: text,
   hls_audio_selection: v.nullish(v.boolean()),
   source_hdr: v.nullish(v.boolean()),
+  hdr_output_available: v.nullish(v.boolean()),
+  hdr_output_codec: text,
   audio_tracks: v.array(v.object({ track_index: number, language: text, codec: text, channels: number })),
   subtitle_tracks: v.nullish(v.array(v.object({
     language: text, title: text, format: text, forced: v.optional(v.boolean()), hearing_impaired: v.optional(v.boolean()),

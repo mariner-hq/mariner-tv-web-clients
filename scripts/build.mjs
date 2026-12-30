@@ -23,7 +23,8 @@ for (const platform of ['browser', 'webos', 'tizen']) {
   await cp('LICENSE-APACHE', `${dir}/LICENSE-APACHE`)
   await cp('node_modules/preact/LICENSE', `${dir}/preact-license.txt`)
   await cp('node_modules/valibot/LICENSE.md', `${dir}/valibot-license.txt`)
-  await cp('node_modules/hls.js/dist/hls.light.min.js', `${dir}/hls.js`)
+  // The light build rejects HEVC in MPEG-TS, including HDR streams.
+  await cp('node_modules/hls.js/dist/hls.min.js', `${dir}/hls.js`)
   await cp('node_modules/hls.js/LICENSE', `${dir}/hls-license.txt`)
   await cp('platforms/hls-notices.txt', `${dir}/hls-notices.txt`)
   await cp('node_modules/qrcode-generator/dist/qrcode.js', `${dir}/qr.js`)
