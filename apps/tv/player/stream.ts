@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { resumePoint } from '../../../packages/playback/index.ts'
 import type { Playback, Stream } from '../api/playback.ts'
+import type { ResumeMode } from '../api/preferences.ts'
 import { attach, type Quality } from './hls.ts'
 
-export interface Selection { id: string; title: string; restart: boolean; resume?: number }
+export interface Selection { id: string; title: string; mode: ResumeMode; resume?: number }
 
 // Changing tracks or seeking may replace the reader, but keeps the same launch.
 function useLaunch(api: Playback, selection: Selection) {
@@ -17,7 +18,7 @@ function useLaunch(api: Playback, selection: Selection) {
     const result = await launch.current
     write.current = result?.write
     if (at !== undefined) return at
-    if (selection.restart) return 0
+    if (selection.mode === 'restart') return 0
     if (result) return resumePoint(result.state)
     return selection.resume ?? resumePoint(await api.state(selection.id))
   }

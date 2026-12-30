@@ -10,18 +10,23 @@ const snapshot = v.object({ preferences: v.array(v.object({
 const applied = v.object({ ...pair, source: v.string(), applied: v.boolean() })
 export type Preference = v.InferOutput<typeof snapshot>['preferences'][number]
 export type FinishTarget = 'stay' | 'home' | 'details'
+export type ResumeMode = 'ask' | 'resume' | 'restart'
 
 function finishTarget(value: unknown): FinishTarget {
   return value === 'home' || value === 'details' ? value : 'stay'
 }
 
+function resumeMode(value: unknown): ResumeMode {
+  return value === 'ask' || value === 'restart' ? value : 'resume'
+}
+
 export function preferences({ read }: ReturnType<typeof transport>) {
-  let restart = false
+  let resume = resumeMode(undefined)
   let revision = 0
   async function list() {
     const before = revision
     const rows = (await read(snapshot, api.preferences)).preferences
-    if (revision === before) restart = rows.find(row => row.key === 'playback.resume_behaviour')?.value === 'restart'
+    if (revision === before) resume = resumeMode(rows.find(row => row.key === 'playback.resume_behaviour')?.value)
     return rows
   }
   async function playback() {
@@ -45,8 +50,8 @@ export function preferences({ read }: ReturnType<typeof transport>) {
       : await read(applied, api.setPreference, { id, body: { value } })
     if (result.key !== id || !result.applied) throw Error('Preference not applied')
     revision++
-    if (id === 'playback.resume_behaviour') restart = result.value === 'restart'
+    if (id === 'playback.resume_behaviour') resume = resumeMode(result.value)
     return { ...pref, value: result.value, source: result.source }
   }
-  return { list, playback, save, restart: () => restart, revision: () => revision }
+  return { list, playback, save, resumeMode: () => resume, revision: () => revision }
 }

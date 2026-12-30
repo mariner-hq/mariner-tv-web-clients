@@ -34,11 +34,11 @@ export function Browser(props: Props) {
   const { session, message, signOut } = props
   useLayoutEffect(restoreReading, [])
   const client = useViewerClient(props)
-  const [, setRestart] = useState(false)
+  const [, setResume] = useState(client.media.preferences.resumeMode)
   useLayoutEffect(() => {
     let active = true
     void client.media.preferences.list().then(rows => {
-      if (active) setRestart(client.media.preferences.restart())
+      if (active) setResume(client.media.preferences.resumeMode())
       const code = rows.find(row => row.key === 'interface.language')?.value
       if (active && !client.media.preferences.revision() && typeof code === 'string') switchLanguage(code)
     }).catch(() => undefined)

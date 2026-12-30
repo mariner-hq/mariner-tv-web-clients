@@ -9,6 +9,7 @@ import { useControls } from './controls.ts'
 import { Captions } from './Captions.tsx'
 import { Audio, audioLabel, useAudio } from './Audio.tsx'
 import { Finish } from './Finish.tsx'
+import { ResumeChoice } from './ResumeChoice.tsx'
 import { Chapters } from './Markers.tsx'
 import { useExtras } from './extras.ts'
 import { QualityPicker, SpeedPicker } from './Settings.tsx'
@@ -95,10 +96,12 @@ function selectedLanguage(tracks: ReturnType<typeof useAudio>, index?: number) {
 }
 
 export function Player(props: Props) {
+  const [selected, choose] = useState<Selection>()
   if (!baseline() && !videoFormats().some(([, supported]) => supported)) {
     return <Unsupported {...props} />
   }
-  return <Solo {...props} />
+  if (props.selection.mode === 'ask' && !selected) return <ResumeChoice {...props} choose={choose} />
+  return <Solo {...props} selection={selected ?? props.selection} />
 }
 
 const unavailable: Record<string, string> = {

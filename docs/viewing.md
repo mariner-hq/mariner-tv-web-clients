@@ -69,6 +69,9 @@ the stream at the current position with subtitles burned into the video.
 Changing audio or subtitles while paused keeps the video paused.
 Chapters, Skip intro, Skip credits and Next episode appear when available.
 The **Start over** preference also applies to the next episode, including autoplay.
+With **Ask**, opening a series episode or advancing to a partially watched
+episode offers Resume and Start over. Selecting an explicit Resume or
+Start over button on Home or in details goes straight to playback.
 Series and season pages offer the matching episode
 from Continue Watching or Up Next, falling back to the first available
 episode for a new series. When enabled in viewer preferences,

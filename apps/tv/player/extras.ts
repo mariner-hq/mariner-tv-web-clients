@@ -6,8 +6,8 @@ import { useMarkers } from './Markers.tsx'
 
 export function useExtras(api: Playback, id: string, position: number, duration: number) {
   const [episode, setEpisode] = useState<Pick<Selection, 'id' | 'title'>>()
-  const restart = api.preferences.restart()
-  const following = useMemo(() => episode && { ...episode, restart }, [episode, restart])
+  const mode = api.preferences.resumeMode()
+  const following = useMemo(() => episode && { ...episode, mode }, [episode, mode])
   const [settings, setSettings] = useState<Awaited<ReturnType<Playback['preferences']['playback']>>>()
   const markers = useMarkers(api, id, position, duration)
   useEffect(() => {

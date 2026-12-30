@@ -68,9 +68,9 @@ function Playback({ card, nav, resumeSeconds, checked, viewer }: HeroProps) {
   if (card.kind !== 'item' || card.unavailable) return null
   const play = (restart: boolean) => {
     const fresh = checked && Date.now() - checked < 5000
-    nav.launch({ id: card.id, title: card.title, restart, ...(fresh && { resume: resumeSeconds }) })
+    nav.launch({ id: card.id, title: card.title, mode: restart ? 'restart' : 'resume', ...(fresh && { resume: resumeSeconds }) })
   }
-  const restart = resumeSeconds > 0 && viewer.media.preferences.restart()
+  const restart = resumeSeconds > 0 && viewer.media.preferences.resumeMode() === 'restart'
   return <>
     <button class="play" data-key="play" onClick={() => { play(restart) }}>
       <Icon name={restart ? 'restart' : 'play'} />{restart ? s.restart : resumeSeconds ? s.resume : s.play}
