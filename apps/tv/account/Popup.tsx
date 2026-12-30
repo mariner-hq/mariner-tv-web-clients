@@ -4,10 +4,11 @@ import { remoteCode } from '../remote.ts'
 
 interface Props {
   label: string
+  value?: string
   children: (close: () => void) => ComponentChildren
 }
 
-export function Popup({ label, children }: Props) {
+export function Popup({ label, value, children }: Props) {
   const [open, show] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const popup = useRef<HTMLDialogElement>(null)
@@ -23,7 +24,9 @@ export function Popup({ label, children }: Props) {
     popup.current?.querySelector<HTMLButtonElement>('[data-dismiss]')?.click()
   }
   return <>
-    <button ref={trigger} aria-haspopup="dialog" onClick={() => { show(true) }}>{label}</button>
+    <button ref={trigger} aria-haspopup="dialog" aria-label={value && `${label}: ${value}`} onClick={() => { show(true) }}>
+      {value ? <output dir="auto">{value}</output> : label}
+    </button>
     {open && <dialog class="sessions" aria-label={label} ref={popup}
       onCancel={event => { event.preventDefault(); dismiss() }}
       onKeyDown={event => {

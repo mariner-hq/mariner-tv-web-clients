@@ -60,10 +60,14 @@ Press Down from the playback buttons to change speed or choose
 from the stream's available quality levels. Auto lets the player adjust
 quality as bandwidth changes. Back closes an open menu or stops playback.
 Choose a text subtitle track and adjust size, color and timing for the
-current video. Selecting a supported bitmap track restarts
+current video. To change the preferred language across devices, open
+your profile, select the current **Subtitle language**, choose a language
+from the grid and select **Save**. Back closes the grid without selecting.
+Selecting a supported bitmap track restarts
 the stream at the current position with subtitles burned into the video.
 Changing audio or subtitles while paused keeps the video paused.
 Chapters, Skip intro, Skip credits and Next episode appear when available.
+The **Start over** preference also applies to the next episode, including autoplay.
 Series and season pages offer the matching episode
 from Continue Watching or Up Next, falling back to the first available
 episode for a new series. When enabled in viewer preferences,

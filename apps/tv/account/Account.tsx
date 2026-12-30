@@ -12,6 +12,7 @@ import { Appearance, Portrait } from './Appearance.tsx'
 import { Password } from './Password.tsx'
 import { useStatistics } from './Statistics.tsx'
 import { Guide } from './Guide.tsx'
+import { SettingValue } from './SettingValue.tsx'
 import { Icon } from '../Icon.tsx'
 
 interface Props extends IdentityProps {
@@ -39,12 +40,13 @@ function Setting({ row, viewer, nav }: Pick<Props, 'viewer' | 'nav'> & { row: Re
   const choice = items[index]
   const volume = pref.key === 'playback.default_volume' && items.length > 10
   const dirty = choice?.value !== pref.value
-  const change = (step: number) => {
+  const choose = (next: number) => {
     if (nav.busy.current) return
     set('idle')
-    select(Math.abs(step) === 1 ? (index + step + items.length) % items.length
-      : Math.max(0, Math.min(index + step, items.length - 1)))
+    select(next)
   }
+  const change = (step: number) => { choose(Math.abs(step) === 1 ? (index + step + items.length) % items.length
+    : Math.max(0, Math.min(index + step, items.length - 1))) }
   async function save(option?: Option) {
     if (nav.busy.current) return
     nav.busy.current = true
@@ -68,7 +70,7 @@ function Setting({ row, viewer, nav }: Pick<Props, 'viewer' | 'nav'> & { row: Re
       </strong>
       {volume && <button onClick={() => { change(-10) }}>−10</button>}
       <button aria-label={`${row.title} −`} onClick={() => { change(-1) }}>−</button>
-      <output dir="auto">{choice?.name}</output>
+      <SettingValue row={row} index={index} choose={choose} />
       <button aria-label={`${row.title} +`} onClick={() => { change(1) }}>+</button>
       {volume && <button onClick={() => { change(10) }}>+10</button>}
       <button aria-disabled={!dirty} onClick={() => {

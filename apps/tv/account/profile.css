@@ -52,6 +52,10 @@
 .account .preferences section:focus-within { box-shadow: inset 0 0 0 .08rem var(--accent) }
 .account .preferences strong { overflow-wrap: break-word }
 .account .preferences output { color: var(--foam); overflow-wrap: break-word }
+.account .preferences button:focus output { color: inherit }
+.account [data-row=languages] { margin-top: .75rem }
+.account [data-row=languages] button { width: 23%; margin: 0 1%; min-width: 0; overflow-wrap: anywhere }
+.account [data-row=languages] button[aria-pressed=true]::before { content: '✓ ' }
 .account [data-dirty=true] small { color: var(--coral); font-weight: 600 }
 .account .preferences button[aria-disabled=false]:not(:focus) { border-color: var(--accent); color: var(--accent) }
 .account .sessions .panel { border-radius: 1.3rem; border-color: var(--edge) }
