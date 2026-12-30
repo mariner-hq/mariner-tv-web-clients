@@ -6,6 +6,19 @@ import { screens, startup } from './screens.mjs'
 const legacy = await readFile('platforms/legacy.js', 'utf8')
 const worker = await build({ entryPoints: ['apps/tv/posterWorker.ts'], write: false, minify: true, target: 'chrome53' })
 
+// Earlier TV engines understand logical spacing only under the WebKit names.
+const spacing = {
+  name: 'legacy-spacing',
+  setup(builder) {
+    builder.onLoad({ filter: /\.css$/ }, async ({ path }) => {
+      const source = await readFile(path, 'utf8')
+      const contents = source.replace(/([{;]\s*)(margin|padding)-inline-(start|end):([^;}]+)/g,
+        '$1-webkit-$2-$3:$4;$2-inline-$3:$4')
+      return { contents, loader: 'css' }
+    })
+  },
+}
+
 export async function bundles(outdir, sourcemap = false) {
   const options = {
     bundle: true, outdir, sourcemap,
@@ -15,7 +28,7 @@ export async function bundles(outdir, sourcemap = false) {
   }
   await build({ ...options, globalName: 'MarinerShell', banner: { js: legacy },
     define: { POSTER_WORKER: JSON.stringify(worker.outputFiles[0].text) }, stdin: startup, entryNames: 'main' })
-  await build({ ...options, entryPoints: {
+  await build({ ...options, plugins: [spacing], entryPoints: {
     style: 'apps/tv/style.css', Account: 'apps/tv/account/screen.css', Discover: 'apps/tv/discovery/style.css',
     Theater: 'apps/tv/player/screen.css', Editor: 'apps/tv/browse/editor.css',
   } })

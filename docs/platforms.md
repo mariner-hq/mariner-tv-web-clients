@@ -23,6 +23,12 @@ or `getSystemInfo().sdkVersion` and record the app’s user agent alongside the
 installed OS. For example, [webOS 25 uses Chromium 120][l-engine] even when
 the TV originally shipped with webOS 24.
 
+The build includes WebKit fallbacks for direction-aware margins and padding.
+Browser tests remove the unprefixed declarations and check English and Arabic
+sign-in layouts. A separate test removes newer JavaScript and browser APIs
+before restoring a session, playing a title and enabling subtitles. These
+checks run in current Chrome; older TV engines still require device tests.
+
 ## Remote input
 
 Both platforms use key codes 37–40 for Left, Up, Right and Down, and 13 for
