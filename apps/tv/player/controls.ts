@@ -96,8 +96,13 @@ export function useControls(video: HTMLVideoElement | null, close: () => void, s
   const toggle = () => { if (video?.paused) play(); else hold(video) }
   useLayoutEffect(() => {
     const seek = (delta: number) => { current.current.seek(current.current.position + delta) }
+    // A pending autoplay still reports paused until the decoder has enough data.
+    const playPause = () => {
+      if (video?.autoplay && video.readyState < video.HAVE_FUTURE_DATA) hold(video)
+      else toggle()
+    }
     const actions = new Map<number, () => void>([
-      [415, play], [19, () => { hold(video) }], [413, close], [10252, toggle], [32, toggle],
+      [415, play], [19, () => { hold(video) }], [413, close], [10252, playPause], [32, playPause],
       [412, () => { seek(-10) }], [417, () => { seek(10) }],
     ])
     if (hidden) quietActions(actions, seek, toggle, focus)

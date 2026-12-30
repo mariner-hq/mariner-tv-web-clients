@@ -38,7 +38,7 @@ await test('a stalled segment after a seek shows buffering and offers recovery a
   assert.deepEqual(log.stops, log.starts.slice(0, 2).map(entry => entry.reader))
 })
 
-for (const interruption of ['pagehide', 'MediaPause']) {
+for (const interruption of ['pagehide', 'MediaPause', 'MediaPlayPause']) {
   await test(`${interruption} before the playlist arrives prevents late autoplay`, async t => {
     const { page, log } = await player(t)
     const pending = Promise.withResolvers()
@@ -46,7 +46,8 @@ for (const interruption of ['pagehide', 'MediaPause']) {
     await page.keyboard.press('Enter')
     const playlist = await pending.promise
     if (interruption === 'pagehide') await page.evaluate(() => globalThis.dispatchEvent(new globalThis.Event('pagehide')))
-    else await page.locator('video').dispatchEvent('keydown', { keyCode: 19 })
+    else await page.locator('video').dispatchEvent('keydown', { keyCode: interruption === 'MediaPause' ? 19 : 10252 })
+    assert.equal(await page.locator('video').evaluate(video => video.autoplay), false)
     await playlist.fallback()
     await page.waitForFunction(() => globalThis.document.querySelector('video').readyState >= 3)
     assert.equal(await page.locator('video').evaluate(video => video.paused), true)

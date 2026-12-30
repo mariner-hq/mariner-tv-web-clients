@@ -31,7 +31,7 @@ export function Finish({ title, following, delay, next, restart, close, finish, 
   useLayoutEffect(() => {
     if (!following || seconds === undefined) return
     const key = (event: KeyboardEvent) => {
-      if (![27, 461, 10009, 19].includes(remoteCode(event))) return
+      if (![27, 461, 10009, 19, 10252, 32].includes(remoteCode(event))) return
       event.preventDefault()
       event.stopImmediatePropagation()
       cancel()

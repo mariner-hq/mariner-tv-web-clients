@@ -54,7 +54,7 @@ player controls to scrub, Left or Right to preview a position, and Select
 to jump. The timeline shows buffered video, chapter names and preview images
 when available. If playback stalls for eight seconds, **Try again** lets you
 restart the stream. If a jump fails before playback resumes, retry returns
-to the requested time. Pressing Pause while the stream loads or leaving
+to the requested time. Pressing Pause or Play/Pause while the stream loads or leaving
 the app keeps the video paused until you press Play. Seeking, selecting
 a chapter or skipping an intro while paused also preserves the pause.
 Press Down from the playback buttons to change speed or choose
@@ -82,7 +82,8 @@ Start over button on Home or in details goes straight to playback.
 Series and season pages offer the matching episode
 from Continue Watching or Up Next, falling back to the first available
 episode for a new series. When enabled in viewer preferences,
-autoplay offers a countdown at the end of an episode. Press Back to cancel.
+autoplay offers a countdown at the end of an episode. Press Back, Pause or
+Play/Pause to cancel.
 
 ## Profiles
 

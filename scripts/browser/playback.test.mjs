@@ -85,6 +85,15 @@ await test('confirmed autoplay counts down before opening the next episode', asy
   await page.keyboard.press('Escape')
 })
 
+await test('the combined Play/Pause remote key cancels the next episode countdown', async t => {
+  const { page } = await finish(t, true)
+  const cancel = page.getByRole('button', { name: 'Cancel autoplay' })
+  await cancel.waitFor()
+  await cancel.dispatchEvent('keydown', { keyCode: 10252 })
+  await page.locator('.finish button:focus').filter({ hasText: 'Next episode' }).waitFor()
+  assert.equal(await cancel.count(), 0)
+})
+
 await test('Back cancels autoplay and keeps restart reachable', async t => {
   const { page, log } = await finish(t, true)
   await page.getByRole('button', { name: 'Cancel autoplay' }).waitFor()
