@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useLayoutEffect, useState } from 'preact/hooks'
 import type { Playback } from '../api/playback.ts'
 import { technical, type Technical } from '../api/technical.ts'
 import { Drawer, Choice } from './Drawer.tsx'
@@ -10,7 +10,7 @@ export const audioLabel = () => names[document.documentElement.lang] ?? 'Audio'
 
 export function useAudio(api: Playback, id: string) {
   const [tracks, set] = useState<Track[]>([])
-  useEffect(() => technical(api.client, id, info => {
+  useLayoutEffect(() => technical(api.client, id, info => {
     if (!info?.hls_audio_selection) return
     const valid = info.audio_tracks.every(({ track_index: n }) => n != null && Number.isSafeInteger(n) && n >= 0)
     if (valid) set(info.audio_tracks)

@@ -3,6 +3,27 @@ import { test } from 'node:test'
 import { pausedAt, player } from './playback.mjs'
 import { respond } from './catalog.mjs'
 
+await test('embedded subtitles discovered by a late probe become selectable without restarting the reader', async t => {
+  const { page, item, log } = await player(t)
+  let probes = 0
+  let lists = 0
+  await page.route(`${item}/technical-info`, route => route.fulfill({ json: {
+    probe_state: ++probes === 1 ? 'pending' : 'ok', audio_tracks: [],
+    subtitle_tracks: probes === 1 ? [] : [{ language: 'en', format: 'vtt' }],
+  } }))
+  await page.route(`${item}/subtitles`, route => route.fulfill({ json: ++lists === 1 ? [] : [
+    { id: 'cc', format: 'vtt', language: 'en', servable: true },
+  ] }))
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).click()
+  await page.getByText('Subtitles: Off').click()
+  await page.getByRole('button', { name: 'en', exact: true }).click()
+  await page.getByText('Subtitles: en').waitFor()
+  assert.equal(log.starts.length, 1)
+  assert.equal(lists, 2)
+  assert.equal(probes, 2)
+})
+
 await test('foreign audio leaves default subtitles off for matching audio', async t => {
   const { page, item } = await player(t)
   await respond(page, 'me/preferences', { preferences: [

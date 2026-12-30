@@ -36,7 +36,7 @@ function probe(client: Client, id: string) {
 
 // The first read may queue a probe. Share each read across audio and captions,
 // and stop scheduling retries as soon as the requesting screen closes.
-export function technical(client: Client, id: string, receive: (info?: Technical) => void) {
+export function technical(client: Client, id: string, receive: (info?: Technical, refreshed?: boolean) => void) {
   let active = true
   let timer: number | undefined
   let delay = 1000
@@ -46,7 +46,7 @@ export function technical(client: Client, id: string, receive: (info?: Technical
       if (info.probe_state === 'pending' && delay <= 4000) {
         timer = window.setTimeout(load, delay)
         delay *= 2
-      } else receive(info)
+      } else receive(info, delay > 1000)
     }, () => { if (active) receive() })
   }
   load()

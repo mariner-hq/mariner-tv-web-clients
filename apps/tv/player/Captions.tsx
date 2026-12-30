@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'preact/hooks'
+import { useLayoutEffect, useMemo, useState } from 'preact/hooks'
 import { captionBlob, captionTracks } from '../api/captions.ts'
 import { technical } from '../api/technical.ts'
 import { preferred, type Defaults } from '../../../packages/captions/index.ts'
@@ -74,46 +74,50 @@ function useCaption({ client, id, video, anchor, unavailable }: Props, attempt: 
   return failed
 }
 
-function useDefault({ client, id, defaults, language }: Props, tracks?: Tracks | null) {
-  const [index, set] = useState(-1)
-  useLayoutEffect(() => {
-    if (!defaults || !tracks?.length) return
-    if (defaults.mode === 'foreign_audio' && defaults.language && language === undefined) {
-      return technical(client, id, info => { set(preferred(tracks, defaults, info?.audio_tracks[0]?.language)) })
-    }
-    set(preferred(tracks, defaults, language))
-    return undefined
-  }, [client, id, tracks, defaults, language])
-  return index
-}
-
-function useTracks({ client, id, burn }: Props) {
+function useTracks({ client, id, burn, defaults, language }: Props) {
   const textOnly = !burn
+  const [primary, setPrimary] = useState<string | null>()
   const [list, setList] = useState<{ client: Props['client']; id: string; tracks: Tracks | null }>()
   const [attempt, retry] = useState(0)
   useLayoutEffect(() => {
     let active = true
-    void captionTracks(client, id).then(tracks => {
-      if (active) setList({ client, id, tracks: textOnly ? tracks.filter(track => track.servable) : tracks })
-    }, () => { if (active) setList({ client, id, tracks: null }) })
-    return () => { active = false }
+    let latest = captionTracks(client, id)
+    function display(request: Promise<Tracks>) {
+      void request.then(tracks => {
+        if (!active || latest !== request) return
+        setList({ client, id, tracks: textOnly ? tracks.filter(track => track.servable) : tracks })
+      }, () => {
+        if (active && latest === request) setList(previous =>
+          previous?.client === client && previous.id === id ? previous : { client, id, tracks: null })
+      })
+    }
+    display(latest)
+    const stop = technical(client, id, (info, refreshed) => {
+      setPrimary(info?.audio_tracks[0]?.language)
+      if (!refreshed || info?.probe_state !== 'ok' || !info.subtitle_tracks?.length) return
+      latest = captionTracks(client, id)
+      display(latest)
+    })
+    return () => { active = false; stop() }
   }, [client, id, attempt, textOnly])
   const tracks = list?.client === client && list.id === id ? list.tracks : undefined
-  return { tracks, retry: () => { retry(attempt + 1) } }
+  const spoken = language === undefined ? primary : language
+  const automatic = useMemo(() => tracks && defaults ? preferred(tracks, defaults, spoken) : -1, [tracks, defaults, spoken])
+  return { tracks, automatic, retry: () => { retry(attempt + 1) } }
 }
 
-function useSelection(props: Props, tracks?: Tracks | null) {
-  const [manual, select] = useState<number>()
-  const automatic = useDefault(props, tracks)
-  const index = props.bitmap && tracks ? tracks.findIndex(track => track.id === props.bitmap) : manual ?? automatic
+function useSelection(props: Props, automatic: number, choices?: Tracks | null) {
+  const [manual, select] = useState<string | null>()
+  const id = props.bitmap ?? manual
+  const index = id === undefined ? automatic : choices?.findIndex(track => track.id === id) ?? -1
   return { index, select }
 }
 
 export function Captions(props: Props) {
-  const { tracks, retry } = useTracks(props)
+  const { tracks, automatic, retry } = useTracks(props)
   const [preview, showPreview] = useState<Track>()
-  const { index, select } = useSelection(props, tracks)
   const choices = preview && tracks ? [...tracks, preview] : tracks
+  const { index, select } = useSelection(props, automatic, choices)
   const selected = choices?.[index]
   const [reload, refresh] = useState(0)
   const [delay, adjust] = useState(0)
@@ -125,13 +129,13 @@ export function Captions(props: Props) {
       showPreview({ id: 'preview', servable: true, format: 'vtt', preview: blob, language: row.language ?? null,
         title: row.release_name || row.title || row.provider, forced: row.forced, hearing_impaired: row.hearing_impaired })
       props.burn?.()
-      select(tracks.length)
+      select('preview')
     } }}
     delay={delay} adjust={adjust} unavailable={!!props.unavailable}
     select={next => {
       if (failed && next === index) refresh(reload + 1)
       const track = choices[next]
       props.burn?.(track && !track.servable ? track.id : undefined)
-      select(next)
+      select(track?.id ?? null)
     }} />
 }

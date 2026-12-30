@@ -21,6 +21,30 @@ async function picker(t, empty = false) {
   return { page, item, log, requests, search: page.getByText('Find subtitles for this playback only') }
 }
 
+await test('a provider preview stays selected when newly probed tracks appear ahead of it', async t => {
+  const { page, item } = await player(t)
+  const pending = Promise.withResolvers()
+  await page.route(`${item}/technical-info`, route => { pending.resolve(route) })
+  await page.route(`${item}/technical-info`, route => route.fulfill({ json: {
+    probe_state: 'pending', audio_tracks: [],
+  } }), { times: 1 })
+  await page.route(`${item}/subtitles`, route => route.fulfill({ json: [] }), { times: 1 })
+  await respond(page, 'items/m/subtitles/search', [candidate()])
+  await page.route(`${item}/subtitles/preview`, route => route.fulfill(preview))
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).click()
+  await page.getByText('Subtitles: Off').click()
+  await page.getByText('Find subtitles for this playback only').click()
+  await page.getByRole('button', { name: /Night/ }).click()
+  await page.getByText('Subtitles: es · Night · SDH').click()
+  await (await pending.promise).fulfill({ json: {
+    probe_state: 'ok', audio_tracks: [], subtitle_tracks: [{ language: 'en', format: 'vtt' }],
+  } })
+  await page.getByRole('button', { name: 'en', exact: true }).waitFor()
+  await page.getByRole('button', { name: 'es · Night · SDH', pressed: true }).waitFor()
+  assert.equal(await page.locator('video track').getAttribute('srclang'), 'es')
+})
+
 await test('remote preview on a title with no tracks follows seeks without storing subtitles', async t => {
   const { page, item, log, requests } = await picker(t, true)
   await page.route(`${item}/subtitles/preview`, route => {
