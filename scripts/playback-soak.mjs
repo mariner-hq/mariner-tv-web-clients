@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { env } from 'node:process'
@@ -17,13 +17,19 @@ const formats = ['mpegts', 'fmp4']
 
 function generate(directory) {
   const ffmpeg = (...args) => execFileSync('ffmpeg', ['-nostdin', '-loglevel', 'error', ...args], { cwd: directory })
-  ffmpeg('-f', 'lavfi', '-i', 'testsrc2=size=480x270:rate=24', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo',
+  ffmpeg('-f', 'lavfi', '-i', 'testsrc2=size=480x270:rate=24',
     '-t', '120', '-vf', 'scale=1920:1080', '-c:v', 'libx264', '-threads', '4', '-preset', 'veryfast',
-    '-crf', '25', '-g', String(segment * 24), '-sc_threshold', '0', '-c:a', 'aac', 'source.mp4')
+    '-crf', '25', '-g', String(segment * 24), '-sc_threshold', '0', 'source.mp4')
   for (const format of formats) {
     mkdirSync(join(directory, format))
-    ffmpeg('-stream_loop', '-1', '-i', 'source.mp4', '-t', String(seconds), '-c', 'copy', '-f', 'hls', '-hls_time', String(segment),
+    // Loop video alone to avoid accumulating AAC encoder delay. Cap frames
+    // because -t alone can include reordered frames from the next GOP.
+    ffmpeg('-stream_loop', String(Math.ceil(seconds / 120) - 1), '-i', 'source.mp4',
+      '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-frames:v', String(seconds * 24),
+      '-t', String(seconds), '-c:v', 'copy', '-c:a', 'aac', '-f', 'hls', '-hls_time', String(segment),
       '-hls_playlist_type', 'vod', '-hls_segment_type', format, `${format}/video.m3u8`)
+    const playlist = readFileSync(join(directory, format, 'video.m3u8'), 'utf8')
+    assert.equal(playlist.match(/#EXTINF:/g)?.length, seconds / segment, `${format} fixture segment count`)
   }
 }
 

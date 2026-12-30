@@ -35,14 +35,18 @@ span through completion, allowing two four-second fragments for rounding
 and keyframe alignment. Frame counts are browser diagnostics.
 
 For a longer run, set `TV_SOAK_MINUTES=30` (2–120 whole minutes). FFmpeg
-repeats the encoded two-minute source on a continuous timeline. Allow room
-for both sets of segments in the system temporary directory. The diagnostic
+repeats the two-minute video and encodes a single continuous audio track.
+The generator caps the video frame count and checks both playlist lengths
+before opening Chrome. This prevents a partial final segment from distorting
+the buffer measurements. Allow room for both sets of segments in the
+system temporary directory. The diagnostic
 output includes waits after playback starts and approximate JavaScript heap
 samples each minute when Chrome exposes them. These estimates exclude
 decoder memory and can be rounded by the browser.
 
-In a 30-minute desktop Chrome run, each build fetched 450 segments,
-reported 43,195 frames with zero drops or waits after startup, and made
+In a 30-minute desktop Chrome run with the earlier looped audio fixture,
+each build fetched 450 segments, reported 43,195 frames with zero drops
+or waits after startup, and made
 179 progress writes. Both retained under 80 seconds of media and released
 their reader on Back. Heap samples were coarse (10–14 MiB). These results
 cover the generated fixture only; long sessions on TVs still need testing.
