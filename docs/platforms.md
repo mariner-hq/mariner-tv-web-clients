@@ -2,7 +2,7 @@
 
 Mariner targets Samsung Tizen and LG webOS TVs from 2018 onward. These are
 development targets. The table describes the vendors’ original platform
-releases; it records no successful Mariner installs or playback tests.
+releases. See [physical TV results](#physical-tv-results) for tested builds.
 
 | Year | [Samsung Tizen][s-engine] | Chromium | [LG webOS TV][l-engine] | Chromium |
 |---|---|---:|---|---:|
@@ -133,6 +133,29 @@ Report Node, browser, simulator or emulator, and physical TV results separately.
 Follow the [TV review checklist](tv-ux.md) on hardware, including cold launch,
 remote navigation, server access, playback and suspend/resume. Record the
 model, installed OS, engine, server version, input device and outcome.
+
+## Physical TV results
+
+### LG 65UR73006LA · client `e0d6315`
+
+The webOS package ran under a separate test ID and title on firmware
+33.31.90, SDK 10.3.2, Chromium 120. Inputs came from the web inspector.
+
+- Live sign-in loaded seven Home rows. All 48 directional events moved
+  focus. Time to the second animation frame was 30 ms median, 67 ms p95
+  and 104 ms maximum. The server version was unrecorded.
+- A local HTTP fixture served a five-second 160×90 HLS clip. The player
+  recovered from two HTTP 502 responses on the same reader. After a
+  failed seek, Retry requested 60 seconds again and the next subtitle
+  retained its yellow style and 250 ms delay.
+- With a stalled segment, Buffering appeared and Retry became available
+  after 8.06 seconds. Both requests used the same 70.6-second target.
+  Changing audio while paused sent track index 7 and waited for Play.
+  Back released the reader and returned focus to Resume.
+
+This run did not measure physical remote latency or panel presentation.
+The fixture reused the same clip for each request. Actual track output,
+long-form playback, HDR and suspend/resume still need hardware checks.
 
 [s-engine]: https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html
 [l-engine]: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine
