@@ -86,6 +86,11 @@ autoplay offers a countdown at the end of an episode. Press Back to cancel.
 
 ## Profiles
 
+If your profile has a **Rating limit**, the TV displays it in your profile.
+Your server enforces the limit. The TV does not offer a PIN override because
+the current server unlocks the whole session, which can stay signed in
+across app restarts.
+
 Open your profile to change your avatar, display name, theme or password, manage linked devices,
 review your playback activity, see viewing statistics or
 change playback, subtitle and Home preferences. Choose English, Spanish,

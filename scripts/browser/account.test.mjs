@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { home, movie, respond } from './catalog.mjs'
-import { screen, server, withSession } from './fixtures.mjs'
+import { screen, server, user, withSession } from './fixtures.mjs'
 import { finish } from './playback.mjs'
 
 await test('profile shows viewer statistics and preserves the latest avatar on a name change', async t => {
@@ -9,19 +9,24 @@ await test('profile shows viewer statistics and preserves the latest avatar on a
   await respond(page, 'home', home())
   await respond(page, 'me/preferences', snapshot())
   await respond(page, 'me/stats', { total_watched_seconds: 5400, total_plays: 3, total_completed_items: 2 })
-  await withSession(page)
-  const profile = { id: 'profile', avatar_key: '2-1', display_name: 'Sam' }
+  const viewer = user()
+  viewer.profile.max_content_rating = 'PG'
+  await withSession(page, 'browser', viewer)
+  const profile = { ...viewer.profile, avatar_key: '2-1' }
   await respond(page, 'auth/me', { id: 'viewer', username: 'sam', profile })
   await page.route(`${server}/api/v1/me/profile`, route => {
     assert.deepEqual(route.request().postDataJSON(), { display_name: 'Sami', avatar_key: '2-1' })
     return route.fulfill({ json: { ...profile, display_name: 'Sami' } })
   })
   await page.locator('#viewer').click()
+  const limit = page.getByText('Rating limit: PG', { exact: true })
+  await limit.waitFor()
   await page.locator('.stats').getByText('1.5', { exact: true }).waitFor()
   await page.locator('[data-key=identity]').click()
   await page.getByLabel('Display name', { exact: true }).fill('Sami')
   await page.keyboard.press('Enter')
   await page.locator('[data-key=identity]:focus').waitFor()
+  await limit.waitFor()
   await page.keyboard.press('Escape')
   await page.locator('#viewer:focus').getByText('Sami').waitFor()
 })
