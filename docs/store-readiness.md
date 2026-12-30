@@ -92,6 +92,11 @@ movie and a new screenshot directory:
 node scripts/review-journey.mjs "$HOME/Beacon Passage" "$HOME/TV review drafts"
 ```
 
+For a translated interface, append `ar`, `de`, `es`, `fr` or `pt` and use
+a new destination for each run. English (`en`) is the default. The sample
+movie, its library metadata and the English caption stay the same so
+right-to-left interfaces also exercise mixed text directions.
+
 The walkthrough uses synthetic server responses, converts the movie to
 HLS and WebVTT, and checks playback, the active caption, the final progress
 write and reader release. It saves four 1920×1080 draft PNGs per platform:

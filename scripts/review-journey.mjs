@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { argv } from 'node:process'
@@ -14,6 +14,11 @@ const source = resolve(argv[2])
 const output = resolve(argv[3])
 const title = 'Beacon Passage'
 const anchor = 80
+const language = argv[4] ?? 'en'
+assert.ok(['en', 'ar', 'de', 'es', 'fr', 'pt'].includes(language), 'Choose en, ar, de, es, fr or pt')
+const labels = language === 'en'
+  ? { search: 'Search', find: 'Search by title', resume: 'Resume', captions: 'Subtitles', off: 'Off', pause: 'Pause', play: 'Play' }
+  : JSON.parse(readFileSync(`apps/tv/locales/${language}.json`, 'utf8')).main
 
 function prepare(cwd) {
   const file = join(source, `${title}.mp4`)
@@ -23,6 +28,7 @@ function prepare(cwd) {
 }
 
 async function library(page, item, cwd) {
+  await respond(page, 'me/preferences', { preferences: [{ key: 'interface.language', value: language }] })
   const progress = { completed: false, position_seconds: anchor, duration_seconds: 180 }
   const film = movie({ title, ...progress, runtime: 3, genres: [{ id: 'g', name: 'Animation' }],
     overview: 'As the sun rises over the bay, a lone sailboat follows the beacon to the western shore.',
@@ -54,26 +60,26 @@ async function capture(t, platform, cwd) {
   await page.setViewportSize({ width: 1920, height: 1080 })
   await library(page, item, cwd)
   await page.reload()
-  await page.locator('[data-key=play]:focus').waitFor()
+  await page.locator(`html[lang=${language}] [data-key=play]:focus`).waitFor()
   await page.locator('.backdrop[src^="blob:"]').evaluate(image => image.decode())
   await page.getByText('Nouro').waitFor()
   await shot('home')
-  await page.getByRole('navigation').getByText('Search', { exact: true }).click()
-  await page.getByLabel('Search by title').fill('Beacon')
+  await page.getByRole('navigation').getByText(labels.search, { exact: true }).click()
+  await page.getByLabel(labels.find).fill('Beacon')
   await page.keyboard.press('Enter')
   await page.locator('.tile:focus .poster[src^="blob:"]').evaluate(image => image.decode())
   await shot('search')
   await page.keyboard.press('Enter')
-  await page.getByText('Resume', { exact: true }).waitFor()
+  await page.getByText(labels.resume, { exact: true }).waitFor()
   await page.locator('.detail .backdrop[src^="blob:"]').evaluate(image => image.decode())
   await shot('details')
   await page.keyboard.press('Enter')
-  await page.getByText('Subtitles: Off').click()
+  await page.getByText(`${labels.captions}: ${labels.off}`).click()
   await page.getByRole('button', { name: 'en', exact: true }).click()
   await page.waitForFunction(() => globalThis.document.querySelector('video track')?.track.activeCues?.[0]?.text
     === 'The sail passes across the reflection.')
-  await page.getByText('Pause', { exact: true }).click()
-  await page.getByText('Play', { exact: true }).waitFor()
+  await page.getByText(labels.pause, { exact: true }).click()
+  await page.getByText(labels.play, { exact: true }).waitFor()
   assert.ok(await page.locator('video').evaluate(video => video.videoWidth === 1280 && video.webkitAudioDecodedByteCount > 0))
   await shot('playback')
   await page.keyboard.press('Escape')
