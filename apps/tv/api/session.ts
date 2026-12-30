@@ -28,8 +28,9 @@ export function remember(session?: Saved) {
       return !localStorage.getItem(key)
     }
     const { id, origin, token } = session
-    localStorage.setItem(key, JSON.stringify({ id, origin, token }))
-    return true
+    const value = JSON.stringify({ id, origin, token })
+    localStorage.setItem(key, value)
+    return localStorage.getItem(key) === value
   } catch {
     return false
   }

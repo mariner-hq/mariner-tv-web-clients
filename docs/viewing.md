@@ -12,7 +12,8 @@ Open your account menu to switch between dark and high contrast or sign out.
 **Stay signed in** is on by default in the TV packages. Turn it off on a
 shared TV. The app saves an origin-bound session token in local storage and
 never stores passwords. Back at the root asks before exiting. Exiting keeps
-a remembered session; signing out removes it.
+a remembered session. If sign-out or switching accounts warns that this
+TV may sign in again, revoke the TV session from another device.
 
 ## Home and libraries
 
@@ -24,7 +25,9 @@ Home features a title from Continue Watching or Up Next, then falls back
 to a daily selection of featured movies and shows. The highlighted title
 stays in its original row. Move along the top Continue Watching or Up Next
 row to preview a title. Press Up to reach its playback controls. Back from
-a Home row returns to the navigation bar.
+a Home row returns to the navigation bar. When you return to Home after
+the app was in the background, the rows refresh to reflect recent viewing
+on other devices.
 
 Open a library directly from Home to search
 within it. Page Up and Page Down move between result pages on keyboards.
