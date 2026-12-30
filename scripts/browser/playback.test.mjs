@@ -68,6 +68,14 @@ await test('remote scrubbing previews without starting another stream until Sele
   await page.keyboard.press('Escape')
 })
 
+await test('a short rounding gap between playlist and title produces one terminal save', async t => {
+  const { page, log } = await finish(t, false, 50.8)
+  await page.getByText('Finished', { exact: true }).waitFor()
+  await page.keyboard.press('Escape')
+  await page.locator('[data-key=play]:focus').waitFor()
+  assert.deepEqual(log.saves, [{ position_seconds: 50.8, duration_seconds: 50.8 }])
+})
+
 await test('confirmed autoplay counts down before opening the next episode', async t => {
   const { page, log } = await finish(t, true)
   await nextEpisode(page)

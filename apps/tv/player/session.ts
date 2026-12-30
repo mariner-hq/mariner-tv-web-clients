@@ -28,19 +28,22 @@ function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, 
     const record = checkpoints(anchor, duration, at => api.save(id, at, duration, write), warn)
     let current = anchor
     let running = false
+    const nearEnd = () => duration - current <= Math.min(1, duration * 0.02)
     update(anchor)
     const playing = () => { running = played.current = true }
     const save = () => { if (running) record(current) }
     const tick = () => {
       if (!video.readyState) return
       current = video.currentTime + anchor
+      // The final timeupdate and pause can both precede ended.
+      if (video.ended && nearEnd()) current = duration
       update(current)
       if (running) record(current, true)
     }
     const ended = () => {
       tick()
       // An HLS playlist can end early. Allow only a small timestamp rounding gap.
-      if (!running || !duration || duration - current > Math.min(1, duration * 0.02)) {
+      if (!running || !duration || !nearEnd()) {
         fail(true)
         return
       }
