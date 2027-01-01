@@ -7,6 +7,7 @@ const shared = new Map([
   ['preact', 'h,Fragment'],
   ['valibot', 'array,object,string,number,boolean,nullish,nullable,optional,exactOptional,parse,pipe,regex,minValue,literal,strictObject,variant,picklist,strictTuple,safeParse'],
   [resolve('apps/tv/api/endpoints.ts'), 'endpoints'],
+  [resolve('apps/tv/api/probeCache.ts'), 'recent'],
   ['preact/hooks', 'useState,useLayoutEffect,useEffect,useRef,useMemo,useCallback'],
   [resolve('apps/tv/strings.ts'), 'strings'],
   [resolve('apps/tv/language.ts'), 'localized,switchLanguage'],
@@ -15,13 +16,13 @@ const shared = new Map([
   [resolve('apps/tv/Artwork.tsx'), 'Artwork'],
   [resolve('apps/tv/remote.ts'), 'focusControl,mediaKeys,remoteCode,listenRemote'],
   [resolve('apps/tv/deferred.tsx'), 'Connect'],
-  [resolve('apps/tv/api/transport.ts'), 'RequestError,transport,proxyOrigin,serverOrigin'],
+  [resolve('apps/tv/api/transport.ts'), 'RequestError,MissingEndpoint,transport,proxyOrigin,serverOrigin'],
   [resolve('apps/tv/api/session.ts'), 'authentication,logout,login,remember'],
-  [resolve('apps/tv/api/technical.ts'), 'technical,probe'],
   [resolve('packages/playback/index.ts'), 'clock,clampSeek,resumePoint,reachedEnd'],
 ])
 
 const theater = new Map([
+  ['../api/technical.ts', 'technical,probe'],
   ['hls.ts', 'attach,attachParty'],
   ['Drawer.tsx', 'Drawer,Choice'],
   ['Captions.tsx', 'Captions'],

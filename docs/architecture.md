@@ -60,26 +60,23 @@ reader controls on demand and uses the viewer’s queue, so returning Home
 can still wait for the final save. The architecture check rejects runtime
 imports of solo playback and progress from room code.
 
-Production uses authenticated HLS. The deferred solo player can also accept
-a native source provider. Only browser fixtures supply it today. A provider
-must authorize a single item, preserve launch ownership and return an HTTPS
-URL on the configured server origin that supports anonymous CORS media
-requests. It must never put the account token in a URL. A growing remux
-must supply a finalization check and keep its original timeline anchor.
+The deferred solo player requests a grant only over HTTPS with a versioned
+progress writer. The grant adapter validates the item-specific relative
+URL and keeps it in memory. Management calls use the account bearer;
+media GET and HEAD use only the grant. Older servers use authenticated HLS.
 
 `packages/delivery` matches probed SDR sources with one mono or stereo
 audio track against native `canPlayType` results. The video level is a
 decoder requirement estimated from frame dimensions and rate; the server
 does not report the encoded level. Ambiguous probes, HDR, high bit depth,
 alternate audio and subtitle burn-in stay on HLS. A seek outside a growing
-remux checks for a finalized Range source on demand. If unavailable, the
-player starts HLS at the target. Watch Together always uses its server-owned reader.
+remux checks for a finalized Range source on demand. While the stream is
+sequential, only `start_seconds` changes and local time starts at zero.
+Watch Together always uses its server-owned reader.
 
-The provider owns authorization and must distinguish unavailable delivery
-from denied access. During playback the player renews the same URL on the
-provider's schedule, including during pause. It revokes on teardown. Native
-media errors hide HTTP status, so the provider must verify whether the
-grant expired, access was denied or delivery failed. Expiry permits one
+The player renews the same grant on the server's schedule, including during
+pause, and revokes on teardown. Native media errors hide HTTP status, so
+the player checks the grant URL with HEAD. A grant 401 permits one
 fresh grant at the current position. Denial stops playback. Delivery failure
 allows authenticated HLS within the same launch.
 
@@ -91,6 +88,20 @@ servers receive no automatic exit retry. Closing the TV app can interrupt
 the queue; no pending viewing history is stored on the device.
 
 <a id="review-before-10000-lines"></a>
+
+## Ownership review at 9,995 production lines
+
+Native delivery and session pagination brought the client close to its
+10,000-line checkpoint. The grant adapter replaces the provisional provider.
+Both session views share one page reader. Direct Play and remux share one
+decoder adapter; progress and launch ownership stay above all solo readers.
+Moving technical probes out of startup reduced initial JavaScript from
+102,352 to 102,142 bytes; CSS stayed at 31,446 bytes. Media Info and Theater
+bundle the parser separately but share a per-client cache. The browser
+journey checks for one request across both. The [LG fixture](device-testing.md) measured a 236 ms
+native seek; the grant exchange has no device timing yet. Keep the current
+limits. Before further expansion, review repeated screen loading and
+request lifecycle code for consolidation.
 
 ## State lifetimes
 

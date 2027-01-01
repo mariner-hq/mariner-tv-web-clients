@@ -69,6 +69,24 @@ function response(spec, op, name, shape) {
 }
 
 const pairing = ['deviceStart', 'devicePoll']
+const grants = ['issueGrant', 'renewGrant', 'revokeGrant', 'grantedMedia', 'probeGrant']
+
+function grantContract(spec, { definition, at }, name) {
+  const media = name === 'grantedMedia' || name === 'probeGrant'
+  const security = media ? 'playbackGrant' : 'bearerAuth'
+  assert(definition.security?.some(option => Object.keys(option).length === 1 && option[security]),
+    `${at}: missing ${security} authentication`)
+  if (media) mediaContract(spec, definition, at)
+}
+
+function mediaContract(spec, definition, at) {
+  const scheme = spec.components?.securitySchemes?.playbackGrant
+  assert(scheme?.type === 'apiKey' && scheme.in === 'query' && scheme.name === 'grant', `${at}: expected grant query`)
+  for (const [status, header] of [[200, 'Accept-Ranges'], [206, 'Content-Range']]) {
+    const result = resolve(spec, definition.responses?.[status], at)
+    assert(result.headers?.[header], `${at}: missing ${header}`)
+  }
+}
 
 function advertisesAudio(spec) {
   const { definition, at } = operation(spec, 'technical')
@@ -80,9 +98,12 @@ function advertisesAudio(spec) {
 
 export function checkOperation(spec, name, audio = true) {
   const op = operation(spec, name)
+  if (grants.includes(name)) grantContract(spec, op, name)
   const shapes = responses(audio)
   assert(Object.hasOwn(shapes, name), `${op.at}: missing TV contract`)
-  parameters(spec, op, queries(audio)[name])
+  const paged = name === 'sessions' && op.params.has('query.offset')
+  if (paged) shapes.sessions = { items: shapes.sessions, offset: 'integer', has_more: 'boolean' }
+  parameters(spec, op, paged ? { offset: 'integer', limit: 'integer' } : queries(audio)[name])
   request(spec, op, bodies[name])
   response(spec, op, name, shapes[name])
 }
@@ -100,6 +121,7 @@ export function checkFeatures(spec, mode = 'full') {
 export function checkContracts(spec, mode) {
   const features = checkFeatures(spec, mode)
   const skipped = [...pairing, 'start', 'technical']
+  if (!grants.some(name => Object.hasOwn(spec.paths, endpoints[name].split(' ')[1]))) skipped.push(...grants)
   if (!Object.hasOwn(spec.paths, endpoints.relatedShows.split(' ')[1])) skipped.push('relatedShows')
   const names = Object.keys(endpoints).filter(name => !skipped.includes(name))
   for (const name of names) checkOperation(spec, name)

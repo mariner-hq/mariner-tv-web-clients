@@ -11,6 +11,7 @@ const mutation = { expected_viewer: text, mutation_id: text, base_revision: coun
 const write = { ...mutation, ...sample, launch_id: text }
 
 export const bodies = {
+  issueGrant: { mode: choices('direct', 'remux'), container: text, video_codec: text, audio_codec: text, start_seconds: 'number' },
   previewCaption: { provider: text, provider_file_id: text, language: optional(nullable(text)),
     title: optional(nullable(text)), release_name: optional(nullable(text)), hearing_impaired: 'boolean', forced: 'boolean' },
   login: { username: text, password: text },
@@ -40,6 +41,7 @@ export const bodies = {
 
 export function queries(audio) {
   return {
+    grantedMedia: { start_seconds: 'number' }, probeGrant: { start_seconds: 'number' },
     person: paging, genre: paging, playlistItems: paging, library: paging,
     collection: paging, favorites: paging, episodes: paging,
     search: { ...paging, q: text, type: optional(choices('movie', 'tv', 'music')) },

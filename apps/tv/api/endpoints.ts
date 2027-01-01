@@ -1,5 +1,10 @@
 // Method and path are checked against the server's published specification.
 export const endpoints = {
+  issueGrant: 'POST /api/v1/items/{id}/playback-grants',
+  renewGrant: 'POST /api/v1/playback-grants/{grant_id}/renew',
+  revokeGrant: 'DELETE /api/v1/playback-grants/{grant_id}',
+  grantedMedia: 'GET /api/v1/items/{id}/playback-stream',
+  probeGrant: 'HEAD /api/v1/items/{id}/playback-stream',
   themes: 'GET /api/v1/themes',
   theme: 'PUT /api/v1/me/theme',
   password: 'PUT /api/v1/me/password',

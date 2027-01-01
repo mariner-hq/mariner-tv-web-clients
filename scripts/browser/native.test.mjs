@@ -4,15 +4,16 @@ import { test } from 'node:test'
 import { URL } from 'node:url'
 import { respond } from './catalog.mjs'
 import { server } from './fixtures.mjs'
+import { provide } from './grants.mjs'
 import { pausedAt, player } from './playback.mjs'
 
 const movie = readFileSync(new URL('./native.bin', import.meta.url))
 const firstFragment = movie.subarray(0, movie.indexOf('moof', movie.indexOf('moof') + 4) - 4)
-const url = `${server}/fixture.mp4`
+const url = `${server}/api/v1/items/m/playback-stream?grant=secret&start_seconds=`
 
 async function setup(t, container = 'mp4', behavior = 'play', platform = 'browser') {
   const { page, log, item } = await player(t, 120, platform)
-  if (behavior === 'renew') await page.clock.install()
+  if (behavior.startsWith('renew')) await page.clock.install()
   const writes = []
   let launches = 0
   const snapshot = { viewer_id: 'viewer', version: 1, transport_read_only: true, revision: 3, outcome: 'current',
@@ -33,14 +34,21 @@ async function setup(t, container = 'mp4', behavior = 'play', platform = 'browse
       resolution_width: 160, resolution_height: 90, video_frame_rate: 5, duration_seconds: container === 'mp4' ? 60 : 105 },
   })
   const reads = []
-  await page.route(`${server}/fixture.mp4*`, route => {
+  let probed = false
+  await page.route(`${item}/playback-stream?*`, route => {
     const request = route.request()
     const { range, authorization } = request.headers()
     assert.equal(authorization, undefined)
+    if (request.method() === 'HEAD') {
+      probed = true
+      return route.fulfill({ status: { denied: 404, expired: 401, reject: 422 }[behavior] ?? 200,
+        headers: { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'Accept-Ranges',
+          'accept-ranges': behavior === 'growing' ? 'none' : 'bytes' } })
+    }
     assert.match(range, /^bytes=\d+-/)
     reads.push(request.url())
     if (behavior === 'reject') return route.fulfill({ status: 415 })
-    if (container === 'avi' && request.url() === url) {
+    if (container === 'avi' && !probed) {
       return route.fulfill({ status: 200, contentType: 'video/mp4', body: firstFragment,
         headers: { 'access-control-allow-origin': '*', 'accept-ranges': 'none' } })
     }
@@ -49,35 +57,9 @@ async function setup(t, container = 'mp4', behavior = 'play', platform = 'browse
       'access-control-allow-origin': '*', 'accept-ranges': 'bytes', 'content-range': `bytes ${start}-${movie.length - 1}/${movie.length}`,
     } })
   })
-  await provide(page, behavior)
+  await provide(page, behavior, item, url)
   await page.keyboard.press('Enter')
   return { page, log, reads, video: page.locator('video'), writes, launches: () => launches }
-}
-
-// Inject the provider at the public Player boundary; no test switch ships.
-async function provide(page, behavior) {
-  await page.addScriptTag({ url: 'Theater.js' })
-  await page.addScriptTag({ url: 'Player.js' })
-  await page.evaluate(({ url, behavior }) => {
-    const { Player } = globalThis.MarinerPlayer
-    globalThis.calls = []
-    globalThis.renewals = 0
-    globalThis.revoked = 0
-    globalThis.MarinerPlayer = { Player(props) {
-      props.api.native = async (id, plan, anchor) => {
-        globalThis.calls.push({ id, ...plan, anchor })
-        if (behavior === 'defer') await new Promise(resolve => { globalThis.grant = resolve })
-        return {
-          url: behavior === 'foreign' ? 'https://other.example.test/fixture.mp4' : url,
-          renewAfter: 300, renew: async () => { globalThis.renewals++; return 60 },
-          revoke: async () => { globalThis.revoked++ },
-          failure: async () => ['denied', 'expired'].includes(behavior) ? behavior : 'delivery',
-          finalized: plan.mode === 'remux' ? async () => behavior === 'growing' ? undefined : `${url}?final` : undefined,
-        }
-      }
-      return Player(props)
-    } }
-  }, { url, behavior })
 }
 
 await test('native MP4 resumes, seeks and falls back once at the paused playhead', async t => {
@@ -85,7 +67,7 @@ await test('native MP4 resumes, seeks and falls back once at the paused playhead
   await page.waitForFunction(() => globalThis.document.querySelector('video')?.currentTime > 45.1)
   await page.keyboard.press('Space')
   assert.deepEqual(await page.evaluate(() => globalThis.calls), [
-    { id: 'm', mode: 'direct', video: 'h264', audio: 'aac', anchor: 0 },
+    { container: 'mp4', mode: 'direct', video_codec: 'h264', audio_codec: 'aac', start_seconds: 0 },
   ])
   assert.equal(log.starts.length, 0)
   assert.ok(reads.length)
@@ -113,18 +95,18 @@ for (const behavior of ['play', 'growing']) {
     await page.waitForFunction(() => globalThis.document.querySelector('video')?.currentTime > .1)
     await page.keyboard.press('Space')
     assert.deepEqual(await page.evaluate(() => globalThis.calls), [
-      { id: 'm', mode: 'remux', video: 'h264', audio: 'aac', anchor: 45 },
+      { container: 'mp4', mode: 'remux', video_codec: 'h264', audio_codec: 'aac', start_seconds: 45 },
     ])
     assert.ok(await video.evaluate(v => v.buffered.end(0) < 15))
     await page.getByText('Skip intro').click()
     await pausedAt(page, 60)
-    assert.equal(reads.includes(`${url}?final`), behavior === 'play')
-    assert.deepEqual(log.starts.map(entry => entry.start_seconds), behavior === 'play' ? [] : [60])
+    assert.equal(reads.at(-1), url + (behavior === 'play' ? 45 : 60))
+    assert.deepEqual(log.starts, [])
   })
 }
 
-await test('unsupported native delivery falls back without a second viewer action', async t => {
-  const { page, log } = await setup(t, 'mp4', 'reject')
+for (const behavior of ['reject', 'legacy', 'unsupported']) await test(`native ${behavior} falls back once`, async t => {
+  const { page, log } = await setup(t, 'mp4', behavior)
   await page.waitForFunction(() => {
     const v = globalThis.document.querySelector('video')
     return v?.currentSrc.startsWith('blob:') && v.currentTime > .2
@@ -142,7 +124,7 @@ for (const behavior of ['denied', 'foreign', 'expired']) {
       await video.dispatchEvent('error')
     }
     await page.locator('.solo-status[role=alert]').waitFor()
-    assert.equal(await page.evaluate(() => globalThis.revoked), attempts)
+    await page.waitForFunction(n => globalThis.revoked === n, attempts)
     assert.equal(launches(), 1)
     assert.deepEqual(log.starts, [])
   })
@@ -163,14 +145,30 @@ await test('renewal keeps a paused URL stable, follows new timing and stops on B
   const { page, reads } = await setup(t, 'mp4', 'renew')
   await page.waitForFunction(() => globalThis.document.querySelector('video')?.currentTime > 45.1)
   await page.keyboard.press('Space')
+  const renewed = page.waitForResponse('**/handle/renew')
   await page.clock.fastForward(300000)
+  await (await renewed).finished()
+  await page.waitForFunction(() => globalThis.renewals === 1)
   await page.clock.fastForward(60000)
-  assert.equal(await page.evaluate(() => globalThis.renewals), 2)
+  await page.waitForFunction(() => globalThis.renewals === 2)
   assert.equal(reads.length, 1)
   await page.keyboard.press('Escape')
   await page.locator('#viewer').waitFor()
+  await page.waitForFunction(() => globalThis.revoked === 1)
   await page.clock.fastForward(60000)
   assert.deepEqual(await page.evaluate(() => [globalThis.revoked, globalThis.renewals]), [1, 2])
+})
+
+await test('renewal 401 replaces the grant while paused without signing out or launching twice', async t => {
+  const { page, log, launches } = await setup(t, 'mp4', 'renew401')
+  await page.waitForFunction(() => globalThis.document.querySelector('video')?.currentTime > 45.1)
+  await page.keyboard.press('Space')
+  const at = await page.locator('video').evaluate(v => v.currentTime)
+  await page.clock.fastForward(300000)
+  await page.waitForFunction(() => globalThis.calls.length === 2 && globalThis.revoked === 1)
+  await pausedAt(page, at)
+  assert.equal(launches(), 1)
+  assert.deepEqual(log.starts, [])
 })
 
 await test('an unexpectedly short native remux continues on HLS without finishing the movie', async t => {

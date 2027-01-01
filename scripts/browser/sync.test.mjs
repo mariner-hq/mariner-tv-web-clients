@@ -4,6 +4,22 @@ import { player } from './playback.mjs'
 import { server } from './fixtures.mjs'
 import { movie, respond } from './catalog.mjs'
 
+await test('without playback sync an eligible MP4 resumes on legacy HLS without requesting grants', async t => {
+  const { page, item } = await player(t)
+  await respond(page, 'items/m/technical-info', {
+    probe_state: 'ok', source_hdr: false, high_bit_depth: false, audio_tracks: [{ codec: 'aac', channels: 2 }],
+    summary: { container: 'mp4', video_codec: 'h264', video_profile: 'High', video_pix_fmt: 'yuv420p',
+      resolution_width: 160, resolution_height: 90, video_frame_rate: 5, duration_seconds: 120 },
+  })
+  const grants = []
+  page.on('request', request => { if (request.url().includes('playback-grants')) grants.push(request.url()) })
+  const stream = page.waitForRequest(`${item}/hls?*`)
+  await page.keyboard.press('Enter')
+  assert.match((await stream).url(), /start_seconds=45/)
+  assert.doesNotMatch((await stream).url(), /playback_sync/)
+  assert.deepEqual(grants, [])
+})
+
 for (const outcome of ['duplicate', 'conflict']) {
   await test(`lost save acknowledgement: reconcile ${outcome} before sending a newer position`, async t => {
     const { page, item } = await player(t)

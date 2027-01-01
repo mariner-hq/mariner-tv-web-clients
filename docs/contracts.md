@@ -11,6 +11,8 @@ MARINER_SPEC=/path/to/current.json node scripts/contracts.mjs
 MARINER_CONTRACT=baseline MARINER_SPEC=/path/to/older.json node scripts/contracts.mjs
 ```
 
+Both modes check all five grant operations if any grant route is present.
+The sessions response may be an array or an offset page with `has_more`.
 Both modes check ranked related series when the server declares the route.
 The TV uses genre matches when an older server returns 404.
 The default (`full`) requires every other TV operation and both feature groups.

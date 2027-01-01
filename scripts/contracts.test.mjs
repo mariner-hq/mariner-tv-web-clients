@@ -14,6 +14,23 @@ const query = (name, schema) => ({ in: 'query', name, schema })
 const id = { in: 'path', name: 'id', required: true, schema: text }
 const ref = name => ({ $ref: `#/components/schemas/${name}` })
 
+test('native probes must accept a grant alone and advertise byte seeking', () => {
+  const playbackGrant = { type: 'apiKey', in: 'query', name: 'grant' }
+  const head = { parameters: [id, query('start_seconds', number)], security: [{ playbackGrant: [] }],
+    responses: { 200: { headers: { 'Accept-Ranges': {} } }, 206: { headers: { 'Content-Range': {} } } } }
+  const spec = { paths: { '/api/v1/items/{id}/playback-stream': { head } }, components: { securitySchemes: { playbackGrant } } }
+  const check = () => checkOperation(spec, 'probeGrant')
+  check()
+  head.security[0].bearerAuth = []
+  assert.throws(check, /authentication/)
+  delete head.security[0].bearerAuth
+  playbackGrant.in = 'header'
+  assert.throws(check, /grant query/)
+  playbackGrant.in = 'query'
+  delete head.responses[200].headers['Accept-Ranges']
+  assert.throws(check, /Accept-Ranges/)
+})
+
 function login() {
   const request = object({ username: text, password: text, remember: bool }, ['username', 'password'])
   const profile = object({ id: text, display_name: text, kind: text, avatar_key: label,

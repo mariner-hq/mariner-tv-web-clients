@@ -1,5 +1,6 @@
 import * as v from 'valibot'
 import { endpoints } from './endpoints.ts'
+import { sessionRows } from './sessions.ts'
 import type { transport } from './transport.ts'
 
 type Client = ReturnType<typeof transport>
@@ -8,10 +9,10 @@ const devices = v.array(v.object({
   id: v.string(), name: label, label, model: label, platform: label, browser: label,
   active_session_count: v.number(), last_seen_at: v.number(),
 }))
-const links = v.array(v.object({ is_current: v.boolean(), device_id: label }))
+const links = v.object({ is_current: v.boolean(), device_id: label })
 
 async function currentDevice(client: Client) {
-  const sessions = await client.read(links, endpoints.sessions)
+  const sessions = await sessionRows(client, links)
   return sessions.find(row => row.is_current)?.device_id
 }
 

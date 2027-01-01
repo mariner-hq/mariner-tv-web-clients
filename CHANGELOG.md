@@ -4,6 +4,10 @@
 
 ### Watching
 
+- Play compatible solo titles directly or in an MP4 remux on HTTPS servers
+  with playback grants and versioned sync. Keep the same viewing progress
+  when delivery switches to HLS.
+- Read paginated session lists while preserving support for older servers.
 - Reuse available stream segments when seeking beyond the TV's memory
   buffer. Recover a lost player after sleep and wait for Play.
 - Reconnect to your existing Watch Together seat from a TV and recover

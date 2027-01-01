@@ -1,5 +1,6 @@
 import * as v from 'valibot'
 import { endpoints } from './endpoints.ts'
+import { recent } from './probeCache.ts'
 import type { transport } from './transport.ts'
 
 const text = v.nullish(v.string())
@@ -24,7 +25,6 @@ const schema = v.object({
 
 export type Technical = v.InferOutput<typeof schema>
 type Client = ReturnType<typeof transport>
-const recent = new WeakMap<Client, { id: string; until: number; request: Promise<Technical> }>()
 
 export function probe(client: Client, id: string) {
   const entry = recent.get(client)

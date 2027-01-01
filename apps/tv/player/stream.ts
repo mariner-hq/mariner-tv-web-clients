@@ -47,9 +47,10 @@ export function useStream(api: Playback, selection: Selection, video: HTMLVideoE
     let active = true
     let stop: (() => void) | undefined
     const reject = () => { if (active) fail(true) }
-    if (api.native && (request.at === undefined || renewed.current) && !bitmap && audio === undefined && !hdr) {
+    if (api.client.base.startsWith('https:') && (request.at === undefined || renewed.current) && !bitmap && audio === undefined && !hdr) {
       void position.then(at => {
         if (!active) return
+        if (!launch.write.current) { reload(at, !video.autoplay); return }
         stop = attachNative(api, video, selection.id, at, {
           started: setStream, replace: target => { reload(target, !video.autoplay) },
           denied: () => { deny(true); fail(true) },

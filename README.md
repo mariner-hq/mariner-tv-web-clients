@@ -41,7 +41,7 @@ Captured in Chrome using the packaged client and a [sample movie](docs/testing.m
 | Samsung Tizen | [Sign for your TV or use the emulator](https://github.com/mariner-hq/mariner-docs/blob/main/docs/guide/samsung-tizen.md) | The packaged app runs in desktop Chrome. Emulator and hardware validation are pending. |
 
 We target 2018 and newer TVs. Check [TV and server compatibility](https://github.com/mariner-hq/mariner-docs/blob/main/docs/reference/tv-compatibility.md) before installing.
-HDR requires a compatible server, display and decoder. Device pairing and alternate audio depend on server support. Playback currently uses HLS; direct play and downloads are unavailable.
+HDR requires a compatible server, display and decoder. Device pairing and alternate audio depend on server support. Development builds support Direct Play and MP4 remux for compatible solo titles on HTTPS servers with playback grants and versioned playback sync. Older servers use HLS. Downloads are unavailable.
 
 ## Getting started
 

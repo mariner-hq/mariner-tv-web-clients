@@ -53,7 +53,9 @@ with `ffmpeg -f lavfi -i color=c=teal:s=160x90:r=5:d=5 -c:v libx264 -pix_fmt yuv
 The fixture represents one segment of a longer title. Check that the player
 uses the full duration and anchor returned by the server, including for cues.
 
-The native playback journeys inject a test provider at the Player boundary.
+The native playback journeys intercept grant management and media HTTP
+requests from the packaged player. They check bearer isolation, renewal,
+expiry, denial and compatibility with servers missing the grant endpoint.
 They serve a short prefix of fragmented MP4 for a growing remux and the full
 file with Range support for direct or finalized playback. Regenerate the
 silent fixture with:

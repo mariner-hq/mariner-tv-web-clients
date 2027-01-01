@@ -71,8 +71,15 @@ function technical(audio) {
 }
 
 // null means the TV ignores the response body. Strings are non-JSON media types.
+const grantResponses = {
+  issueGrant: { grant_id: text, playback_url: text, renew_after_seconds: number, expires_in_seconds: number },
+  renewGrant: { renew_after_seconds: number, expires_in_seconds: number },
+  revokeGrant: null, grantedMedia: null, probeGrant: null,
+}
+
 export function responses(audio) {
   return {
+    ...grantResponses,
     themes: [{ ...named, description: label }], theme: profile, password: { status: choices('password_changed') },
     parties: [{ ...identity, created_by_name: text, created_by_avatar_key: label, seat_count: number }],
     createParty: party, party, joinParty: party, readyParty: party, startParty: party,
@@ -108,10 +115,9 @@ export function responses(audio) {
     activity: { total: number, items: [{ id: text, created_at: number, event_name: text, event_data: 'unknown' }] },
     devices: [{ id: text, name: label, label, model: label, platform: label, browser: label,
       active_session_count: number, last_seen_at: number }],
-    renameDevice: null, mergeDevice: null, revokeDevice: null,
+    renameDevice: null, mergeDevice: null, revokeDevice: null, revoke: null, logout: null,
     sessions: [{ id: text, is_current: bool, device_id: label, device_name: label, device_label: label,
       browser: label, platform: label, last_seen_at: number, expires_at: number }],
-    revoke: null, logout: null,
     home: { libraries: [library], featured: [entry], continue_watching: [item], up_next: [item],
       favorites: [item], recently_added: [{ library, recently_added: [entry] }] },
     libraries: [library], library: entries, search: { ...entries, people: optional([person]), suggestion: label },

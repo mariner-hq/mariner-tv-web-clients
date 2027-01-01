@@ -7,11 +7,13 @@ await test('Sessions protects this TV, confirms remote sign-out and keeps failed
   const page = await screen(t)
   await respond(page, 'home', home())
   const row = { last_seen_at: 1700000000, expires_at: 4000000000, is_current: false }
-  await respond(page, 'me/sessions', [
+  const rows = [
     { ...row, id: 'me', device_label: 'webOS', is_current: true },
     { ...row, id: 'other', device_name: 'Office' },
     { ...row, id: 'old', device_label: 'Expired', expires_at: 20 },
-  ])
+  ]
+  await respond(page, 'me/sessions', { items: rows.slice(0, 1), offset: 0, has_more: true })
+  await respond(page, 'me/sessions?offset=1&limit=100', { items: rows.slice(1), offset: 1, has_more: false })
   let deletes = 0
   await page.route(`${server}/api/v1/me/sessions/*`, route => {
     assert.ok(route.request().url().endsWith('/other'))

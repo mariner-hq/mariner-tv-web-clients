@@ -1,4 +1,4 @@
-import { safeParse, type GenericSchema, type InferOutput } from 'valibot'
+import { literal, object, safeParse, type GenericSchema, type InferOutput } from 'valibot'
 import { endpoints, resolveEndpoint, type Endpoint } from './endpoints.ts'
 
 export class RequestError extends Error {
@@ -17,6 +17,7 @@ export function serverOrigin(address: string) {
 }
 
 export const proxyOrigin = document.querySelector<HTMLMetaElement>('meta[name="server"]')?.content
+const unknownEndpoint = object({ code: literal('not_found'), message: literal('endpoint not found') })
 
 function sender(origin: string, token?: string, expired?: () => void) {
   const base = origin === proxyOrigin ? location.origin : serverOrigin(origin)
@@ -35,16 +36,30 @@ function sender(origin: string, token?: string, expired?: () => void) {
       redirect: 'error', credentials: 'omit', cache: 'no-store', signal: signal ?? null,
     })
     if (expiredResponse(response.status, path)) expired?.()
-    if (!response.ok) throw new RequestError(response.status)
+    if (!response.ok) await rejectResponse(path, response)
     return response
   }
 
-  return { send, base }
+  function mediaHead(address: string) {
+    if (new URL(address).origin !== base) throw new RequestError(400)
+    return fetch(address, { method: 'HEAD', credentials: 'omit', redirect: 'error', cache: 'no-store' })
+  }
+  return { send, base, mediaHead }
+}
+
+export class MissingEndpoint extends RequestError {}
+
+async function rejectResponse(path: string, response: Response) {
+  if (response.status === 404 && path.endsWith('/playback-grants')) {
+    const body: unknown = await response.json().catch(() => null)
+    if (safeParse(unknownEndpoint, body).success) throw new MissingEndpoint(404)
+  }
+  throw new RequestError(response.status)
 }
 
 function expiredResponse(status: number, path: string) {
   // Password changes also return 401 for a wrong current password.
-  return (status === 401 && path !== resolveEndpoint(endpoints.password).path) ||
+  return (status === 401 && path !== resolveEndpoint(endpoints.password).path && !/^\/api\/v1\/playback-grants\/[^/]+\/renew$/.test(path)) ||
     (status === 409 && path.endsWith('/playback-sync'))
 }
 
@@ -72,7 +87,7 @@ function artworkReader(send: ReturnType<typeof sender>['send']) {
 
 export function transport(origin: string, token?: string, expired?: () => void) {
   let revision = 0
-  const { send, base } = sender(origin, token, expired)
+  const { send, base, mediaHead } = sender(origin, token, expired)
   async function timed<T>(operation: Promise<T>, abort?: () => void) {
     let timer: number | undefined
     try {
@@ -119,5 +134,5 @@ export function transport(origin: string, token?: string, expired?: () => void) 
     }
     return timed(send(url.pathname, 'GET', undefined, signal))
   }
-  return { request, read, image, asset, base, timed, revision: () => revision }
+  return { request, read, image, asset, mediaHead, base, timed, revision: () => revision }
 }

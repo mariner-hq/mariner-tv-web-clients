@@ -20,6 +20,7 @@ interface Probe {
 
 interface NativePlan {
   mode: 'direct' | 'remux'
+  container: string
   video: string
   audio: string
 }
@@ -61,14 +62,13 @@ function codecs(source: Source, audio: string) {
   return { video, suffix: `; codecs="${type},${sound}"` }
 }
 
-function container(tokens: string[]) {
-  if (tokens.some(t => ['mov', 'mp4', 'm4v'].includes(t))) return 'video/mp4'
-  if (tokens.includes('webm')) return 'video/webm'
-  if (tokens.some(t => ['mkv', 'matroska'].includes(t))) return 'video/x-matroska'
-  return undefined
-}
+const containers = new Map([
+  ['mp4', 'video/mp4'], ['mov', 'video/mp4'], ['m4v', 'video/mp4'], ['webm', 'video/webm'],
+  ['matroska', 'video/x-matroska'], ['mkv', 'video/x-matroska'],
+])
 
 function remuxable(tokens: string[], video: string, audio: string) {
+  if (tokens.some(t => containers.get(t) === 'video/mp4')) return false
   if (!tokens.some(t => ['matroska', 'webm', 'avi', 'flv'].includes(t))) return false
   if (video === 'h264') return audio === 'aac' || audio === 'mp3'
   return video === 'hevc' ? audio === 'aac' : audio === 'opus'
@@ -95,11 +95,12 @@ export function nativePlan(info: Probe, accepts: (mime: string) => boolean): Nat
   const pair = codecs(source, audio)
   if (!pair) return
   const tokens = (source.container ?? '').toLowerCase().split(',').map(t => t.trim())
-  const mime = container(tokens)
   const { video, suffix } = pair
-  if (mime && accepts(mime + suffix)) return { mode: 'direct', video, audio }
-  if (mime !== 'video/mp4' && remuxable(tokens, video, audio) && accepts('video/mp4' + suffix)) {
-    return { mode: 'remux', video, audio }
+  for (const [container, mime] of containers) {
+    if (tokens.includes(container) && accepts(mime + suffix)) return { mode: 'direct', container, video, audio }
+  }
+  if (remuxable(tokens, video, audio) && accepts('video/mp4' + suffix)) {
+    return { mode: 'remux', container: 'mp4', video, audio }
   }
   return undefined
 }
