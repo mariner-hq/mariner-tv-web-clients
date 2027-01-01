@@ -1,0 +1,25 @@
+.theme-catalog { display: flex; align-items: flex-start; margin-top: .8rem }
+.theme-preview { width: 43% }
+.theme-preview svg {
+  display: block; width: 100%; border-radius: 1rem; border: .07rem solid var(--edge);
+  background: radial-gradient(ellipse at 68% 47%, var(--horizon), transparent 70%), var(--raised);
+}
+.theme-preview p { margin: 1rem 0 0; font-size: .9rem }
+.theme-list { width: 57%; max-height: 51vh; overflow-y: auto; margin: -.5rem 0; padding: .5rem; padding-inline-start: 1.65rem }
+.theme-list [data-row=themes] + [data-row=themes] { margin-top: .8rem }
+.theme-list button {
+  flex: 1; min-width: 0; display: flex; align-items: center; padding: .8rem;
+  text-align: start; border-radius: .8rem; overflow-wrap: break-word;
+}
+.theme-list button > span:last-child { min-width: 0; flex: 1 }
+.theme-list .swatch {
+  width: 3.65rem; height: 2.45rem; flex: none; margin-inline-end: .85rem;
+  border: .08rem solid var(--edge); border-radius: .5rem;
+  background: radial-gradient(circle at 68% 38%, var(--accent) 18%, transparent 20%),
+    linear-gradient(155deg, transparent 56%, var(--raised) 57%), var(--surface);
+}
+.theme-list [aria-pressed=true]::after { content: '✓'; margin-inline-start: .45rem; font-size: 1.25rem }
+.theme-list small { margin-top: .15rem }
+@media (forced-colors: active) {
+  .theme-preview svg, .theme-list .swatch { display: none }
+}

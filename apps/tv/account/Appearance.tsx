@@ -5,6 +5,7 @@ import { isAvatar } from '../avatar.ts'
 import type { IdentityProps } from './Identity.tsx'
 import { labels as l } from './options.ts'
 import { Popup } from './Popup.tsx'
+import { ThemePreview } from './ThemePreview.tsx'
 
 export interface AppearanceProps extends IdentityProps {
   theme: string
@@ -97,18 +98,22 @@ function Catalog({ viewer, profile, select, apply, nav }: AppearanceProps & { se
     }}>{s.retry}</button>
   </div> : <p role="status">{s.loading}</p>
   const current = profile.theme_id ?? null
-  return <>
-    <p>{l.themeHint}</p>
-    {current && !items.some(item => item.id === current) && <p role="status">{current} · {s.unavailable}</p>}
-    {[{ id: null, name: l.standard, description: null }, ...items].map(({ id, name, description }) =>
-      <div key={id ?? ''} data-row="themes">
-        <button aria-pressed={id === current} onClick={() => { select(id) }}
-          onFocus={() => { if (!nav.busy.current) apply(id ?? 'mariner-dark') }}>
-          <span>{name}</span>{description && <small>{description}</small>}
-        </button>
-        <small>{l.current} · {tvName(id, name)}</small>
-      </div>)}
-  </>
+  return <div class="theme-catalog">
+    <ThemePreview />
+    <div class="theme-list">
+      {current && !items.some(item => item.id === current) && <p role="status">{current} · {s.unavailable}</p>}
+      {[{ id: null, name: l.standard, description: null }, ...items].map(({ id, name, description }) =>
+        <div key={id ?? ''} data-row="themes">
+          <button aria-pressed={id === current} onClick={() => { select(id) }}
+            onFocus={() => { if (!nav.busy.current) apply(id ?? 'mariner-dark') }}>
+            <span class="swatch" aria-hidden="true" data-theme={id ?? 'mariner-dark'} />
+            <span><bdi>{name}</bdi>{description && <small>{description}</small>}
+              {name !== tvName(id, name) && <small>{l.current} · {tvName(id, name)}</small>}
+            </span>
+          </button>
+        </div>)}
+    </div>
+  </div>
 }
 
 function Picker(props: AppearanceProps & { avatar: boolean; close: () => void }) {

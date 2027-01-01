@@ -61,10 +61,6 @@
   background: var(--accent); color: var(--on-accent); border: .08rem solid var(--surface);
 }
 .account .sessions button[aria-pressed=true] { border-color: var(--accent); border-width: .22rem }
-.account [data-row=themes] { margin-top: 1rem }
-.account [data-row=themes] button { flex: 1; min-width: 0; text-align: start; overflow-wrap: break-word }
-.account [data-row=themes] > small { width: 32%; padding: 0 1rem }
-.account [data-row=themes] button[aria-pressed=true]::before { content: '✓ ' }
 .account .password label { margin-bottom: 1rem; justify-content: space-between }
 .account .password input { width: 54% }
 .account .guide h2 { font-size: 1.15rem; color: var(--accent) }

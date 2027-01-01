@@ -78,11 +78,20 @@ await test('remote previews built-in colors without saving; Back restores the or
   await respond(page, 'themes', palettes.map(([id]) => ({ id, name: id, css: 'body{display:none}' })))
   await page.getByText('Theme', { exact: true }).click()
   await page.locator('dialog').getByText('Default').waitFor()
+  const preview = page.locator('.theme-preview svg')
+  const initial = await preview.boundingBox()
+  const swatches = await page.locator('.swatch').evaluateAll(nodes =>
+    nodes.map(node => globalThis.getComputedStyle(node).backgroundImage))
+  assert.equal(new Set(swatches).size, palettes.length)
   await page.keyboard.press('ArrowDown')
   for (const [id, rgb] of palettes) {
     await page.keyboard.press('ArrowDown')
     await page.locator('dialog button:focus').getByText(id, { exact: true }).waitFor()
     assert.equal(await background(page.locator('dialog .panel')), `rgb(${rgb})`)
+    assert.deepEqual(await preview.boundingBox(), initial)
+    const list = await page.locator('.theme-list').boundingBox()
+    const focus = await page.locator('dialog button:focus').boundingBox()
+    assert.ok(focus.y >= list.y && focus.y + focus.height <= list.y + list.height)
   }
   await page.keyboard.press('Escape')
   await page.locator('button:focus').filter({ hasText: 'Theme' }).waitFor()

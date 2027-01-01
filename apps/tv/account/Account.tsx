@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
+import { reveal } from './reveal.ts'
 import type { Preference } from '../api/preferences.ts'
 import { remoteCode } from '../remote.ts'
 import { switchLanguage } from '../language.ts'
@@ -117,27 +118,6 @@ function heading(group: string) {
   if (group === 'playback') return l.playback
   if (group === 'subtitles') return s.captions
   return s.home
-}
-
-function reveal(panel: HTMLElement, target: EventTarget | null) {
-  if (!(target instanceof HTMLElement)) return
-  const popup = target.closest('dialog')
-  if (popup) {
-    const box = target.getBoundingClientRect()
-    const bounds = popup.getBoundingClientRect()
-    const top = popup.querySelector('[data-row=appearance]')?.getBoundingClientRect().bottom ?? bounds.top
-    if (box.bottom > bounds.bottom || box.top < top) target.scrollIntoView({ block: 'center' })
-    return
-  }
-  const section = target.closest('section')
-  if (!section) {
-    panel.scrollTop = 0
-    return
-  }
-  const box = section.getBoundingClientRect()
-  const margin = panel.clientHeight * .1
-  if (box.top < margin) panel.scrollTop += box.top - margin
-  else if (box.bottom > panel.clientHeight - margin) panel.scrollTop += box.bottom - panel.clientHeight + margin
 }
 
 export function Account(props: Props) {
