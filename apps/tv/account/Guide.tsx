@@ -1,4 +1,5 @@
 import { localized } from '../language.ts'
+import en from './en.json' with { type: 'json' }
 import { useState } from 'preact/hooks'
 import { setReading } from '../reading.ts'
 import { strings as s } from '../strings.ts'
@@ -6,15 +7,12 @@ import { together } from '../together.ts'
 import { Popup } from './Popup.tsx'
 import { labels } from './options.ts'
 
-const translated = localized('tvGuide', { lines: ['TV guide', 'Easy reading', 'This change lasts until you exit.',
-    'Move across a row with Left and Right. Back returns to the top menu from a Home row.',
-    'During playback, press Up to preview a position and Select to jump. Press Down for audio and subtitles.',
-    'Join a room or choose a movie or episode. Everyone needs to be ready before playback starts.'] as const })
+const translated = localized('tvGuide', en.tvGuide)
 
 export function Guide() {
   const [large, change] = useState(document.documentElement.classList.contains('reading'))
   const [saved, report] = useState(true)
-  const [title, reading, temporary, home, playback, party] = translated.lines
+  const { title, reading, temporary, home, playback, party } = translated
   function toggle() {
     report(setReading(!large))
     change(!large)

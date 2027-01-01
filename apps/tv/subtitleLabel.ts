@@ -1,6 +1,7 @@
+import en from './en.json' with { type: 'json' }
 import { localized } from './language.ts'
 
-const text = localized('captions', { forced: 'Forced' })
+const text = localized('captions', en.captions)
 
 interface Subtitle {
   language?: string | null | undefined

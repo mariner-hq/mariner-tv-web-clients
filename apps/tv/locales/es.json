@@ -373,21 +373,17 @@
     ]
   },
   "tvGuide": {
-    "lines": [
-      "Guía de TV",
-      "Lectura fácil",
-      "Este cambio dura hasta que salgas.",
-      "Recorre las filas con Izquierda y Derecha. Atrás vuelve al menú desde una fila de Inicio.",
-      "Durante la reproducción, pulsa Arriba para previsualizar y Aceptar para saltar. Abajo muestra audio y subtítulos.",
-      "Únete a una sala o elige una película o episodio. Todos deben estar listos para empezar."
-    ]
+    "title": "Guía de TV",
+    "reading": "Lectura fácil",
+    "temporary": "Este cambio dura hasta que salgas.",
+    "home": "Recorre las filas con Izquierda y Derecha. Atrás vuelve al menú desde una fila de Inicio.",
+    "playback": "Durante la reproducción, pulsa Arriba para previsualizar y Aceptar para saltar. Abajo muestra audio y subtítulos.",
+    "party": "Únete a una sala o elige una película o episodio. Todos deben estar listos para empezar."
   },
   "tvfeedback": {
-    "lines": [
-      "Este televisor no admite Ver juntos. Prueba otro dispositivo.",
-      "No disponible en este servidor o cuenta.",
-      "Esta sala o título ya no está disponible.",
-      "El servidor no puede iniciar la reproducción. Inténtalo más tarde."
-    ]
+    "unsupported": "Este televisor no admite Ver juntos. Prueba otro dispositivo.",
+    "unavailable": "No disponible en este servidor o cuenta.",
+    "gone": "Esta sala o título ya no está disponible.",
+    "failed": "El servidor no puede iniciar la reproducción. Inténtalo más tarde."
   }
 }

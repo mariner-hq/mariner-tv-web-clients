@@ -1,0 +1,62 @@
+{
+  "tvlabels": {
+    "everyone": "Subtitles for everyone",
+    "personal": "Only me",
+    "create": "Create party",
+    "join": "Join",
+    "leave": "Leave party",
+    "ready": "Ready",
+    "waiting": "Not ready",
+    "start": "Start",
+    "live": "Live",
+    "lobby": "Lobby",
+    "chat": "Chat",
+    "send": "Send",
+    "ended": "Party ended",
+    "empty": "No parties available",
+    "reconnect": "Reconnecting…",
+    "minimum": "Waiting for another viewer"
+  },
+  "tvcopy": {
+    "minimum": "Start needs two ready viewers. Ask someone to join with a different account.",
+    "full": "The party may be full. Leave another party or try joining again later.",
+    "denied": "A viewer may have lost access to this title. Check access and try again.",
+    "intro": "Pick a title or join friends. Play, pause and seek together.",
+    "rooms": "Open parties",
+    "host": "Hosted by",
+    "first": "Be the first to start one.",
+    "invite": "Ask friends on this server to open Watch Together and join your party.",
+    "check": "Select Ready when you’re settled in.",
+    "wait": "Waiting for everyone to get ready.",
+    "go": "Everyone’s ready. Start when you like.",
+    "here": "In the party",
+    "creating": "Creating party…",
+    "joining": "Joining party…",
+    "connecting": "Connecting to the party…"
+  },
+  "tvsocial": {
+    "away": "Away",
+    "you": "You",
+    "history": "Chat history",
+    "react": "React",
+    "latest": "Latest messages",
+    "names": [
+      "Love",
+      "Fire",
+      "Laugh",
+      "Like",
+      "Wow",
+      "Sad",
+      "Adore",
+      "Thanks",
+      "Celebrate",
+      "Relieved"
+    ]
+  },
+  "tvfeedback": {
+    "unsupported": "This TV cannot stream Watch Together. Try another device.",
+    "unavailable": "Unavailable on this server or account.",
+    "gone": "This party or title is no longer available.",
+    "failed": "The server cannot start the stream right now. Try again later."
+  }
+}

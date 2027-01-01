@@ -373,21 +373,17 @@
     ]
   },
   "tvGuide": {
-    "lines": [
-      "Guide TV",
-      "Lecture facile",
-      "Ce réglage reste actif jusqu’à la fermeture.",
-      "Parcourez une ligne avec Gauche et Droite. Depuis une ligne d’accueil, Retour rejoint le menu.",
-      "Pendant la lecture, appuyez sur Haut pour prévisualiser puis OK pour avancer. Bas ouvre le son et les sous-titres.",
-      "Rejoignez un salon ou choisissez un film ou un épisode. Tout le monde doit être prêt pour commencer."
-    ]
+    "title": "Guide TV",
+    "reading": "Lecture facile",
+    "temporary": "Ce réglage reste actif jusqu’à la fermeture.",
+    "home": "Parcourez une ligne avec Gauche et Droite. Depuis une ligne d’accueil, Retour rejoint le menu.",
+    "playback": "Pendant la lecture, appuyez sur Haut pour prévisualiser puis OK pour avancer. Bas ouvre le son et les sous-titres.",
+    "party": "Rejoignez un salon ou choisissez un film ou un épisode. Tout le monde doit être prêt pour commencer."
   },
   "tvfeedback": {
-    "lines": [
-      "Ce téléviseur ne prend pas en charge Regarder ensemble. Essayez un autre appareil.",
-      "Indisponible sur ce serveur ou compte.",
-      "Cette salle ou ce titre n’est plus disponible.",
-      "Le serveur ne peut pas lancer la lecture. Réessayez plus tard."
-    ]
+    "unsupported": "Ce téléviseur ne prend pas en charge Regarder ensemble. Essayez un autre appareil.",
+    "unavailable": "Indisponible sur ce serveur ou compte.",
+    "gone": "Cette salle ou ce titre n’est plus disponible.",
+    "failed": "Le serveur ne peut pas lancer la lecture. Réessayez plus tard."
   }
 }

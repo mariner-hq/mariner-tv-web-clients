@@ -62,6 +62,7 @@ function checkShellImport(file, specifier) {
     return
   }
   if (['preact', 'preact/hooks'].includes(specifier)) return
+  if (specifier === './en.json') return
   if (!specifier.startsWith('.')) return 'unapproved shell dependency'
   const target = path.join(path.dirname(file), specifier)
   if (/^apps\/tv\/.*\.tsx?$/.test(target)) return

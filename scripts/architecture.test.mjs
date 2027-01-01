@@ -2,6 +2,14 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { violations } from './architecture.mjs'
 
+test('English fallback data belongs to its own screen and stays outside the API', () => {
+  const check = (file, source) => [...violations(new Map([[file, `import en from '${source}' with { type: 'json' }`]]))]
+  assert.deepEqual(check('apps/tv/player/strings.ts', './en.json'), [])
+  assert.equal(check('apps/tv/player/strings.ts', '../account/en.json').length, 2)
+  assert.equal(check('apps/tv/api/session.ts', './en.json').length, 1)
+  assert.equal(check('apps/tv/player/strings.ts', './other.json').length, 1)
+})
+
 test('200 physical lines include comments and blanks, with or without a final newline', () => {
   for (const file of ['packages/testing/a.ts', 'apps/tv/a.tsx', 'apps/tv/a.css',
     'scripts/build.js', 'scripts/browser/a.test.mjs']) {

@@ -6,6 +6,7 @@
     "jsxImportSource": "preact",
     "types": ["node"],
     "module": "NodeNext",
+    "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,

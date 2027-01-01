@@ -373,21 +373,17 @@
     ]
   },
   "tvGuide": {
-    "lines": [
-      "TV-Hilfe",
-      "Leichter lesen",
-      "Die Änderung gilt bis zum Beenden.",
-      "Mit Links und Rechts durch die Reihe navigieren. Zurück führt auf der Startseite zum Menü.",
-      "Während der Wiedergabe mit Auf die Vorschau öffnen und mit OK springen. Ab zeigt Ton und Untertitel.",
-      "Raum betreten oder einen Film oder eine Folge auswählen. Vor dem Start müssen alle bereit sein."
-    ]
+    "title": "TV-Hilfe",
+    "reading": "Leichter lesen",
+    "temporary": "Die Änderung gilt bis zum Beenden.",
+    "home": "Mit Links und Rechts durch die Reihe navigieren. Zurück führt auf der Startseite zum Menü.",
+    "playback": "Während der Wiedergabe mit Auf die Vorschau öffnen und mit OK springen. Ab zeigt Ton und Untertitel.",
+    "party": "Raum betreten oder einen Film oder eine Folge auswählen. Vor dem Start müssen alle bereit sein."
   },
   "tvfeedback": {
-    "lines": [
-      "Dieser Fernseher unterstützt Gemeinsam ansehen nicht. Versuche ein anderes Gerät.",
-      "Für diesen Server oder dieses Konto nicht verfügbar.",
-      "Diese Gruppe oder dieser Titel ist nicht mehr verfügbar.",
-      "Der Server kann den Stream nicht starten. Versuche es später erneut."
-    ]
+    "unsupported": "Dieser Fernseher unterstützt Gemeinsam ansehen nicht. Versuche ein anderes Gerät.",
+    "unavailable": "Für diesen Server oder dieses Konto nicht verfügbar.",
+    "gone": "Diese Gruppe oder dieser Titel ist nicht mehr verfügbar.",
+    "failed": "Der Server kann den Stream nicht starten. Versuche es später erneut."
   }
 }

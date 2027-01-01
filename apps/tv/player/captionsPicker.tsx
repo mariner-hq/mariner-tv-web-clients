@@ -1,3 +1,4 @@
+import en from './en.json' with { type: 'json' }
 import { useLayoutEffect, useState } from 'preact/hooks'
 import type { captionTracks } from '../api/captions.ts'
 import { Choice, Drawer } from './Drawer.tsx'
@@ -29,11 +30,7 @@ interface Props {
   adjust: (value: number) => void
 }
 
-const text = localized('captions', {
-  timing: 'Delay (s)', style: 'Style', styles: ['Original', 'White', 'Yellow'],
-  size: 'Text size', sizes: ['Small', 'Medium', 'Large'],
-  preview: 'Subtitle preview', bitmap: 'Burned in',
-})
+const text = localized('captions', en.captions)
 
 function label(track: Tracks[number]) {
   return subtitleLabel(track, track.servable ? undefined : text.bitmap) || track.format.toUpperCase()

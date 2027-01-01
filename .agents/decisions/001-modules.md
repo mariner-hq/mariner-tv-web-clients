@@ -21,6 +21,10 @@ graph and a second type check with host globals removed.
   Register a new module and its downward dependencies in the edge table.
   Add platform access with its first real consumer and a guard for the
   permitted direction. No speculative SDK wrappers.
+- Each screen may import its own `./en.json` as typed English fallback
+  data. Keeping these strings beside the consumer preserves deferred
+  loading. The shell import check rejects cross-screen JSON imports and
+  the locale test compares the combined labels with each language pack.
 - Each implementation has a sibling `.test.ts` that exercises the public
   interface. Put named test functions and factories in `packages/testing/`,
   grouped by domain. Return fresh values; tests specify only what matters.

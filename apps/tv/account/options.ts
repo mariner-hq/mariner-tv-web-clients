@@ -1,33 +1,9 @@
+import en from './en.json' with { type: 'json' }
 import type { Preference } from '../api/preferences.ts'
 import { localized } from '../language.ts'
 import { strings as s } from '../strings.ts'
 
-export const labels = localized('account', {
-  everywhere: 'Sign out everywhere', reconfirm: 'Could not confirm sign-out. Reopen this dialog to check the account and try again.',
-  audio: 'Preferred audio language', minimum: 'Start saving progress at', completion: 'Mark as watched at',
-  avatar: 'Avatar', initials: 'Use initials', theme: 'Theme', regular: 'Standard', kid: 'Child', grandparent: 'Grandparent',
-  themeHint: 'Move to preview colors. Select to save to your profile. Custom themes use Mariner Dark on TV.',
-  password: 'Change password', currentPassword: 'Current password', newPassword: 'New password',
-  confirm: 'Repeat password', mismatch: 'Passwords do not match.', short: 'Use at least 8 characters.',
-  incorrect: 'Check your current password.', later: 'Too many attempts. Try again later.',
-  revoke: 'Saving signs you out of all other sessions.',
-  activity: 'Activity', started: 'Playback started', devices: 'Devices', active: 'Active sessions',
-  rename: 'Rename', merge: 'Merge', keep: 'Keep', remove: 'Unlink',
-  removeNote: 'This will sign out all sessions on this device and remove it from the list.',
-  mergeNote: 'Choose the device to keep. It will inherit all sessions. This cannot be undone.',
-  sessions: 'Sessions', current: 'This TV', seen: 'Last active',
-  name: 'Display name', limit: 'Rating limit', hours: 'Hours watched', plays: 'Plays', completed: 'Completed',
-  title: 'Profile settings', reset: 'Reset', standard: 'Default', save: 'Save',
-  saved: 'Saved', pending: 'Unsaved', saving: 'Saving…',
-  playback: 'Playback', language: 'Interface language', device: 'Device default',
-  resume: 'When resuming', ask: 'Ask', volume: 'Default volume',
-  mode: 'Show subtitles', always: 'Always', foreign: 'Foreign audio only',
-  preferred: 'Subtitle language', none: 'No preference', forced: 'Prefer forced subtitles',
-  order: 'Home screen order', smart: 'Smart', recent: 'Newest first',
-  autoplay: 'Autoplay next episode', wait: 'Countdown', finish: 'When playback ends without autoplay',
-  stay: 'Stay here', home: 'Home', details: 'Details', yes: 'On', no: 'Off',
-  note: 'Changes apply to your profile across devices.',
-})
+export const labels = localized('account', en.account)
 
 const languages = {
   it: 'Italiano', nl: 'Nederlands', pl: 'Polski', sv: 'Svenska', ru: 'Русский',
