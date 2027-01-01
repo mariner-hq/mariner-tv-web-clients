@@ -15,6 +15,26 @@ input from physical remote input. Include failures and untested behavior.
 
 ## Physical TV results
 
+### LG 65UR73006LA · client `ecf2f06`
+
+The isolated app played the local 1080p H.264 fixture from 12 seconds.
+The window blurred after 179.5 seconds paused. At 195.4 seconds an
+inspector Play produced `playing` in 515 ms. Focus returned 2.95 seconds
+after Play. Playback passed the original 30-second buffer boundary
+without `waiting`; the reader had fetched 60 seconds by then.
+
+An inspector timeline jump to 1:36, outside that buffer, resumed on the
+same reader in 2.14 seconds. The lighthouse appeared during the seek.
+Its center at startup was (960, 540) on the 1920 × 1080 viewport.
+The fixture then returned 404 for segment 22. The app released the
+reader, requested one replacement at 108.125 seconds and resumed without
+input, an error message or Retry. About 2.3 seconds elapsed between the
+lighthouse appearing and `playing`. Back released the replacement.
+
+This tests a deliberately missing segment after a real screensaver blur.
+It does not establish why a production stream failed, measure physical
+remote latency or verify frame accuracy with the six-second fixture.
+
 ### LG 65UR73006LA · client `9f5eb60`
 
 The isolated webOS app used the local 1080p H.264 fixture described below
