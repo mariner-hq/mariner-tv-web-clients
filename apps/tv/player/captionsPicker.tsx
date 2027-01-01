@@ -30,10 +30,6 @@ interface Props {
 }
 
 const text = localized('captions', {
-  timing: 'Retardo (s)', style: 'Estilo', styles: ['Original', 'Blanco', 'Amarillo'],
-  size: 'Tamaño del texto', sizes: ['Pequeño', 'Normal', 'Grande'],
-  preview: 'Vista previa', bitmap: 'Incrustados',
-}, {
   timing: 'Delay (s)', style: 'Style', styles: ['Original', 'White', 'Yellow'],
   size: 'Text size', sizes: ['Small', 'Medium', 'Large'],
   preview: 'Subtitle preview', bitmap: 'Burned in',

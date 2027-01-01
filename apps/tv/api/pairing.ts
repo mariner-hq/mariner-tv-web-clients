@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { endpoints } from './endpoints.ts'
+import * as endpoints from './operations.ts'
 import { authentication, logout, type Session } from './session.ts'
 import { RequestError, transport } from './transport.ts'
 

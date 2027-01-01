@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { endpoints as api } from './endpoints.ts'
+import * as api from './operations.ts'
 import { RequestError, type transport } from './transport.ts'
 
 type Client = ReturnType<typeof transport>

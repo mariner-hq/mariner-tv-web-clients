@@ -1,6 +1,6 @@
 import { localized } from './language.ts'
 
-const text = localized('captions', { forced: 'Forzados' }, { forced: 'Forced' })
+const text = localized('captions', { forced: 'Forced' })
 
 interface Subtitle {
   language?: string | null | undefined

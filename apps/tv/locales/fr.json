@@ -1,10 +1,12 @@
 {
   "main": {
     "logoutFailed": "Échec de la déconnexion. Ce téléviseur peut se reconnecter. Révoquez cette session depuis un autre appareil.",
-    "connect": "Connecter un appareil", "instructions": "Scannez le QR code ou ouvrez cette adresse sur votre téléphone ou ordinateur. Connectez-vous et saisissez le code.",
+    "connect": "Connecter un appareil",
+    "instructions": "Scannez le QR code ou ouvrez cette adresse sur votre téléphone ou ordinateur. Connectez-vous et saisissez le code.",
     "unsupportedPair": "Ce serveur ne prend pas en charge les codes. Revenez en arrière pour utiliser votre mot de passe.",
     "codeExpired": "Ce code n’est plus valide. Réessayez pour en obtenir un nouveau.",
-    "exitPrompt": "Quitter Mariner ?", "exit": "Quitter",
+    "exitPrompt": "Quitter Mariner ?",
+    "exit": "Quitter",
     "searchLibrary": "Rechercher dans cette bibliothèque",
     "findEpisode": "Trouver le premier épisode",
     "myLibraries": "Vos bibliothèques",
@@ -205,18 +207,40 @@
     "hint": "Avec un filtre ou un tri, la recherche porte sur les titres. Utilisez « Personne » pour filtrer par acteur ou membre de l’équipe."
   },
   "account": {
-    "avatar": "Avatar", "initials": "Utiliser les initiales", "theme": "Thème", "regular": "Standard", "kid": "Enfant", "grandparent": "Grand-parent",
+    "avatar": "Avatar",
+    "initials": "Utiliser les initiales",
+    "theme": "Thème",
+    "regular": "Standard",
+    "kid": "Enfant",
+    "grandparent": "Grand-parent",
     "themeHint": "Parcourez les thèmes pour voir les couleurs. Validez pour enregistrer dans votre profil. Les thèmes personnalisés utilisent Mariner sombre sur le téléviseur.",
-    "password": "Changer le mot de passe", "currentPassword": "Mot de passe actuel", "newPassword": "Nouveau mot de passe",
-    "confirm": "Répéter le mot de passe", "mismatch": "Les mots de passe diffèrent.", "short": "Utilisez au moins 8 caractères.",
-    "incorrect": "Vérifiez votre mot de passe actuel.", "later": "Trop de tentatives. Réessayez plus tard.",
+    "password": "Changer le mot de passe",
+    "currentPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "confirm": "Répéter le mot de passe",
+    "mismatch": "Les mots de passe diffèrent.",
+    "short": "Utilisez au moins 8 caractères.",
+    "incorrect": "Vérifiez votre mot de passe actuel.",
+    "later": "Trop de tentatives. Réessayez plus tard.",
     "revoke": "Enregistrer fermera toutes les autres sessions.",
-    "activity": "Activité", "started": "Lecture lancée", "devices": "Appareils", "active": "Sessions actives",
-    "rename": "Renommer", "merge": "Fusionner", "keep": "Conserver", "remove": "Dissocier",
+    "activity": "Activité",
+    "started": "Lecture lancée",
+    "devices": "Appareils",
+    "active": "Sessions actives",
+    "rename": "Renommer",
+    "merge": "Fusionner",
+    "keep": "Conserver",
+    "remove": "Dissocier",
     "removeNote": "Toutes les sessions de cet appareil seront fermées et il sera retiré de la liste.",
     "mergeNote": "Choisissez l’appareil qui conservera toutes les sessions. Cette action est irréversible.",
-    "sessions": "Sessions", "current": "Ce téléviseur", "seen": "Dernière activité",
-    "name": "Nom affiché", "limit": "Classification maximale", "hours": "Heures de visionnage", "plays": "Lectures", "completed": "Terminés",
+    "sessions": "Sessions",
+    "current": "Ce téléviseur",
+    "seen": "Dernière activité",
+    "name": "Nom affiché",
+    "limit": "Classification maximale",
+    "hours": "Heures de visionnage",
+    "plays": "Lectures",
+    "completed": "Terminés",
     "title": "Paramètres du profil",
     "reset": "Réinitialiser",
     "standard": "Par défaut",
@@ -264,7 +288,13 @@
     "forward": "Avancer de 10 secondes"
   },
   "captions": {
-    "timing": "Décalage (s)", "style": "Style", "styles": ["Original", "Blanc", "Jaune"],
+    "timing": "Décalage (s)",
+    "style": "Style",
+    "styles": [
+      "Original",
+      "Blanc",
+      "Jaune"
+    ],
     "size": "Taille du texte",
     "sizes": [
       "Petit",
@@ -274,5 +304,77 @@
     "forced": "Forcés",
     "preview": "Aperçu des sous-titres",
     "bitmap": "Incrustés"
+  },
+  "tvlabels": {
+    "everyone": "Sous-titres pour tout le monde",
+    "personal": "Pour moi uniquement",
+    "create": "Créer une salle",
+    "join": "Rejoindre",
+    "leave": "Quitter la salle",
+    "ready": "Prêt",
+    "waiting": "Pas prêt",
+    "start": "Démarrer",
+    "live": "En cours",
+    "lobby": "Salon",
+    "chat": "Discussion",
+    "send": "Envoyer",
+    "ended": "Salle fermée",
+    "empty": "Aucune salle disponible",
+    "reconnect": "Reconnexion…",
+    "minimum": "En attente d’une autre personne"
+  },
+  "tvcopy": {
+    "minimum": "Il faut deux personnes prêtes. Invitez quelqu’un à vous rejoindre avec un autre compte.",
+    "full": "Le salon est peut-être complet. Quittez un autre salon ou réessayez plus tard.",
+    "denied": "Un participant a peut-être perdu l’accès à ce titre. Vérifiez les accès et réessayez.",
+    "intro": "Choisissez un titre ou rejoignez vos amis. Lecture, pause et avance sont synchronisées.",
+    "rooms": "Salons ouverts",
+    "host": "Organisé par",
+    "first": "Créez le premier salon.",
+    "invite": "Invitez vos amis du serveur à ouvrir Regarder ensemble et à rejoindre votre salon.",
+    "check": "Sélectionnez Prêt pour signaler que vous êtes installé.",
+    "wait": "En attente des autres participants.",
+    "go": "Tout le monde est prêt. Lancez la lecture.",
+    "here": "Dans le salon",
+    "creating": "Création du salon…",
+    "joining": "Entrée dans le salon…",
+    "connecting": "Connexion au salon…"
+  },
+  "tvsocial": {
+    "away": "Absent",
+    "you": "Vous",
+    "history": "Historique du chat",
+    "react": "Réagir",
+    "latest": "Derniers messages",
+    "names": [
+      "Amour",
+      "Feu",
+      "Rire",
+      "J’aime",
+      "Surprise",
+      "Tristesse",
+      "J’adore",
+      "Merci",
+      "Fête",
+      "Soulagement"
+    ]
+  },
+  "tvGuide": {
+    "lines": [
+      "Guide TV",
+      "Lecture facile",
+      "Ce réglage reste actif jusqu’à la fermeture.",
+      "Parcourez une ligne avec Gauche et Droite. Depuis une ligne d’accueil, Retour rejoint le menu.",
+      "Pendant la lecture, appuyez sur Haut pour prévisualiser puis OK pour avancer. Bas ouvre le son et les sous-titres.",
+      "Rejoignez un salon ou choisissez un film ou un épisode. Tout le monde doit être prêt pour commencer."
+    ]
+  },
+  "tvfeedback": {
+    "lines": [
+      "Ce téléviseur ne prend pas en charge Regarder ensemble. Essayez un autre appareil.",
+      "Indisponible sur ce serveur ou compte.",
+      "Cette salle ou ce titre n’est plus disponible.",
+      "Le serveur ne peut pas lancer la lecture. Réessayez plus tard."
+    ]
   }
 }

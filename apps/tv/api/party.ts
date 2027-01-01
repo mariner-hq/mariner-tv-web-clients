@@ -1,5 +1,5 @@
 import { array, boolean, nullish, number, object, parse, pipe, regex, string, type InferOutput } from 'valibot'
-import { endpoints as api } from './endpoints.ts'
+import * as api from './operations.ts'
 import { RequestError, type transport } from './transport.ts'
 
 const state = pipe(string(), regex(/^(lobby|live)$/))

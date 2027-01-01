@@ -103,6 +103,13 @@ native seek; the grant exchange has no device timing yet. Keep the current
 limits. Before further expansion, review repeated screen loading and
 request lifecycle code for consolidation.
 
+The follow-up moved translated screen text into the existing local language
+packs and checks their keys and choice counts together. English remains
+available when a pack fails. API operations are named exports so each
+screen includes only its requests. The packaged shell now starts with
+99,397 bytes of JavaScript and unchanged CSS. Production TypeScript fell
+to 9,784 lines. Device latency has not been remeasured.
+
 ## State lifetimes
 
 - Navigation remembers a route, focus and spotlight selection per visit.

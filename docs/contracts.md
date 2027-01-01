@@ -34,7 +34,7 @@ viewer guide and record the change under Unreleased.
 
 ## What the check compares
 
-The operation list comes from `apps/tv/api/endpoints.ts`. The request and
+The operation list comes from `apps/tv/api/operations.ts`. The request and
 response shapes in `scripts/contracts/` describe the TV adapters. Update
 them alongside changes to request builders, decoders or status handling.
 Every endpoint needs a response expectation, including an explicit `null`

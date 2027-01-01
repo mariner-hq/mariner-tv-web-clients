@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { endpoints as api } from './endpoints.ts'
+import * as api from './operations.ts'
 import type { preferences } from './preferences.ts'
 import type { transport } from './transport.ts'
 import type { progress } from './progress.ts'

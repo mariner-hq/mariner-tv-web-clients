@@ -1,10 +1,12 @@
 {
   "main": {
     "logoutFailed": "Abmelden fehlgeschlagen. Dieser Fernseher kann sich erneut anmelden. Beende die Sitzung auf einem anderen Gerät.",
-    "connect": "Gerät verbinden", "instructions": "Scanne den QR-Code oder öffne diese Adresse auf dem Handy oder Computer. Melde dich an und gib den Code ein.",
+    "connect": "Gerät verbinden",
+    "instructions": "Scanne den QR-Code oder öffne diese Adresse auf dem Handy oder Computer. Melde dich an und gib den Code ein.",
     "unsupportedPair": "Dieser Server unterstützt keine Gerätecodes. Gehe zurück und melde dich mit deinem Passwort an.",
     "codeExpired": "Dieser Code ist ungültig. Versuche es erneut, um einen neuen Code zu erhalten.",
-    "exitPrompt": "Mariner beenden?", "exit": "Beenden",
+    "exitPrompt": "Mariner beenden?",
+    "exit": "Beenden",
     "searchLibrary": "Diese Mediathek durchsuchen",
     "findEpisode": "Erste Folge suchen",
     "myLibraries": "Deine Mediatheken",
@@ -205,18 +207,40 @@
     "hint": "Bei aktiven Filtern oder aktiver Sortierung wird im Titel gesucht. Mit „Person“ filterst du nach Besetzung oder Filmteam."
   },
   "account": {
-    "avatar": "Avatar", "initials": "Initialen verwenden", "theme": "Design", "regular": "Standard", "kid": "Kind", "grandparent": "Großeltern",
+    "avatar": "Avatar",
+    "initials": "Initialen verwenden",
+    "theme": "Design",
+    "regular": "Standard",
+    "kid": "Kind",
+    "grandparent": "Großeltern",
     "themeHint": "Mit den Pfeiltasten Farben ansehen, mit OK im Profil speichern. Eigene Designs verwenden auf dem Fernseher Mariner Dunkel.",
-    "password": "Passwort ändern", "currentPassword": "Aktuelles Passwort", "newPassword": "Neues Passwort",
-    "confirm": "Passwort wiederholen", "mismatch": "Die Passwörter stimmen nicht überein.", "short": "Mindestens 8 Zeichen verwenden.",
-    "incorrect": "Überprüfe dein aktuelles Passwort.", "later": "Zu viele Versuche. Versuche es später erneut.",
+    "password": "Passwort ändern",
+    "currentPassword": "Aktuelles Passwort",
+    "newPassword": "Neues Passwort",
+    "confirm": "Passwort wiederholen",
+    "mismatch": "Die Passwörter stimmen nicht überein.",
+    "short": "Mindestens 8 Zeichen verwenden.",
+    "incorrect": "Überprüfe dein aktuelles Passwort.",
+    "later": "Zu viele Versuche. Versuche es später erneut.",
     "revoke": "Beim Speichern werden alle anderen Sitzungen beendet.",
-    "activity": "Aktivität", "started": "Wiedergabe gestartet", "devices": "Geräte", "active": "Aktive Sitzungen",
-    "rename": "Umbenennen", "merge": "Zusammenführen", "keep": "Behalten", "remove": "Trennen",
+    "activity": "Aktivität",
+    "started": "Wiedergabe gestartet",
+    "devices": "Geräte",
+    "active": "Aktive Sitzungen",
+    "rename": "Umbenennen",
+    "merge": "Zusammenführen",
+    "keep": "Behalten",
+    "remove": "Trennen",
     "removeNote": "Alle Sitzungen auf diesem Gerät werden beendet und das Gerät wird aus der Liste entfernt.",
     "mergeNote": "Wähle das Gerät, das alle Sitzungen übernimmt. Dieser Vorgang kann nicht rückgängig gemacht werden.",
-    "sessions": "Sitzungen", "current": "Dieser Fernseher", "seen": "Zuletzt aktiv",
-    "name": "Anzeigename", "limit": "Altersfreigabe", "hours": "Stunden angesehen", "plays": "Wiedergaben", "completed": "Abgeschlossen",
+    "sessions": "Sitzungen",
+    "current": "Dieser Fernseher",
+    "seen": "Zuletzt aktiv",
+    "name": "Anzeigename",
+    "limit": "Altersfreigabe",
+    "hours": "Stunden angesehen",
+    "plays": "Wiedergaben",
+    "completed": "Abgeschlossen",
     "title": "Profileinstellungen",
     "reset": "Zurücksetzen",
     "standard": "Standard",
@@ -264,7 +288,13 @@
     "forward": "10 Sekunden vor"
   },
   "captions": {
-    "timing": "Verzögerung (s)", "style": "Stil", "styles": ["Original", "Weiß", "Gelb"],
+    "timing": "Verzögerung (s)",
+    "style": "Stil",
+    "styles": [
+      "Original",
+      "Weiß",
+      "Gelb"
+    ],
     "size": "Textgröße",
     "sizes": [
       "Klein",
@@ -274,5 +304,77 @@
     "forced": "Erzwungen",
     "preview": "Untertitelvorschau",
     "bitmap": "Eingebrannt"
+  },
+  "tvlabels": {
+    "everyone": "Untertitel für alle",
+    "personal": "Nur für mich",
+    "create": "Gruppe erstellen",
+    "join": "Beitreten",
+    "leave": "Gruppe verlassen",
+    "ready": "Bereit",
+    "waiting": "Nicht bereit",
+    "start": "Starten",
+    "live": "Live",
+    "lobby": "Lobby",
+    "chat": "Chat",
+    "send": "Senden",
+    "ended": "Gruppe aufgelöst",
+    "empty": "Keine Gruppen verfügbar",
+    "reconnect": "Verbindung wird wiederhergestellt…",
+    "minimum": "Warten auf weitere Zuschauer"
+  },
+  "tvcopy": {
+    "minimum": "Zum Start müssen zwei Personen bereit sein. Lade jemanden mit einem anderen Konto ein.",
+    "full": "Die Gruppe ist möglicherweise voll. Verlasse eine andere Gruppe oder versuche es später erneut.",
+    "denied": "Vielleicht hat jemand keinen Zugriff mehr auf diesen Titel. Prüfe den Zugriff und versuche es erneut.",
+    "intro": "Titel wählen oder Freunden beitreten. Gemeinsam abspielen, pausieren und spulen.",
+    "rooms": "Offene Gruppen",
+    "host": "Gastgeber",
+    "first": "Erstelle die erste Gruppe.",
+    "invite": "Freunde auf diesem Server können unter „Gemeinsam ansehen“ deiner Gruppe beitreten.",
+    "check": "Wähle „Bereit“, wenn es losgehen kann.",
+    "wait": "Warten, bis alle bereit sind.",
+    "go": "Alle sind bereit. Du kannst starten.",
+    "here": "In der Gruppe",
+    "creating": "Gruppe wird erstellt…",
+    "joining": "Gruppe beitreten…",
+    "connecting": "Verbindung zur Gruppe…"
+  },
+  "tvsocial": {
+    "away": "Abwesend",
+    "you": "Du",
+    "history": "Chatverlauf",
+    "react": "Reagieren",
+    "latest": "Neueste Nachrichten",
+    "names": [
+      "Liebe",
+      "Feuer",
+      "Lachen",
+      "Gefällt mir",
+      "Staunen",
+      "Trauer",
+      "Verliebt",
+      "Danke",
+      "Feiern",
+      "Erleichterung"
+    ]
+  },
+  "tvGuide": {
+    "lines": [
+      "TV-Hilfe",
+      "Leichter lesen",
+      "Die Änderung gilt bis zum Beenden.",
+      "Mit Links und Rechts durch die Reihe navigieren. Zurück führt auf der Startseite zum Menü.",
+      "Während der Wiedergabe mit Auf die Vorschau öffnen und mit OK springen. Ab zeigt Ton und Untertitel.",
+      "Raum betreten oder einen Film oder eine Folge auswählen. Vor dem Start müssen alle bereit sein."
+    ]
+  },
+  "tvfeedback": {
+    "lines": [
+      "Dieser Fernseher unterstützt Gemeinsam ansehen nicht. Versuche ein anderes Gerät.",
+      "Für diesen Server oder dieses Konto nicht verfügbar.",
+      "Diese Gruppe oder dieser Titel ist nicht mehr verfügbar.",
+      "Der Server kann den Stream nicht starten. Versuche es später erneut."
+    ]
   }
 }

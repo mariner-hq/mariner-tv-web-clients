@@ -49,4 +49,4 @@ const en = {
   device: 'Device information', back: 'Back', contrast: 'High contrast', dark: 'Mariner Dark',
 }
 
-export const strings = localized('main', en, en)
+export const strings = localized('main', en)

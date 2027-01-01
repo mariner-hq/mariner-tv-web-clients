@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { respond } from './catalog.mjs'
 import { player } from './playback.mjs'
 
-for (const language of ['ar', 'pt', 'de', 'fr']) {
+for (const language of ['ar', 'pt', 'de', 'fr', 'es']) {
   await test(`${language} profile localizes Home, directional focus and deferred player controls`, async t => {
     const { page } = await player(t, 120, language === 'ar' ? 'tizen' : 'webos')
     const labels = JSON.parse(await readFile(`apps/tv/locales/${language}.json`, 'utf8'))

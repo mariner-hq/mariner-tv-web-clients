@@ -6,7 +6,6 @@ import { resolve } from 'node:path'
 const shared = new Map([
   ['preact', 'h,Fragment'],
   ['valibot', 'array,object,string,number,boolean,nullish,nullable,optional,exactOptional,parse,pipe,regex,minValue,literal,strictObject,variant,picklist,strictTuple,safeParse'],
-  [resolve('apps/tv/api/endpoints.ts'), 'endpoints'],
   [resolve('apps/tv/api/probeCache.ts'), 'recent'],
   ['preact/hooks', 'useState,useLayoutEffect,useEffect,useRef,useMemo,useCallback'],
   [resolve('apps/tv/strings.ts'), 'strings'],

@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { endpoints } from './endpoints.ts'
+import * as endpoints from './operations.ts'
 import { proxyOrigin, serverOrigin, transport } from './transport.ts'
 
 const text = v.pipe(v.string(), v.nonEmpty())

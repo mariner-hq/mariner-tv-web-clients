@@ -1,5 +1,5 @@
 import { array, boolean, nullish, object, string, type InferOutput } from 'valibot'
-import { endpoints } from './endpoints.ts'
+import * as endpoints from './operations.ts'
 import { webVtt } from './captions.ts'
 import type { transport } from './transport.ts'
 

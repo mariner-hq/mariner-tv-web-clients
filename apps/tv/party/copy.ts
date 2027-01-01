@@ -1,3 +1,4 @@
+import { localized } from '../language.ts'
 const en = {
   minimum: 'Start needs two ready viewers. Ask someone to join with a different account.',
   full: 'The party may be full. Leave another party or try joining again later.',
@@ -9,61 +10,5 @@ const en = {
   go: 'Everyone’s ready. Start when you like.', here: 'In the party',
   creating: 'Creating party…', joining: 'Joining party…', connecting: 'Connecting to the party…',
 }
-const translations: Record<string, typeof en> = {
-  es: {
-    minimum: 'Para empezar hacen falta dos personas listas. Invita a alguien con otra cuenta.',
-    full: 'La sala puede estar llena. Sal de otra sala o inténtalo más tarde.',
-    denied: 'Alguien puede haber perdido acceso a este título. Comprueba el acceso y vuelve a intentarlo.',
-    intro: 'Elige un título o únete a tus amigos. Compartid la reproducción, las pausas y los saltos.',
-    rooms: 'Salas abiertas', host: 'Organiza', first: 'Crea la primera sala.',
-    invite: 'Pide a tus amigos del servidor que abran Ver juntos y entren en tu sala.',
-    check: 'Selecciona Listo cuando quieras empezar.', wait: 'Esperando a que todos estén listos.',
-    go: 'Todos listos. Empieza cuando quieras.', here: 'En la sala',
-    creating: 'Creando sala…', joining: 'Entrando en la sala…', connecting: 'Conectando a la sala…',
-  },
-  fr: {
-    minimum: 'Il faut deux personnes prêtes. Invitez quelqu’un à vous rejoindre avec un autre compte.',
-    full: 'Le salon est peut-être complet. Quittez un autre salon ou réessayez plus tard.',
-    denied: 'Un participant a peut-être perdu l’accès à ce titre. Vérifiez les accès et réessayez.',
-    intro: 'Choisissez un titre ou rejoignez vos amis. Lecture, pause et avance sont synchronisées.',
-    rooms: 'Salons ouverts', host: 'Organisé par', first: 'Créez le premier salon.',
-    invite: 'Invitez vos amis du serveur à ouvrir Regarder ensemble et à rejoindre votre salon.',
-    check: 'Sélectionnez Prêt pour signaler que vous êtes installé.', wait: 'En attente des autres participants.',
-    go: 'Tout le monde est prêt. Lancez la lecture.', here: 'Dans le salon',
-    creating: 'Création du salon…', joining: 'Entrée dans le salon…', connecting: 'Connexion au salon…',
-  },
-  de: {
-    minimum: 'Zum Start müssen zwei Personen bereit sein. Lade jemanden mit einem anderen Konto ein.',
-    full: 'Die Gruppe ist möglicherweise voll. Verlasse eine andere Gruppe oder versuche es später erneut.',
-    denied: 'Vielleicht hat jemand keinen Zugriff mehr auf diesen Titel. Prüfe den Zugriff und versuche es erneut.',
-    intro: 'Titel wählen oder Freunden beitreten. Gemeinsam abspielen, pausieren und spulen.',
-    rooms: 'Offene Gruppen', host: 'Gastgeber', first: 'Erstelle die erste Gruppe.',
-    invite: 'Freunde auf diesem Server können unter „Gemeinsam ansehen“ deiner Gruppe beitreten.',
-    check: 'Wähle „Bereit“, wenn es losgehen kann.', wait: 'Warten, bis alle bereit sind.',
-    go: 'Alle sind bereit. Du kannst starten.', here: 'In der Gruppe',
-    creating: 'Gruppe wird erstellt…', joining: 'Gruppe beitreten…', connecting: 'Verbindung zur Gruppe…',
-  },
-  pt: {
-    minimum: 'Para começar, duas pessoas têm de estar prontas. Convide alguém com outra conta.',
-    full: 'A sala pode estar cheia. Saia de outra sala ou tente novamente mais tarde.',
-    denied: 'Alguém pode ter perdido o acesso a este título. Verifique o acesso e tente novamente.',
-    intro: 'Escolha um título ou junte-se aos amigos. Reproduzam, pausem e avancem juntos.',
-    rooms: 'Salas abertas', host: 'Anfitrião', first: 'Crie a primeira sala.',
-    invite: 'Peça aos amigos deste servidor para abrirem Assistir juntos e entrarem na sua sala.',
-    check: 'Selecione Pronto quando quiser começar.', wait: 'À espera que todos estejam prontos.',
-    go: 'Todos prontos. Comece quando quiser.', here: 'Na sala',
-    creating: 'A criar sala…', joining: 'A entrar na sala…', connecting: 'A ligar à sala…',
-  },
-  ar: {
-    minimum: 'لبدء العرض يجب أن يكون مشاهدان جاهزين. ادعُ شخصًا للانضمام بحساب آخر.',
-    full: 'قد تكون الجلسة ممتلئة. غادر جلسة أخرى أو حاول الانضمام لاحقًا.',
-    denied: 'ربما فقد أحد المشاهدين صلاحية مشاهدة هذا العنوان. تحقق من الصلاحيات وحاول مجددًا.',
-    intro: 'اختر عنوانًا أو انضم إلى أصدقائك. شغّلوا وأوقفوا وتقدّموا معًا.',
-    rooms: 'الجلسات المفتوحة', host: 'المضيف', first: 'كن أول من ينشئ جلسة.',
-    invite: 'اطلب من أصدقائك على هذا الخادم فتح «المشاهدة معًا» والانضمام إلى جلستك.',
-    check: 'اختر «جاهز» عندما تستعد للمشاهدة.', wait: 'في انتظار استعداد الجميع.',
-    go: 'الجميع جاهزون. ابدأ متى شئت.', here: 'في الجلسة',
-    creating: 'جارٍ إنشاء الجلسة…', joining: 'جارٍ الانضمام…', connecting: 'جارٍ الاتصال بالجلسة…',
-  },
-}
-export const copy = () => translations[document.documentElement.lang] ?? en
+const translated = localized('tvcopy', en)
+export const copy = () => translated

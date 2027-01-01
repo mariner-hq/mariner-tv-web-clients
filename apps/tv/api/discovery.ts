@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { entries, items, pageSize, searchResults } from './catalog.ts'
-import { endpoints as api } from './endpoints.ts'
+import * as api from './operations.ts'
 import type { transport } from './transport.ts'
 
 const choice = v.object({ id: v.string(), name: v.string() })

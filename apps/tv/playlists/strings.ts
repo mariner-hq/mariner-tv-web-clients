@@ -15,18 +15,4 @@ const en = {
   unsupported: 'This TV can’t edit these rules. Your playlist is unchanged.',
 }
 
-const es: typeof en = {
-  name: 'Nombre de la lista',
-  hint: 'La lista se actualiza automáticamente. Pulsa OK para cambiar de opción.',
-  and: 'Cumplir todas las reglas', or: 'Cumplir alguna regla', all: 'Todos los títulos',
-  add: 'Añadir regla', remove: 'Quitar regla', save: 'Guardar lista', saving: 'Guardando…', cancel: 'Cancelar',
-  watched: 'Visto', yes: 'Sí', no: 'No', year: 'Año', gte: 'Como mínimo', lte: 'Como máximo',
-  title: 'El título contiene', added_within_days: 'Añadido en los últimos días',
-  genre: 'Género', in: 'Incluye', not_in: 'Excluye', choose: 'Elegir género',
-  sort: 'Orden', title_asc: 'Título A–Z', year_desc: 'Año más reciente', added_desc: 'Novedades',
-  rating_desc: 'Mejor valoración', custom: 'Orden guardado',
-  invalid: 'Escribe un nombre y completa cada regla. Usa enteros positivos para años y días.',
-  failed: 'No se pudo guardar. Comprueba la conexión e inténtalo de nuevo.',
-  unsupported: 'Este televisor no puede editar estas reglas. Tu lista no ha cambiado.',
-}
-export const labels = localized('playlists', es, en)
+export const labels = localized('playlists', en)

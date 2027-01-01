@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { endpoints } from './endpoints.ts'
+import * as endpoints from './operations.ts'
 import type { SharedMedia } from './playback.ts'
 
 const n = v.number()

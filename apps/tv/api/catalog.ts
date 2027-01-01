@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { endpoints as api } from './endpoints.ts'
+import * as api from './operations.ts'
 import { RequestError, type transport } from './transport.ts'
 
 const text = v.string()
@@ -94,7 +94,7 @@ export function catalog({ read, request, revision }: ReturnType<typeof transport
       }
     },
     list: (kind: 'person' | 'genre' | 'collection', id: string, offset: number) =>
-      read(entries, api[kind], { id, query: paging(offset) }),
+      read(entries, ({ person: api.person, genre: api.genre, collection: api.collection } as const)[kind], { id, query: paging(offset) }),
     favorites: (offset: number, sort?: string) => sort
       ? read(items, api.browseFavorites, { body: { scope: { kind: 'favorites' }, offset, limit: pageSize, sorts: [sort] } })
       : read(items, api.favorites, { query: paging(offset) }),

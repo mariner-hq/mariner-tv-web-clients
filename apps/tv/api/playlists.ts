@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { catalog, entries, pageSize } from './catalog.ts'
-import { endpoints as api } from './endpoints.ts'
+import * as api from './operations.ts'
 import type { transport } from './transport.ts'
 import type { Definition } from './playlistRules.ts'
 

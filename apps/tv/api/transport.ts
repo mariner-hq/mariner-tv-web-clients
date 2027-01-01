@@ -1,5 +1,6 @@
 import { literal, object, safeParse, type GenericSchema, type InferOutput } from 'valibot'
-import { endpoints, resolveEndpoint, type Endpoint } from './endpoints.ts'
+import * as endpoints from './operations.ts'
+import { resolveEndpoint, type Endpoint } from './endpoints.ts'
 
 export class RequestError extends Error {
   constructor(status: number) {

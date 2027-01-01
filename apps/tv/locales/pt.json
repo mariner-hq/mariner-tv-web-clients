@@ -1,10 +1,12 @@
 {
   "main": {
     "logoutFailed": "Falha ao terminar a sessão. A TV poderá voltar a entrar. Revogue a sessão noutro dispositivo.",
-    "connect": "Conectar dispositivo", "instructions": "Escaneie o código QR ou abra este endereço no celular ou computador. Entre na sua conta e digite o código.",
+    "connect": "Conectar dispositivo",
+    "instructions": "Escaneie o código QR ou abra este endereço no celular ou computador. Entre na sua conta e digite o código.",
     "unsupportedPair": "Este servidor não aceita códigos de dispositivo. Volte e entre com sua senha.",
     "codeExpired": "Este código não é mais válido. Tente novamente para receber outro.",
-    "exitPrompt": "Sair do Mariner?", "exit": "Sair",
+    "exitPrompt": "Sair do Mariner?",
+    "exit": "Sair",
     "searchLibrary": "Buscar nesta biblioteca",
     "findEpisode": "Encontrar o primeiro episódio",
     "myLibraries": "Suas bibliotecas",
@@ -205,18 +207,40 @@
     "hint": "Com filtros ou ordenação, a busca considera apenas títulos. Use “Pessoa” para filtrar por elenco ou equipe."
   },
   "account": {
-    "avatar": "Avatar", "initials": "Usar iniciais", "theme": "Tema", "regular": "Padrão", "kid": "Criança", "grandparent": "Avós",
+    "avatar": "Avatar",
+    "initials": "Usar iniciais",
+    "theme": "Tema",
+    "regular": "Padrão",
+    "kid": "Criança",
+    "grandparent": "Avós",
     "themeHint": "Navegue para ver as cores. Selecione para salvar no perfil. Temas personalizados usam o Mariner escuro na TV.",
-    "password": "Alterar senha", "currentPassword": "Senha atual", "newPassword": "Nova senha",
-    "confirm": "Repetir senha", "mismatch": "As senhas não coincidem.", "short": "Use pelo menos 8 caracteres.",
-    "incorrect": "Confira a senha atual.", "later": "Muitas tentativas. Tente novamente mais tarde.",
+    "password": "Alterar senha",
+    "currentPassword": "Senha atual",
+    "newPassword": "Nova senha",
+    "confirm": "Repetir senha",
+    "mismatch": "As senhas não coincidem.",
+    "short": "Use pelo menos 8 caracteres.",
+    "incorrect": "Confira a senha atual.",
+    "later": "Muitas tentativas. Tente novamente mais tarde.",
     "revoke": "Salvar encerrará todas as outras sessões.",
-    "activity": "Atividade", "started": "Reprodução iniciada", "devices": "Dispositivos", "active": "Sessões ativas",
-    "rename": "Renomear", "merge": "Mesclar", "keep": "Manter", "remove": "Desvincular",
+    "activity": "Atividade",
+    "started": "Reprodução iniciada",
+    "devices": "Dispositivos",
+    "active": "Sessões ativas",
+    "rename": "Renomear",
+    "merge": "Mesclar",
+    "keep": "Manter",
+    "remove": "Desvincular",
     "removeNote": "Todas as sessões deste dispositivo serão encerradas e ele será removido da lista.",
     "mergeNote": "Escolha o dispositivo que manterá todas as sessões. Esta ação não pode ser desfeita.",
-    "sessions": "Sessões", "current": "Esta TV", "seen": "Última atividade",
-    "name": "Nome de exibição", "limit": "Classificação máxima", "hours": "Horas assistidas", "plays": "Reproduções", "completed": "Concluídos",
+    "sessions": "Sessões",
+    "current": "Esta TV",
+    "seen": "Última atividade",
+    "name": "Nome de exibição",
+    "limit": "Classificação máxima",
+    "hours": "Horas assistidas",
+    "plays": "Reproduções",
+    "completed": "Concluídos",
     "title": "Configurações do perfil",
     "reset": "Redefinir",
     "standard": "Padrão",
@@ -264,11 +288,93 @@
     "forward": "Avançar 10 segundos"
   },
   "captions": {
-    "timing": "Atraso (s)", "style": "Estilo", "styles": ["Original", "Branco", "Amarelo"],
+    "timing": "Atraso (s)",
+    "style": "Estilo",
+    "styles": [
+      "Original",
+      "Branco",
+      "Amarelo"
+    ],
     "size": "Tamanho do texto",
-    "sizes": ["Pequeno", "Médio", "Grande"],
+    "sizes": [
+      "Pequeno",
+      "Médio",
+      "Grande"
+    ],
     "forced": "Forçadas",
     "preview": "Prévia das legendas",
     "bitmap": "Gravadas na imagem"
+  },
+  "tvlabels": {
+    "everyone": "Legendas para todos",
+    "personal": "Só para mim",
+    "create": "Criar sala",
+    "join": "Entrar",
+    "leave": "Sair da sala",
+    "ready": "Pronto",
+    "waiting": "Não pronto",
+    "start": "Iniciar",
+    "live": "Ao vivo",
+    "lobby": "Sala de espera",
+    "chat": "Conversa",
+    "send": "Enviar",
+    "ended": "Sala encerrada",
+    "empty": "Nenhuma sala disponível",
+    "reconnect": "Reconectando…",
+    "minimum": "À espera de outra pessoa"
+  },
+  "tvcopy": {
+    "minimum": "Para começar, duas pessoas têm de estar prontas. Convide alguém com outra conta.",
+    "full": "A sala pode estar cheia. Saia de outra sala ou tente novamente mais tarde.",
+    "denied": "Alguém pode ter perdido o acesso a este título. Verifique o acesso e tente novamente.",
+    "intro": "Escolha um título ou junte-se aos amigos. Reproduzam, pausem e avancem juntos.",
+    "rooms": "Salas abertas",
+    "host": "Anfitrião",
+    "first": "Crie a primeira sala.",
+    "invite": "Peça aos amigos deste servidor para abrirem Assistir juntos e entrarem na sua sala.",
+    "check": "Selecione Pronto quando quiser começar.",
+    "wait": "À espera que todos estejam prontos.",
+    "go": "Todos prontos. Comece quando quiser.",
+    "here": "Na sala",
+    "creating": "A criar sala…",
+    "joining": "A entrar na sala…",
+    "connecting": "A ligar à sala…"
+  },
+  "tvsocial": {
+    "away": "Ausente",
+    "you": "Você",
+    "history": "Histórico da conversa",
+    "react": "Reagir",
+    "latest": "Mensagens recentes",
+    "names": [
+      "Amor",
+      "Fogo",
+      "Riso",
+      "Gostei",
+      "Surpresa",
+      "Tristeza",
+      "Adorei",
+      "Agradecer",
+      "Festa",
+      "Alívio"
+    ]
+  },
+  "tvGuide": {
+    "lines": [
+      "Guia da TV",
+      "Leitura fácil",
+      "Esta alteração dura até sair.",
+      "Use Esquerda e Direita para percorrer a fila. Voltar leva ao menu a partir de uma fila do início.",
+      "Durante a reprodução, use Cima para pré-visualizar e OK para saltar. Baixo mostra áudio e legendas.",
+      "Entre numa sala ou escolha um filme ou episódio. Todos têm de estar prontos para começar."
+    ]
+  },
+  "tvfeedback": {
+    "lines": [
+      "Esta TV não suporta Assistir juntos. Tente outro dispositivo.",
+      "Indisponível neste servidor ou conta.",
+      "Esta sala ou título não está mais disponível.",
+      "O servidor não pode iniciar a reprodução. Tente mais tarde."
+    ]
   }
 }

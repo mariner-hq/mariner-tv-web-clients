@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { endpoints } from '../../apps/tv/api/endpoints.ts'
+import * as endpoints from '../../apps/tv/api/operations.ts'
 import { bodies, queries } from './requests.mjs'
 import { responses } from './responses.mjs'
 import { checkSchema, resolve } from './schema.mjs'

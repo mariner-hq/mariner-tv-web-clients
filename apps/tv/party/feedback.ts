@@ -1,3 +1,4 @@
+import { localized } from '../language.ts'
 import { RequestError } from '../api/transport.ts'
 import { strings as s } from '../strings.ts'
 import { baseline } from '../mediaSupport.ts'
@@ -5,19 +6,8 @@ import { copy } from './copy.ts'
 type Reasons = [string, string, string, string]
 const en: Reasons = ['This TV cannot stream Watch Together. Try another device.', 'Unavailable on this server or account.',
   'This party or title is no longer available.', 'The server cannot start the stream right now. Try again later.']
-const reasons: Record<string, Reasons> = {
-  es: ['Este televisor no admite Ver juntos. Prueba otro dispositivo.', 'No disponible en este servidor o cuenta.',
-    'Esta sala o título ya no está disponible.', 'El servidor no puede iniciar la reproducción. Inténtalo más tarde.'],
-  fr: ['Ce téléviseur ne prend pas en charge Regarder ensemble. Essayez un autre appareil.', 'Indisponible sur ce serveur ou compte.',
-    'Cette salle ou ce titre n’est plus disponible.', 'Le serveur ne peut pas lancer la lecture. Réessayez plus tard.'],
-  pt: ['Esta TV não suporta Assistir juntos. Tente outro dispositivo.', 'Indisponível neste servidor ou conta.',
-    'Esta sala ou título não está mais disponível.', 'O servidor não pode iniciar a reprodução. Tente mais tarde.'],
-  de: ['Dieser Fernseher unterstützt Gemeinsam ansehen nicht. Versuche ein anderes Gerät.', 'Für diesen Server oder dieses Konto nicht verfügbar.',
-    'Diese Gruppe oder dieser Titel ist nicht mehr verfügbar.', 'Der Server kann den Stream nicht starten. Versuche es später erneut.'],
-  ar: ['هذا التلفاز لا يدعم المشاهدة معًا. جرّب جهازًا آخر.', 'غير متاح على هذا الخادم أو الحساب.',
-    'لم تعد هذه الجلسة أو هذا العنوان متاحًا.', 'لا يمكن للخادم بدء البث الآن. حاول لاحقًا.'],
-}
-const messages = () => reasons[document.documentElement.lang] ?? en
+const translated = localized('tvfeedback', { lines: en })
+const messages = () => translated.lines
 
 export function supported() {
   return typeof TextDecoder === 'function' && typeof ReadableStream === 'function' &&

@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { endpoints } from './endpoints.ts'
+import * as endpoints from './operations.ts'
 import { MissingEndpoint, RequestError } from './transport.ts'
 import type { Playback } from './playback.ts'
 

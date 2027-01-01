@@ -8,9 +8,9 @@ let current = 'en'
 let requested = 0
 
 // Keep references held by deferred screens live across profile changes.
-export function localized<T extends object>(scope: string, es: T, en: T): T {
+export function localized<T extends object>(scope: string, en: T): T {
   const labels = { ...en }
-  const update = () => Object.assign(labels, en, packs[current]?.[scope] ?? (current === 'es' ? es : undefined))
+  const update = () => Object.assign(labels, en, packs[current]?.[scope])
   updates.push(update)
   return update()
 }

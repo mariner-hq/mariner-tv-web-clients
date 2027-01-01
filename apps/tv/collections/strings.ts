@@ -9,13 +9,4 @@ const en = {
   created: 'Collection created.', addFailed: 'Could not confirm the addition. Try again.',
 }
 
-const es: typeof en = {
-  add: 'Añadir a una colección', create: 'Nueva colección', edit: 'Editar colección',
-  name: 'Nombre de la colección', save: 'Guardar', createAndAdd: 'Crear y añadir', cancel: 'Cancelar',
-  member: 'Ya está en esta colección · Abrir', empty: 'Crea tu primera colección a continuación.',
-  required: 'Escribe un nombre para la colección.', saving: 'Guardando…',
-  saveFailed: 'No se pudo confirmar el cambio. Revisa tus colecciones antes de volver a intentarlo.',
-  created: 'Colección creada.', addFailed: 'No se pudo confirmar si se añadió el título. Vuelve a intentarlo.',
-}
-
-export const labels = localized('collections', es, en)
+export const labels = localized('collections', en)
