@@ -13,6 +13,7 @@
   with playback grants and versioned sync. Keep the same viewing progress
   when delivery switches to HLS.
 - Read paginated session lists while preserving support for older servers.
+- Confirm the account before signing out everywhere from Sessions.
 - Reuse available stream segments when seeking beyond the TV's memory
   buffer. Recover a lost player after sleep and wait for Play.
 - Reconnect to your existing Watch Together seat from a TV and recover

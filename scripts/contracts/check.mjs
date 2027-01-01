@@ -20,6 +20,11 @@ function operation(spec, name) {
 
 function parameters(spec, { params, path, at }, query) {
   const expected = new Set()
+  if (at === endpoints.logoutAll) {
+    const header = 'header.X-Mariner-Expected-User'
+    checkSchema(spec, params.get(header)?.schema, 'string', true, `${at} ${header}`)
+    expected.add(header)
+  }
   for (const [, key] of path.matchAll(/\{(\w+)\}/g)) {
     const param = params.get(`path.${key}`)
     assert(param?.required, `${at}: missing required path parameter ${key}`)
@@ -43,7 +48,7 @@ function request(spec, { definition, at }, shape) {
   checkSchema(spec, body?.content?.['application/json']?.schema, shape, true, `${at} request`)
 }
 
-const handledErrors = { password: 401, devicePoll: 429, state: 404, snapshot: 404, sync: 409, related: 404, relatedShows: 404 }
+const handledErrors = { password: 401, devicePoll: 429, state: 404, snapshot: 404, sync: 409, related: 404, relatedShows: 404, logoutAll: 409 }
 
 function statuses(spec, { definition, at }, name) {
   const success = Object.keys(definition.responses ?? {}).filter(status => /^2\d\d$/.test(status))
@@ -54,6 +59,7 @@ function statuses(spec, { definition, at }, name) {
   const normal = success.filter(status => status !== extra)
   assert(normal.length, `${at}: missing success response`)
   if (name === 'devicePoll') assert.deepEqual(normal, ['200'], `${at}: expected approved 200`)
+  if (name === 'logoutAll') assert.deepEqual(normal, ['204'], `${at}: expected 204`)
   return normal
 }
 
@@ -123,6 +129,7 @@ export function checkContracts(spec, mode) {
   const features = checkFeatures(spec, mode)
   const skipped = [...pairing, 'start', 'technical']
   if (mode === 'baseline' && !spec.paths[endpoints.previous.split(' ')[1]]) skipped.push('previous')
+  if (mode === 'baseline' && !spec.paths[endpoints.logoutAll.split(' ')[1]]?.delete) skipped.push('logoutAll')
   if (!grants.some(name => Object.hasOwn(spec.paths, endpoints[name].split(' ')[1]))) skipped.push(...grants)
   if (!Object.hasOwn(spec.paths, endpoints.relatedShows.split(' ')[1])) skipped.push('relatedShows')
   const names = Object.keys(endpoints).filter(name => !skipped.includes(name))

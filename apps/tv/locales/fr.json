@@ -207,6 +207,8 @@
     "hint": "Avec un filtre ou un tri, la recherche porte sur les titres. Utilisez « Personne » pour filtrer par acteur ou membre de l’équipe."
   },
   "account": {
+    "everywhere": "Se déconnecter partout",
+    "reconfirm": "Déconnexion non confirmée. Rouvrez ce dialogue pour vérifier le compte et réessayer.",
     "audio": "Langue audio préférée",
     "minimum": "Enregistrer la progression dès",
     "completion": "Marquer comme vu dès",

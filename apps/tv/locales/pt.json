@@ -207,6 +207,8 @@
     "hint": "Com filtros ou ordenação, a busca considera apenas títulos. Use “Pessoa” para filtrar por elenco ou equipe."
   },
   "account": {
+    "everywhere": "Terminar sessão em todos os dispositivos",
+    "reconfirm": "Não foi possível confirmar o fim da sessão. Reabra a janela para verificar a conta e tentar novamente.",
     "audio": "Idioma de áudio preferido",
     "minimum": "Guardar progresso a partir de",
     "completion": "Marcar como visto a partir de",

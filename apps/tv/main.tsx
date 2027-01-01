@@ -43,8 +43,9 @@ function App() {
     })
   }, [saved, busy, session])
 
-  function signOut() {
+  function signOut(result?: 'revoked') {
     if (!session) return
+    if (result === 'revoked') { clear(); return }
     remember()
     setSaved(undefined)
     setSession(undefined)

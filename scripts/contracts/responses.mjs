@@ -118,7 +118,7 @@ export function responses(audio) {
     activity: { total: number, items: [{ id: text, created_at: number, event_name: text, event_data: 'unknown' }] },
     devices: [{ id: text, name: label, label, model: label, platform: label, browser: label,
       active_session_count: number, last_seen_at: number }],
-    renameDevice: null, mergeDevice: null, revokeDevice: null, revoke: null, logout: null,
+    renameDevice: null, mergeDevice: null, revokeDevice: null, revoke: null, logout: null, logoutAll: null,
     sessions: [{ id: text, is_current: bool, device_id: label, device_name: label, device_label: label,
       browser: label, platform: label, last_seen_at: number, expires_at: number }],
     home: { libraries: [library], featured: [entry], continue_watching: [item], up_next: [item],

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { activeSessions, revoke, type Login } from '../api/sessions.ts'
+import { activeSessions, confirmedAccount, revoke, type Login } from '../api/sessions.ts'
 import type { Viewer } from '../browse/viewer.ts'
 import { strings as s } from '../strings.ts'
 import { localTime, Popup } from './Popup.tsx'
@@ -38,7 +38,39 @@ function Status({ failed, error, loading }: { failed: boolean; error: boolean; l
   return loading ? <p role="status">{s.loading}</p> : null
 }
 
-function List({ client, close }: { client: Client; close: () => void }) {
+interface Props { viewer: Viewer; revoked: () => void }
+
+function Everywhere({ viewer, revoked, close }: Props & { close: () => void }) {
+  const cancel = useRef<HTMLButtonElement>(null)
+  const [account, set] = useState<Awaited<ReturnType<typeof confirmedAccount>>>()
+  const [busy, wait] = useState(false)
+  const [failed, fail] = useState(false)
+  useLayoutEffect(() => {
+    let active = true
+    void confirmedAccount(viewer.media.client, viewer.identity).then(
+      data => { if (active) set(data) }, () => { if (active) fail(true) })
+    return () => { active = false }
+  }, [viewer])
+  async function submit() {
+    if (busy || failed || !account) return
+    cancel.current?.focus()
+    wait(true)
+    try { await account.revokeAll(); revoked() }
+    catch { wait(false); fail(true) }
+  }
+  return <div class="panel">
+    <h2>{l.everywhere}?</h2>
+    {account && <p><bdi>{account.username}</bdi> · <bdi>{account.id}</bdi></p>}
+    {failed && <p role="alert">{l.reconfirm}</p>}
+    <div data-row="everywhere">
+      <button data-dismiss ref={cancel} onClick={() => { if (!busy) close() }}>{s.cancel}</button>
+      {account && !failed && <button onClick={() => { void submit() }}>{busy ? s.working : l.everywhere}</button>}
+    </div>
+  </div>
+}
+
+function List({ viewer, revoked, close }: Props & { close: () => void }) {
+  const client = viewer.media.client
   const { rows, failed, reload, remove } = useLogins(client)
   const [target, confirm] = useState<Login>()
   const [busy, wait] = useState(false)
@@ -69,12 +101,14 @@ function List({ client, close }: { client: Client; close: () => void }) {
       <button data-dismiss ref={back} onClick={dismiss}>{target ? s.cancel : s.back}</button>
       {target && <button aria-busy={busy} onClick={() => { void signOut() }}>{busy ? s.working : s.signOut}</button>}
       {failed && <button onClick={reload}>{s.retry}</button>}
+      {!target && rows && <Popup label={l.everywhere}>{dismissAll =>
+        <Everywhere viewer={viewer} revoked={revoked} close={dismissAll} />}</Popup>}
     </div>
     <Status failed={failed} error={error} loading={!rows} />
     {!target && rows?.map(row => <LoginRow key={row.id} login={row} confirm={() => { confirm(row) }} />)}
   </div>
 }
 
-export function Sessions({ viewer }: { viewer: Viewer }) {
-  return <Popup label={l.sessions}>{close => <List client={viewer.media.client} close={close} />}</Popup>
+export function Sessions(props: Props) {
+  return <Popup label={l.sessions}>{close => <List {...props} close={close} />}</Popup>
 }

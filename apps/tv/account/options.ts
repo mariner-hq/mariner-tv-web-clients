@@ -3,6 +3,7 @@ import { localized } from '../language.ts'
 import { strings as s } from '../strings.ts'
 
 export const labels = localized('account', {
+  everywhere: 'Sign out everywhere', reconfirm: 'Could not confirm sign-out. Reopen this dialog to check the account and try again.',
   audio: 'Preferred audio language', minimum: 'Start saving progress at', completion: 'Mark as watched at',
   avatar: 'Avatar', initials: 'Use initials', theme: 'Theme', regular: 'Standard', kid: 'Child', grandparent: 'Grandparent',
   themeHint: 'Move to preview colors. Select to save to your profile. Custom themes use Mariner Dark on TV.',

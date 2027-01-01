@@ -207,6 +207,8 @@
     "hint": "Bei aktiven Filtern oder aktiver Sortierung wird im Titel gesucht. Mit „Person“ filterst du nach Besetzung oder Filmteam."
   },
   "account": {
+    "everywhere": "Überall abmelden",
+    "reconfirm": "Abmeldung nicht bestätigt. Öffne den Dialog erneut und überprüfe das Konto.",
     "audio": "Bevorzugte Audiosprache",
     "minimum": "Fortschritt speichern ab",
     "completion": "Als gesehen markieren ab",

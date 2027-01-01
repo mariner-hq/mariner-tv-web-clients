@@ -18,7 +18,7 @@ interface Props {
   language: string
   session: Session
   message: string
-  signOut: () => void
+  signOut: (result?: 'revoked') => void
   expire: () => void
 }
 

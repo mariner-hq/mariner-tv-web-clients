@@ -1,5 +1,6 @@
 import * as v from 'valibot'
 import * as endpoints from './operations.ts'
+import type { identity } from './session.ts'
 import type { transport } from './transport.ts'
 
 const label = v.nullish(v.string())
@@ -8,6 +9,15 @@ const session = v.object({
   browser: label, platform: label, last_seen_at: v.number(), expires_at: v.number(),
 })
 type Client = ReturnType<typeof transport>
+
+export async function confirmedAccount(client: Client, account: ReturnType<typeof identity>) {
+  const { id, username } = await account.read(account.viewer, endpoints.viewer)
+  if (id !== account.viewerId) throw Error('Account changed')
+  return { id, username, async revokeAll() {
+    const response = await client.request(endpoints.logoutAll, { expectedUser: id })
+    if (response.status !== 204) throw Error('Sign out unconfirmed')
+  } }
+}
 
 export async function sessionRows<S extends v.GenericSchema>(client: Client, row: S) {
   const rows: v.InferOutput<S>[] = []

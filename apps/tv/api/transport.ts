@@ -22,18 +22,19 @@ const unknownEndpoint = object({ code: literal('not_found'), message: literal('e
 
 function sender(origin: string, token?: string, expired?: () => void) {
   const base = origin === proxyOrigin ? location.origin : serverOrigin(origin)
-  function requestHeaders(body: unknown) {
+  function requestHeaders(body: unknown, expectedUser?: string) {
     const headers = new Headers()
     if (origin === proxyOrigin) headers.set('X-TV-Upstream', origin)
     if (token) headers.set('Authorization', `Bearer ${token}`)
+    if (expectedUser) headers.set('X-Mariner-Expected-User', expectedUser)
     if (body) headers.set('Content-Type', 'application/json')
     return headers
   }
-  async function send(path: string, method: string, body?: unknown, signal?: AbortSignal) {
+  async function send(path: string, method: string, body?: unknown, signal?: AbortSignal, expectedUser?: string) {
     const url = new URL(path, base)
     if (url.origin !== base || !url.pathname.startsWith('/api/v1/')) throw new RequestError(400)
     const response = await fetch(url.href, {
-      method, headers: requestHeaders(body), body: body ? JSON.stringify(body) : null,
+      method, headers: requestHeaders(body, expectedUser), body: body ? JSON.stringify(body) : null,
       redirect: 'error', credentials: 'omit', cache: 'no-store', signal: signal ?? null,
     })
     if (expiredResponse(response.status, path)) expired?.()
@@ -100,14 +101,14 @@ export function transport(origin: string, token?: string, expired?: () => void) 
     }
   }
 
-  async function request(endpoint: Endpoint, options: { id?: string; child?: string; query?: string; body?: unknown } = {}) {
+  async function request(endpoint: Endpoint, options: { id?: string; child?: string; query?: string; body?: unknown; expectedUser?: string } = {}) {
     const { method, path } = resolveEndpoint(endpoint, options.id, options.query, options.child)
     const changes = method !== 'GET' && endpoint !== endpoints.browse && endpoint !== endpoints.browseFavorites
       && endpoint !== endpoints.previewCaption
     // Discard both existing pages and reads that race the write.
     if (changes || endpoint === endpoints.start) revision++
     const controller = typeof AbortController === 'undefined' ? undefined : new AbortController()
-    const response = await timed(send(path, method, options.body, controller?.signal), () => { controller?.abort() })
+    const response = await timed(send(path, method, options.body, controller?.signal, options.expectedUser), () => { controller?.abort() })
     if (changes) revision++
     return response
   }

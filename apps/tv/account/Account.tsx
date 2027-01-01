@@ -18,7 +18,7 @@ import { Icon } from '../Icon.tsx'
 
 interface Props extends AppearanceProps {
   origin: string
-  signOut: () => void
+  signOut: (result?: 'revoked') => void
 }
 
 function draftBack(dirty: boolean, busy: { current: boolean }, discard: () => void) {
@@ -159,7 +159,7 @@ export function Account(props: Props) {
       <div data-row="account">
         <button onClick={nav.back}><Icon name="back" /> {s.back}</button>
         <Contrast {...props} />
-        <Sessions viewer={props.viewer} />
+        <Sessions viewer={props.viewer} revoked={() => { signOut('revoked') }} />
         <Devices viewer={props.viewer} />
         <Activity {...props} />
         <button onClick={() => { if (!nav.busy.current) signOut() }}>{s.signOut}</button>

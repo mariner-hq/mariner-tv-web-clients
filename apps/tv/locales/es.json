@@ -225,6 +225,8 @@
     "unsupported": "Este televisor no puede editar estas reglas. Tu lista no ha cambiado."
   },
   "account": {
+    "everywhere": "Cerrar sesión en todos los dispositivos",
+    "reconfirm": "No se pudo confirmar el cierre de sesión. Vuelve a abrir el diálogo para comprobar la cuenta y reintentar.",
     "audio": "Idioma de audio preferido",
     "minimum": "Guardar progreso a partir de",
     "completion": "Marcar como visto a partir de",
