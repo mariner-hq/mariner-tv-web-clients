@@ -15,6 +15,25 @@ input from physical remote input. Include failures and untested behavior.
 
 ## Physical TV results
 
+### LG 65UR73006LA · client `9f5eb60`
+
+The isolated webOS app used the local 1080p H.264 fixture described below
+on firmware 33.31.90, SDK 10.3.2 and Chromium 120. During a 205-second
+pause, seven authenticated master playlist requests reached the fixture
+at 30-second intervals. The window lost focus at 181.5 seconds while the
+document remained visible. Buffered media stayed available.
+
+An inspector-dispatched Play produced `playing` after 193 ms on the same
+reader. The window regained focus 1.32 seconds after Play. No `waiting`
+event, buffering message, error or retry appeared. Back released the
+reader. This measures media events, not when the panel dismissed the
+screensaver. The fixture did not enforce server expiry or discard the
+decoder. Real server playback and a separate arrow wake remain unverified
+for this build.
+
+Inspector directional keys also reached all nine built-in palettes. Each
+changed the illustration's accent, and the focused row stayed visible.
+
 ### LG 65UR73006LA · client `0e6b253`
 
 Same isolated setup and H.264 fixture as `f3af63b` below. The final build
