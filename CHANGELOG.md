@@ -4,6 +4,7 @@
 
 ### Watching
 
+- Jump to the previous available episode from the player, including across seasons.
 - Choose a preferred audio language and set when progress starts saving
   and when titles count as watched on servers that offer these settings.
 - Select compatible audio tracks through MP4 remux. Restore the previous

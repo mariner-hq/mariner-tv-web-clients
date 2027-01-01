@@ -9,7 +9,7 @@ import { labels } from './strings.ts'
 import { chapterAt, chapterName, type Marker } from './Markers.tsx'
 
 interface Props {
-  icon: 'play' | 'pause' | 'rewind' | 'forward' | 'next' | 'stop'
+  icon: 'play' | 'pause' | 'rewind' | 'forward' | 'previous' | 'next' | 'stop'
   label: string
   detail?: string
   action: () => void

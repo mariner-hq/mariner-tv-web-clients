@@ -295,6 +295,7 @@
     "note": "Estos ajustes se aplican a tu perfil en todos los dispositivos."
   },
   "player": {
+    "previous": "Episodio anterior",
     "commentary": "Comentarios",
     "description": "Audiodescripción",
     "standard": "Predeterminado",

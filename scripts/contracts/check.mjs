@@ -47,7 +47,7 @@ const handledErrors = { password: 401, devicePoll: 429, state: 404, snapshot: 40
 
 function statuses(spec, { definition, at }, name) {
   const success = Object.keys(definition.responses ?? {}).filter(status => /^2\d\d$/.test(status))
-  const extra = { next: '204', devicePoll: '202' }[name]
+  const extra = { next: '204', previous: '204', devicePoll: '202' }[name]
   for (const status of [extra, handledErrors[name]].filter(Boolean)) {
     resolve(spec, definition.responses?.[status], `${at} response ${status}`)
   }
@@ -122,6 +122,7 @@ export function checkFeatures(spec, mode = 'full') {
 export function checkContracts(spec, mode) {
   const features = checkFeatures(spec, mode)
   const skipped = [...pairing, 'start', 'technical']
+  if (mode === 'baseline' && !spec.paths[endpoints.previous.split(' ')[1]]) skipped.push('previous')
   if (!grants.some(name => Object.hasOwn(spec.paths, endpoints[name].split(' ')[1]))) skipped.push(...grants)
   if (!Object.hasOwn(spec.paths, endpoints.relatedShows.split(' ')[1])) skipped.push('relatedShows')
   const names = Object.keys(endpoints).filter(name => !skipped.includes(name))

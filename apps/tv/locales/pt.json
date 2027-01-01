@@ -277,6 +277,7 @@
     "note": "As alterações valem para seu perfil em todos os dispositivos."
   },
   "player": {
+    "previous": "Episódio anterior",
     "commentary": "Comentários",
     "description": "Audiodescrição",
     "standard": "Predefinido",

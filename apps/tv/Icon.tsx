@@ -6,6 +6,7 @@ const paths = {
   pause: 'M6 4h3v16H6zM15 4h3v16h-3z',
   stop: 'M5 5h14v14H5z',
   next: 'M5 5v14l11-7zM19 5v14',
+  previous: 'M19 5v14L8 12zM5 5v14',
   rewind: 'M10 1 6 4l4 3M7 4a9 9 0 1 1-3.5 5',
   forward: 'M14 1l4 3-4 3m3-3a9 9 0 1 0 3.5 5',
   restart: 'M4 4v6h6M4 10a8.6 8.6 0 1 1 .8 6',
@@ -31,7 +32,7 @@ const paths = {
 }
 
 export function Icon({ name }: { name: keyof typeof paths }) {
-  const solid = ['play', 'pause', 'stop', 'next'].includes(name)
+  const solid = ['play', 'pause', 'stop', 'next', 'previous'].includes(name)
   return <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"
     fill={solid ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.85"
     stroke-linejoin="round" stroke-linecap="round"><path d={paths[name]} /></svg>

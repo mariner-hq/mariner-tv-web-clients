@@ -38,8 +38,8 @@ export function playback(media: SoloMedia) {
     },
     stop: (id: string, reader: string) => request(api.stop, { id, query: `?client_session_id=${reader}` }),
     markers: (id: string) => read(markers, api.markers, { id }),
-    async next(id: string) {
-      const response = await request(api.next, { id })
+    async adjacent(id: string, direction: 'next' | 'previous') {
+      const response = await request(direction === 'next' ? api.next : api.previous, { id })
       if (response.status === 204) return undefined
       return v.parse(next, await client.timed(response.json()))
     },

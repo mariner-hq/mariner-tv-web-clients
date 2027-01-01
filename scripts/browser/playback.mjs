@@ -35,6 +35,7 @@ export async function player(t, duration = 120, platform = 'browser', viewer) {
   await respond(page, 'me/preferences', { preferences: [] })
   await respond(page, 'items/m/markers', { markers: [{ kind: 'intro', start_seconds: 40, end_seconds: 60 }] })
   await respond(page, 'items/m/next-up', { id: 'n', title: 'Night Sky' })
+  await page.route('**/items/*/previous-episode', route => route.fulfill({ status: 204 }))
   await respond(page, 'items/m/subtitles', [{ id: 'cc', format: 'vtt', language: 'en', servable: true }])
   await page.route(`${item}/subtitles/cc`, route => route.fulfill({
     contentType: 'text/vtt', body: 'WEBVTT\n\n00:00:45.000 --> 00:00:49.000\nHello\n',

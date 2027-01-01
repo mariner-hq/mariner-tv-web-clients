@@ -38,7 +38,7 @@ interface ButtonsProps {
 
 function Buttons({ session, controls, extras, props }: ButtonsProps) {
   const { position, seek } = session
-  const { skip, following } = extras
+  const { skip, previous, following } = extras
   if (session.failed) return <>
     <button onClick={session.retry}><Icon name="restart" />{s.retry}</button>
     {session.hdr && <button onClick={session.toggleHdr}>SDR</button>}
@@ -50,6 +50,8 @@ function Buttons({ session, controls, extras, props }: ButtonsProps) {
     <Transport icon="rewind" label={labels.back} action={() => { seek(position - 10) }} />
     <Transport icon="forward" label={labels.forward} action={() => { seek(position + 10) }} />
     {skip && <button class="intro" onClick={() => { seek(skip.target) }}><Icon name="next" />{skip.label}</button>}
+    {previous && <Transport icon="previous" label={labels.previous} detail={previous.title}
+      action={() => { props.next(previous) }} />}
     {following && <Transport icon="next" label={s.nextEpisode} detail={following.title}
       action={() => { props.next(following) }} />}
   </>

@@ -78,6 +78,8 @@ const grantResponses = {
   revokeGrant: null, grantedMedia: null, probeGrant: null,
 }
 
+const adjacent = { id: text, title: label }
+
 export function responses(audio) {
   return {
     ...grantResponses,
@@ -108,7 +110,7 @@ export function responses(audio) {
       release_name: label, hearing_impaired: bool, forced: bool }],
     previewCaption: 'text/vtt',
     markers: { analysis_status: optional(text), markers: [{ kind: text, title: label, start_seconds: number, end_seconds: numeric }] },
-    next: { id: text, title: label },
+    next: adjacent, previous: adjacent,
     login: auth, devicePoll: auth, viewer, profile,
     deviceStart: { device_code: text, user_code: text, verification_uri: text, expires_in: number, interval: number },
     stats: { total_watched_seconds: number, total_plays: number, total_completed_items: number,
