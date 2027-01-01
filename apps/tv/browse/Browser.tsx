@@ -46,15 +46,16 @@ export function Browser(props: Props) {
   }, [client])
   const nav = useNavigation()
   const [profile, update] = useState(session.user.profile)
-  const [contrast, setContrast] = useState(session.user.profile.theme_id === 'high-contrast')
-  const style = contrast ? 'browse contrast' : 'browse'
+  const [theme, apply] = useState(() => profile.theme_id ?? 'mariner-dark')
+  const contrast = theme === 'high-contrast'
+  const style = { class: contrast ? 'browse contrast' : 'browse', 'data-theme': theme }
   return <ArtworkProvider load={client.image} catalog={client.catalog}>
     {nav.party ? <Together media={client.shared} leaving={client.media.leaving} viewer={session.id} close={nav.back}
       catalog={client.catalog} discovery={client.discovery} item={nav.party.item} contrast={contrast} /> :
     nav.playing ? <Video key={nav.playing.id} selection={nav.playing} api={client.media} close={nav.back}
       next={nav.next} finish={nav.finish} contrast={contrast} /> :
-      nav.editor ? <main class={style}><Editing viewer={client} nav={nav} action={nav.editor} /></main> :
-      <main class={style}>
+      nav.editor ? <main {...style}><Editing viewer={client} nav={nav} action={nav.editor} /></main> :
+      <main {...style}>
         <nav data-row="nav">
           <img src="logo.svg" alt="Mariner" />
           {nav.parent && <button onClick={nav.back}><Icon name="back" />{s.back}</button>}
@@ -68,7 +69,7 @@ export function Browser(props: Props) {
         </nav>
         {message && <p role="alert">{message}</p>}
         {nav.account && <Profile nav={nav} viewer={client} origin={session.origin} profile={profile} update={update}
-          contrast={contrast} toggle={() => { setContrast(!contrast) }} signOut={signOut} />}
+          theme={theme} apply={apply} signOut={signOut} />}
         <Page key={props.language + JSON.stringify(nav.current.route)} nav={nav} viewer={client} />
       </main>}
   </ArtworkProvider>

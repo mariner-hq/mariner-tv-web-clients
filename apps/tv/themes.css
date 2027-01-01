@@ -1,0 +1,73 @@
+/* Local TV palettes from Mariner's built-in themes. Only exact IDs match.
+   The dark palette also covers custom packages and an unset override. */
+.browse[data-theme] {
+  --surface: #131314; --card: #201f21; --edge: #45474c; --raised: #2a2a2b;
+  --ink: #e5e2e3; --muted: #c6c6cc; --accent: #14b8a6; --on-accent: #071223;
+  --foam: var(--ink); --coral: #ffaba5;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 70% 0, var(--raised), transparent 70%) no-repeat var(--surface);
+  background-size: 100% 65vh;
+}
+.browse[data-theme=forest] {
+  --surface: #08130e; --card: #0f1f17; --edge: #166534; --raised: #162b20;
+  --ink: #ecfdf5; --muted: #bbf7d0; --accent: #34d399; --on-accent: #052e16;
+}
+.browse[data-theme=midnight-cinema] {
+  --surface: #050914; --card: #0b1220; --edge: #334155; --raised: #121c30;
+  --ink: #f8fafc; --muted: #cbd5e1; --accent: #fbbf24; --on-accent: #1c1917;
+}
+.browse[data-theme=turtle] {
+  --surface: #141210; --card: #1e1a16; --edge: #6b5d4d; --raised: #2a241e;
+  --ink: #f5e6d3; --muted: #d6c3ab; --accent: #e9c46a; --on-accent: #141210;
+}
+.browse[data-theme=vaporwave] {
+  --surface: #140a1e; --card: #221033; --edge: #7e22ce; --raised: #2e1745;
+  --ink: #fdf4ff; --muted: #f0abfc; --accent: #f472b6; --on-accent: #3b0764;
+}
+.browse[data-theme=mariner-light] {
+  --surface: #f8fafc; --card: #fff; --edge: #cbd5e1; --raised: #e2e8f0;
+  --ink: #0f172a; --muted: #475569; --accent: #0f766e; --on-accent: white; --coral: #9f1239;
+}
+.browse[data-theme=paper] {
+  --surface: #faf7f2; --card: #fffdf9; --edge: #d6cbb8; --raised: #ebe2d5;
+  --ink: #2b241d; --muted: #5f5548; --accent: #92400e; --on-accent: #fff7ed; --coral: #9f1239;
+}
+.browse[data-theme=kid] {
+  --surface: #fff7ed; --card: #fff; --edge: #fdba74; --raised: #fed7aa;
+  --ink: #431407; --muted: #7c2d12; --accent: #c2410c; --on-accent: white; --coral: #9f1239;
+}
+.browse[data-theme=high-contrast] {
+  --surface: black; --card: black; --raised: black; --edge: white;
+  --ink: white; --muted: white; --accent: #2dd4bf; --on-accent: black; --coral: white;
+  background: black;
+}
+
+.browse[data-theme] button:focus, .browse[data-theme] .tile:focus .tile-play { color: var(--on-accent) }
+[data-theme] nav, [data-theme] .summary { text-shadow: none }
+[data-theme] nav button:not(:focus) { color: var(--ink) }
+[data-theme] #viewer:not(:focus), [data-theme] nav button[aria-current]:not(:focus) {
+  background: var(--card); border-color: var(--edge);
+}
+[data-theme] .hero::after {
+  background: linear-gradient(90deg, var(--surface) 60%, transparent 84%),
+    linear-gradient(var(--surface) 14%, transparent 34%, transparent 62%, var(--surface) 94%);
+}
+[data-theme] .summary p, [data-theme] .summary strong, [data-theme] .summary small { color: var(--ink) }
+[data-theme] .summary .play:not(:focus), [data-theme] [data-row=search] button:not(:focus) {
+  background: var(--ink); color: var(--surface);
+}
+[data-theme] .summary button:not(.play):not(:focus), [data-theme] .summary .facts bdi:not(:first-child) {
+  background: var(--card); color: var(--ink); border-color: var(--edge);
+}
+[data-theme] .summary button[data-key=party]:not(:focus) { color: var(--accent) }
+[data-theme] aside, [data-theme] [role=alert], [data-theme] .summary [role=alert],
+[data-theme] .detail .summary [data-key=favorite][aria-pressed=true]:not(:focus),
+[data-theme] .saved-heading + [data-row] [data-key=delete]:not(:focus) { color: var(--coral) }
+[data-theme] .saved-heading, [data-theme] [data-page=favorites] .saved-heading,
+[data-theme] .rail .tile[data-kind=library]:not(:focus),
+[data-theme] .rail .tile[data-kind=playlist]:not(:focus),
+[data-theme] .rail .tile[data-kind=collection]:not(:focus) {
+  background: linear-gradient(130deg,var(--raised),var(--card));
+}
+[data-theme] .shelf .wide .tile:not(:focus) b { color: white }
+[data-theme] .heart { background: var(--card) }

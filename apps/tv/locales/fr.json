@@ -207,7 +207,7 @@
   },
   "account": {
     "avatar": "Avatar", "initials": "Utiliser les initiales", "theme": "Thème", "regular": "Standard", "kid": "Enfant", "grandparent": "Grand-parent",
-    "themeHint": "Le thème est enregistré dans votre profil. Ce téléviseur prend en charge les modes sombre et contraste élevé.",
+    "themeHint": "Parcourez les thèmes pour voir les couleurs. Validez pour enregistrer dans votre profil. Les thèmes personnalisés utilisent Mariner sombre sur le téléviseur.",
     "password": "Changer le mot de passe", "currentPassword": "Mot de passe actuel", "newPassword": "Nouveau mot de passe",
     "confirm": "Répéter le mot de passe", "mismatch": "Les mots de passe diffèrent.", "short": "Utilisez au moins 8 caractères.",
     "incorrect": "Vérifiez votre mot de passe actuel.", "later": "Trop de tentatives. Réessayez plus tard.",

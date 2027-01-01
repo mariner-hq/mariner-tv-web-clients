@@ -1,14 +1,14 @@
 .discovery { margin: 1rem 0; color: var(--foam) }
 .discovery [data-row=search] input {
-  min-width: 0; background: linear-gradient(110deg, #19233b, #090e1b); border-color: #62728f;
+  min-width: 0; background: linear-gradient(110deg, var(--card), var(--surface)); border-color: var(--edge);
 }
 .discovery [data-row=search] button { padding: .68rem 1.5rem; font-size: 1rem }
-.discovery [data-row=search] button:not(:focus) { background: #53efd0; border-color: transparent; color: #090e1b }
+.discovery [data-row=search] button:not(:focus) { background: var(--accent); border-color: transparent; color: var(--on-accent) }
 .discovery .rail button { flex: 0 0 auto; max-width: 22rem; display: flex; align-items: center }
 .discovery button { padding: .55rem .85rem; font-size: .92rem; border-radius: 2rem }
-.discovery [data-row=filters] button:not(:focus) { background: #19233b }
-.discovery .rail button[aria-pressed=true]:not(:focus) { color: #53efd0; border-color: currentColor; background: #12363e }
-.discovery .rail [data-key=clear]:not(:focus) { color: #ffac9e }
+.discovery [data-row=filters] button:not(:focus) { background: var(--card) }
+.discovery .rail button[aria-pressed=true]:not(:focus) { color: var(--accent); border-color: currentColor; background: var(--surface) }
+.discovery .rail [data-key=clear]:not(:focus) { color: var(--coral) }
 .discovery .rail .icon { width: 1em; margin: 0 .4rem }
 .discovery .rail .icon:last-child { margin-inline-end: 0 }
 .discovery .rail .icon:first-child { margin-inline-start: 0 }
@@ -21,7 +21,7 @@
 .discovery p { margin: .45rem 0; font-size: .9rem }
 .filter-panel {
   margin: .4rem 0; padding: .55rem 1rem; border: .08rem solid var(--edge);
-  border-radius: 1rem; background: linear-gradient(120deg, #19233b, #090e1b);
+  border-radius: 1rem; background: linear-gradient(120deg, var(--card), var(--surface));
 }
 .filter-panel form { margin: .5rem 0 }
 .filter-panel input { margin: 0 .8rem; width: 21rem }
@@ -31,14 +31,14 @@
 .discovery [data-row=shortcuts] button, .browse [data-row=directories] button {
   flex: 1 1 0; border-radius: .9rem; padding: 1rem;
 }
-.browse [data-row=directories] button:not(:focus) { background: #19233b; color: var(--foam) }
+.browse [data-row=directories] button:not(:focus) { background: var(--card); color: var(--foam) }
 .discovery [data-row=shortcuts] button {
   --sun: #80ffe8; --sky: #257681;
   position: relative; overflow: hidden; height: 9.5rem; font-size: 1.2rem;
 }
 .discovery [data-row=shortcuts] [data-key=rating_desc] { --sun: #ffe3b4; --sky: #9c5063 }
 .discovery [data-row=shortcuts] [data-key=unseen] { --sun: #c1ccff; --sky: #50589e }
-.discovery [data-row=shortcuts] button:not(:focus) { background: linear-gradient(155deg, var(--sky), #19233b) }
+.discovery [data-row=shortcuts] button:not(:focus) { background: linear-gradient(155deg, var(--sky), #19233b); color: white }
 .discovery [data-row=shortcuts] svg {
   position: absolute; left: 0; top: 0; width: 100%; height: 100%;
   fill: var(--sun); color: var(--sun); pointer-events: none;
@@ -51,7 +51,7 @@
 .discovery ~ [data-row=suggestion] button:not(:focus) { border-color: var(--accent); color: var(--accent) }
 .discovery ~ p:not(:empty):not([role]) {
   margin: 1.5rem 0; padding: 2.5rem 1rem; text-align: center; color: var(--foam); font-size: 1.2rem;
-  border-radius: 1rem; border: .08rem solid var(--edge); background: linear-gradient(125deg, #19233b, #090e1b);
+  border-radius: 1rem; border: .08rem solid var(--edge); background: linear-gradient(125deg, var(--card), var(--surface));
 }
 .discovery ~ p:not(:empty):not([role])::before {
   content: ""; display: block; width: 3rem; height: .24rem; margin: 0 auto 1rem; background: #ff998a;

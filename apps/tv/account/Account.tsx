@@ -4,21 +4,19 @@ import { remoteCode } from '../remote.ts'
 import { switchLanguage } from '../language.ts'
 import { strings as s } from '../strings.ts'
 import { controls, labels as l, type Option } from './options.ts'
-import { Identity, type IdentityProps } from './Identity.tsx'
+import { Identity } from './Identity.tsx'
 import { Sessions } from './Sessions.tsx'
 import { Activity } from './Activity.tsx'
 import { Devices } from './Devices.tsx'
-import { Appearance, Portrait } from './Appearance.tsx'
+import { Appearance, Contrast, Portrait, type AppearanceProps } from './Appearance.tsx'
 import { Password } from './Password.tsx'
 import { useStatistics } from './Statistics.tsx'
 import { Guide } from './Guide.tsx'
 import { SettingValue } from './SettingValue.tsx'
 import { Icon } from '../Icon.tsx'
 
-interface Props extends IdentityProps {
+interface Props extends AppearanceProps {
   origin: string
-  contrast: boolean
-  toggle: () => void
   signOut: () => void
 }
 
@@ -143,7 +141,7 @@ function reveal(panel: HTMLElement, target: EventTarget | null) {
 }
 
 export function Account(props: Props) {
-  const { nav, origin, toggle, contrast, signOut } = props
+  const { nav, origin, signOut } = props
   const keyboard = useRef(false)
   const stats = useStatistics(props.viewer)
   const [editing, edit] = useState(false)
@@ -180,7 +178,7 @@ export function Account(props: Props) {
       </div>
       <div data-row="account">
         <button onClick={nav.back}><Icon name="back" /> {s.back}</button>
-        <button onClick={toggle}>{contrast ? s.dark : s.contrast}<small>{l.current}</small></button>
+        <Contrast {...props} />
         <Sessions viewer={props.viewer} />
         <Devices viewer={props.viewer} />
         <Activity {...props} />

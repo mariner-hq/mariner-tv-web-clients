@@ -1,13 +1,9 @@
 .list-editor {
-  --coral: var(--ink);
   margin: -4.7vh -5vw -8vh; padding: 6vh 9vw 8vh;
   min-height: 100vh; background: var(--surface);
 }
 .browse:not(.contrast) .list-editor {
-  --surface: #090e1b; --card: #19233b; --edge: #425271; --accent: #53efd0; --coral: #ffab9d;
-  background:
-    radial-gradient(ellipse at 12% 0, #10424b, transparent 46%),
-    radial-gradient(ellipse at 95% 0, #342c53, transparent 55%), var(--surface);
+  background: radial-gradient(ellipse at 12% 0, var(--raised), transparent 46%), var(--surface);
   background-size: 100% 42rem; background-repeat: no-repeat;
 }
 .list-editor header { display: flex; align-items: center; margin-bottom: 1.65rem }

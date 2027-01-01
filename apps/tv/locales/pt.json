@@ -207,7 +207,7 @@
   },
   "account": {
     "avatar": "Avatar", "initials": "Usar iniciais", "theme": "Tema", "regular": "Padrão", "kid": "Criança", "grandparent": "Avós",
-    "themeHint": "O tema é salvo no perfil. Esta TV oferece modo escuro e alto contraste.",
+    "themeHint": "Navegue para ver as cores. Selecione para salvar no perfil. Temas personalizados usam o Mariner escuro na TV.",
     "password": "Alterar senha", "currentPassword": "Senha atual", "newPassword": "Nova senha",
     "confirm": "Repetir senha", "mismatch": "As senhas não coincidem.", "short": "Use pelo menos 8 caracteres.",
     "incorrect": "Confira a senha atual.", "later": "Muitas tentativas. Tente novamente mais tarde.",

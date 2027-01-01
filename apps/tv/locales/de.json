@@ -207,7 +207,7 @@
   },
   "account": {
     "avatar": "Avatar", "initials": "Initialen verwenden", "theme": "Design", "regular": "Standard", "kid": "Kind", "grandparent": "Großeltern",
-    "themeHint": "Das Design wird im Profil gespeichert. Dieser Fernseher unterstützt Dunkel und Hohen Kontrast.",
+    "themeHint": "Mit den Pfeiltasten Farben ansehen, mit OK im Profil speichern. Eigene Designs verwenden auf dem Fernseher Mariner Dunkel.",
     "password": "Passwort ändern", "currentPassword": "Aktuelles Passwort", "newPassword": "Neues Passwort",
     "confirm": "Passwort wiederholen", "mismatch": "Die Passwörter stimmen nicht überein.", "short": "Mindestens 8 Zeichen verwenden.",
     "incorrect": "Überprüfe dein aktuelles Passwort.", "later": "Zu viele Versuche. Versuche es später erneut.",

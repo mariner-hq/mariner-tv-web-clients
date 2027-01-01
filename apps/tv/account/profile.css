@@ -1,16 +1,10 @@
-.account {
-  --surface: #090e1b; --card: #19233b; --accent: #53efd0; --coral: #ff998b;
-  --edge: #364766; --muted: #becbe3;
+.browse .account {
   background: var(--surface); padding: 5vh 6vw 10vh;
-}
-.contrast .account {
-  --surface: black; --card: black; --accent: #ffea46; --edge: white; --muted: white; --coral: white;
 }
 .account > .panel { padding: 0; border: 0 }
 .profile-banner {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  background: radial-gradient(ellipse at 10% 0, #205059, transparent 56%),
-    linear-gradient(120deg, #121d33, var(--card) 70%, #39293f);
+  background: linear-gradient(120deg, var(--raised), var(--card) 70%, var(--raised));
   border: .08rem solid var(--edge); border-radius: 1.35rem; padding: 1.35rem 1.45rem .9rem;
   margin-bottom: 1.4rem;
 }

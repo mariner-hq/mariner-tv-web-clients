@@ -59,6 +59,64 @@ await test('theme choices distinguish profile descriptions from TV rendering and
   await rows.locator('[aria-pressed=true]').getByText('Default').waitFor()
 })
 
+function background(locator) {
+  return locator.evaluate(el => el.ownerDocument.defaultView.getComputedStyle(el).backgroundColor)
+}
+
+await test('remote previews built-in colors without saving; Back restores the original palette', async t => {
+  const page = await openProfile(t)
+  const palettes = [
+    ['mariner-dark', '19, 19, 20'], ['mariner-light', '248, 250, 252'], ['forest', '8, 19, 14'],
+    ['high-contrast', '0, 0, 0'], ['kid', '255, 247, 237'], ['midnight-cinema', '5, 9, 20'],
+    ['paper', '250, 247, 242'], ['turtle', '20, 18, 16'], ['vaporwave', '20, 10, 30'],
+  ]
+  const writes = []
+  await page.route(`${server}/api/v1/me/theme`, route => {
+    writes.push(route.request().method())
+    return route.fulfill({ status: 422 })
+  })
+  await respond(page, 'themes', palettes.map(([id]) => ({ id, name: id, css: 'body{display:none}' })))
+  await page.getByText('Theme', { exact: true }).click()
+  await page.locator('dialog').getByText('Default').waitFor()
+  await page.keyboard.press('ArrowDown')
+  for (const [id, rgb] of palettes) {
+    await page.keyboard.press('ArrowDown')
+    await page.locator('dialog button:focus').getByText(id, { exact: true }).waitFor()
+    assert.equal(await background(page.locator('dialog .panel')), `rgb(${rgb})`)
+  }
+  await page.keyboard.press('Escape')
+  await page.locator('button:focus').filter({ hasText: 'Theme' }).waitFor()
+  assert.equal(await background(page.locator('.account')), 'rgb(19, 19, 20)')
+  assert.deepEqual(writes, [])
+})
+
+await test('saving Forest paints the TV and restores only that viewer’s palette on reload', async t => {
+  const page = await openProfile(t)
+  const viewer = user()
+  await respond(page, 'themes', [{ id: 'forest', name: 'Forest' }])
+  await page.route(`${server}/api/v1/me/theme`, route => {
+    assert.equal(route.request().method(), 'PUT')
+    assert.deepEqual(route.request().postDataJSON(), { theme_id: 'forest' })
+    viewer.profile.theme_id = 'forest'
+    return route.fulfill({ json: viewer.profile })
+  })
+  await respond(page, 'auth/me', viewer)
+  await page.getByText('Theme', { exact: true }).click()
+  await page.locator('dialog').getByText('Forest', { exact: true }).click()
+  await page.locator('button:focus').filter({ hasText: 'Theme' }).waitFor()
+  assert.equal(await background(page.locator('.account')), 'rgb(8, 19, 14)')
+  await page.keyboard.press('Escape')
+  await page.locator('#viewer:focus').waitFor()
+  assert.equal(await background(page.locator('main')), 'rgb(8, 19, 14)')
+  await page.reload()
+  await page.locator('#viewer').waitFor()
+  assert.equal(await background(page.locator('main')), 'rgb(8, 19, 14)')
+  await respond(page, 'auth/me', { ...user(), profile: { id: 'other', display_name: 'Alex', theme_id: 'custom' } })
+  await page.reload()
+  await page.locator('#viewer').filter({ hasText: 'Alex' }).waitFor()
+  assert.equal(await background(page.locator('main')), 'rgb(19, 19, 20)')
+})
+
 await test('volume wraps within advertised profile limits and keeps the draft until saved', async t => {
   const key = 'playback.default_volume'
   const page = await openProfile(t, [{ key, hidden: false, value: 80, min: 20, max: 80 }])

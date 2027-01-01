@@ -4,7 +4,7 @@ import { strings as s } from '../strings.ts'
 
 export const labels = localized('account', {
   avatar: 'Avatar', initials: 'Usar iniciales', theme: 'Tema', regular: 'Estándar', kid: 'Infantil', grandparent: 'Mayores',
-  themeHint: 'El tema se guarda en tu perfil. Este televisor admite el tema oscuro y el de alto contraste.',
+  themeHint: 'Recorre los temas para ver los colores. Selecciona uno para guardarlo en tu perfil. Los temas personalizados usan Mariner oscuro en la TV.',
   password: 'Cambiar contraseña', currentPassword: 'Contraseña actual', newPassword: 'Nueva contraseña',
   confirm: 'Repetir contraseña', mismatch: 'Las contraseñas no coinciden.', short: 'Usa al menos 8 caracteres.',
   incorrect: 'Comprueba la contraseña actual.', later: 'Demasiados intentos. Inténtalo más tarde.',
@@ -27,7 +27,7 @@ export const labels = localized('account', {
   note: 'Estos ajustes se aplican a tu perfil en todos los dispositivos.',
 }, {
   avatar: 'Avatar', initials: 'Use initials', theme: 'Theme', regular: 'Standard', kid: 'Child', grandparent: 'Grandparent',
-  themeHint: 'Themes are saved to your profile. This TV supports dark and high contrast.',
+  themeHint: 'Move to preview colors. Select to save to your profile. Custom themes use Mariner Dark on TV.',
   password: 'Change password', currentPassword: 'Current password', newPassword: 'New password',
   confirm: 'Repeat password', mismatch: 'Passwords do not match.', short: 'Use at least 8 characters.',
   incorrect: 'Check your current password.', later: 'Too many attempts. Try again later.',

@@ -6,16 +6,29 @@ import type { IdentityProps } from './Identity.tsx'
 import { labels as l } from './options.ts'
 import { Popup } from './Popup.tsx'
 
-interface Props extends IdentityProps {
-  contrast: boolean
-  toggle: () => void
+export interface AppearanceProps extends IdentityProps {
+  theme: string
+  apply: (theme: string) => void
+}
+
+function tvName(id: string | null, name: string) {
+  if (id === 'high-contrast') return s.contrast
+  return id && ['forest', 'kid', 'mariner-light', 'midnight-cinema', 'paper', 'turtle', 'vaporwave'].includes(id)
+    ? name : s.dark
+}
+
+export function Contrast({ theme, apply }: AppearanceProps) {
+  const contrast = theme === 'high-contrast'
+  return <button onClick={() => { apply(contrast ? 'mariner-dark' : 'high-contrast') }}>
+    {contrast ? s.dark : s.contrast}<small>{l.current}</small>
+  </button>
 }
 
 function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase() || 'M'
 }
 
-export function Portrait({ profile }: Pick<Props, 'profile'>) {
+export function Portrait({ profile }: Pick<IdentityProps, 'profile'>) {
   const [failed, fail] = useState('')
   const key = profile.avatar_key
   return <b aria-hidden="true">{isAvatar(key) && failed !== key
@@ -37,7 +50,7 @@ function columns() {
   return window.innerWidth < 1100 ? 6 : 7
 }
 
-function Gallery({ profile, select }: Pick<Props, 'profile'> & { select: Select }) {
+function Gallery({ profile, select }: Pick<IdentityProps, 'profile'> & { select: Select }) {
   const [width, resize] = useState(columns)
   const grid = useRef<HTMLDivElement>(null)
   const focus = useRef<string>()
@@ -67,7 +80,7 @@ function Gallery({ profile, select }: Pick<Props, 'profile'> & { select: Select 
   return <div ref={grid}>{rows}</div>
 }
 
-function Catalog({ viewer, profile, select }: Props & { select: Select }) {
+function Catalog({ viewer, profile, select, apply, nav }: AppearanceProps & { select: Select }) {
   const [items, set] = useState<Awaited<ReturnType<typeof themes>>>()
   const [failed, fail] = useState(false)
   const [attempt, retry] = useState(0)
@@ -89,17 +102,22 @@ function Catalog({ viewer, profile, select }: Props & { select: Select }) {
     {current && !items.some(item => item.id === current) && <p role="status">{current} · {s.unavailable}</p>}
     {[{ id: null, name: l.standard, description: null }, ...items].map(({ id, name, description }) =>
       <div key={id ?? ''} data-row="themes">
-        <button aria-pressed={id === current} onClick={() => { select(id) }}>
+        <button aria-pressed={id === current} onClick={() => { select(id) }}
+          onFocus={() => { if (!nav.busy.current) apply(id ?? 'mariner-dark') }}>
           <span>{name}</span>{description && <small>{description}</small>}
         </button>
-        <small>{l.current} · {id === 'high-contrast' ? s.contrast : s.dark}</small>
+        <small>{l.current} · {tvName(id, name)}</small>
       </div>)}
   </>
 }
 
-function Picker(props: Props & { avatar: boolean; close: () => void }) {
+function Picker(props: AppearanceProps & { avatar: boolean; close: () => void }) {
   const { nav, avatar, viewer, profile, update, close } = props
   const [status, set] = useState<'idle' | 'busy' | 'failed'>('idle')
+  const original = useRef(props.theme)
+  function restore() {
+    if (!avatar) props.apply(original.current)
+  }
   async function save(id: string | null) {
     if (nav.busy.current) return
     nav.busy.current = true
@@ -108,15 +126,15 @@ function Picker(props: Props & { avatar: boolean; close: () => void }) {
       const edit = avatar ? { avatar_key: id } : { theme_id: id }
       const saved = await saveProfile(viewer.identity, profile.id, edit)
       update(saved)
-      if (!avatar && (saved.theme_id === 'high-contrast') !== props.contrast) props.toggle()
+      if (!avatar) props.apply(saved.theme_id ?? 'mariner-dark')
       close()
-    } catch { set('failed') }
+    } catch { restore(); set('failed') }
     finally { nav.busy.current = false }
   }
   const select: Select = id => { void save(id) }
   return <div class="panel">
     <div data-row="appearance">
-      <button data-dismiss onClick={() => { if (!nav.busy.current) close() }}>{s.back}</button>
+      <button data-dismiss onClick={() => { if (!nav.busy.current) { restore(); close() } }}>{s.back}</button>
       <strong>{avatar ? l.avatar : l.theme}</strong>
       {status === 'busy' && <span role="status">{l.saving}</span>}
       {status === 'failed' && <span role="alert">{s.changeFailed}</span>}
@@ -125,7 +143,7 @@ function Picker(props: Props & { avatar: boolean; close: () => void }) {
   </div>
 }
 
-export function Appearance(props: Props) {
+export function Appearance(props: AppearanceProps) {
   return <>
     <Popup label={l.avatar}>{close => <Picker {...props} avatar close={close} />}</Popup>
     <Popup label={l.theme}>{close => <Picker {...props} avatar={false} close={close} />}</Popup>
