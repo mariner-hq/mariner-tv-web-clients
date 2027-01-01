@@ -79,11 +79,19 @@
 .solo .hud .finish { border-top: .2rem solid var(--accent); padding: 1.6rem 2rem 2rem }
 .solo:not(.contrast) .finish { background: linear-gradient(115deg, var(--card), var(--surface) 80%) }
 .solo .finish h1 span { color: var(--muted); font-weight: 500 }
-.solo .finish progress {
-  display: block; width: 100%; height: .3rem; margin-top: 1.2rem; border: 0; -webkit-appearance: none;
-}
+.solo .countdown { margin-top: 1.2rem; background: var(--edge); position: relative }
+.solo .finish progress { display: block; width: 100%; height: .3rem; border: 0; -webkit-appearance: none }
 .solo .finish progress::-webkit-progress-bar { background: var(--edge) }
 .solo .finish progress::-webkit-progress-value { background: var(--accent) }
+@keyframes next-fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .solo .countdown progress { opacity: 0 }
+  .solo .countdown::after {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: var(--accent); transform-origin: left; animation: next-fill var(--wait) linear both;
+  }
+  [dir=rtl] .solo .countdown::after { transform-origin: right }
+}
 .solo .hud .finish button { padding: .65rem .85rem; word-break: break-word }
 [dir=rtl] .solo .solo-heading h1 { letter-spacing: normal }
 [dir=rtl] .solo .hud [data-row=settings] > button + button { margin: 0 .85rem 0 0 }

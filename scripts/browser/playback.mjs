@@ -74,13 +74,13 @@ export async function pausedAt(page, position) {
   await page.getByRole('button', { name: 'Play', exact: true }).waitFor()
 }
 
-export async function finish(t, autoplay, duration = 50, target = 'stay') {
+export async function finish(t, autoplay, duration = 50, target = 'stay', wait = 1) {
   const fixture = await player(t, duration)
   const { page } = fixture
   if (autoplay !== undefined) {
     await respond(page, 'me/preferences', { preferences: [
       { key: 'playback.autoplay_next', value: autoplay },
-      { key: 'playback.next_up_wait', value: 1 },
+      { key: 'playback.next_up_wait', value: wait },
       { key: 'playback.on_finish', value: target },
     ] })
   }

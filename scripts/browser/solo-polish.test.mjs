@@ -97,6 +97,18 @@ await test('the end card retains the finished title without a following episode'
   assert.equal(await page.locator('.finish button:focus').innerText(), 'Start over')
 })
 
+await test('the next episode meter fills as the profile countdown decreases', async t => {
+  const { page } = await finish(t, true, 50, 'stay', 4)
+  const meter = page.getByRole('progressbar', { name: 'Starts in' })
+  await page.getByText(/Starts in 4 s/).waitFor()
+  assert.equal(await meter.evaluate(el => el.value), 0)
+  assert.equal(await meter.evaluate(el => el.max), 4)
+  await page.getByText(/Starts in 3 s/).waitFor()
+  assert.equal(await meter.evaluate(el => el.value), 1)
+  await page.keyboard.press('Escape')
+  await meter.waitFor({ state: 'hidden' })
+})
+
 await test('Back removes the autoplay meter and a held Select cannot start the next episode', async t => {
   const { page } = await finish(t, true)
   await page.getByRole('progressbar', { name: 'Starts in' }).waitFor()

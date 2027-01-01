@@ -17,6 +17,13 @@ interface Props {
   target: FinishTarget
 }
 
+function Countdown({ delay, seconds }: { delay: number | undefined; seconds: number }) {
+  if (!delay) return null
+  return <div class="countdown" style={{ '--wait': `${String(delay)}s` }}>
+    <progress aria-label={labels.starts} max={delay} value={delay - seconds} />
+  </div>
+}
+
 export function Finish({ title, following, delay, next, restart, close, finish, target }: Props) {
   // Only settings already confirmed when playback ended can start a countdown.
   const [seconds, setSeconds] = useState(following && !document.hidden ? delay : undefined)
@@ -54,7 +61,7 @@ export function Finish({ title, following, delay, next, restart, close, finish, 
   return <div class="finish">
     <p><Icon name="check" />{s.finished}{counting && ` · ${labels.starts} ${String(seconds)} s`}</p>
     <h1>{following && <span>{s.next}: </span>}<bdi>{following?.title ?? title}</bdi></h1>
-    {counting && <progress aria-label={labels.starts} max={Math.max(1, Number(delay))} value={seconds} />}
+    {counting && <Countdown delay={delay} seconds={seconds} />}
     <div data-row="controls">
       {counting && <button onClick={cancel}><Icon name="close" />{labels.cancel}</button>}
       {following && <button onClick={() => { next(following) }}><Icon name="next" />{s.nextEpisode}</button>}
