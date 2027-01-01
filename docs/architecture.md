@@ -60,6 +60,22 @@ reader controls on demand and uses the viewer’s queue, so returning Home
 can still wait for the final save. The architecture check rejects runtime
 imports of solo playback and progress from room code.
 
+Production uses authenticated HLS. The deferred solo player can also accept
+a native source provider. Only browser fixtures supply it today. A provider
+must authorize a single item, preserve launch ownership and return an HTTPS
+URL on the configured server origin that supports anonymous CORS media
+requests. It must never put the account token in a URL. A growing remux
+must supply a finalization check and keep its original timeline anchor.
+
+`packages/delivery` matches probed SDR sources with one mono or stereo
+audio track against native `canPlayType` results. The video level is a
+decoder requirement estimated from frame dimensions and rate; the server
+does not report the encoded level. Ambiguous probes, HDR, high bit depth,
+alternate audio and subtitle burn-in stay on HLS. A seek outside a growing
+remux checks for a finalized Range source on demand. If unavailable, the
+player starts HLS at the target. Native errors and stalls also switch to HLS
+within the same launch. Watch Together always uses its server-owned reader.
+
 With versioned sync, a connection failure or HTTP 502, 503 or 504 after
 the player closes can leave the last write unconfirmed. The queue retries
 that new write once with the same mutation ID, viewer, launch, revision and

@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { clampSeek, reachedEnd } from '../../../packages/playback/index.ts'
 import { checkpoints } from '../../../packages/progress/index.ts'
-import type { Playback, Stream } from '../api/playback.ts'
+import type { Playback } from '../api/playback.ts'
+import type { Reader } from './seek.ts'
 import { useStream, type Selection } from './stream.ts'
 import { useWake } from './wake.ts'
 
@@ -9,7 +10,7 @@ export type { Selection }
 
 function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, source: ReturnType<typeof useStream>) {
   const { stream, fail } = source
-  const [finished, finish] = useState<Stream>()
+  const [finished, finish] = useState<Reader>()
   const [warning, warn] = useState(false)
   const [position, update] = useState(0)
   const played = useRef(false)
@@ -35,7 +36,8 @@ function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, 
     const ended = () => {
       tick()
       if (!running || !reachedEnd(current, duration)) {
-        fail(true)
+        if (stream.fallback) stream.fallback()
+        else fail(true)
         return
       }
       current = duration

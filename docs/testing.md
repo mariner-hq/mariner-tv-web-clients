@@ -53,6 +53,17 @@ with `ffmpeg -f lavfi -i color=c=teal:s=160x90:r=5:d=5 -c:v libx264 -pix_fmt yuv
 The fixture represents one segment of a longer title. Check that the player
 uses the full duration and anchor returned by the server, including for cues.
 
+The native playback journeys inject a test provider at the Player boundary.
+They serve a short prefix of fragmented MP4 for a growing remux and the full
+file with Range support for direct or finalized playback. Regenerate the
+silent fixture with:
+
+```sh
+ffmpeg -f lavfi -i color=c=teal:s=160x90:r=5:d=60 -f lavfi -i anullsrc=r=48000:cl=stereo \
+  -t 60 -c:v libx264 -profile:v high -bf 0 -g 10 -pix_fmt yuv420p -c:a aac \
+  -movflags +empty_moov+frag_keyframe+default_base_moof -f mp4 scripts/browser/native.bin
+```
+
 ## TV application coverage
 
 After `pnpm build`, run `node scripts/coverage.mjs` for a single pass of

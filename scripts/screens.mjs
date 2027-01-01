@@ -17,7 +17,7 @@ const shared = new Map([
   [resolve('apps/tv/deferred.tsx'), 'Connect'],
   [resolve('apps/tv/api/transport.ts'), 'RequestError,transport,proxyOrigin,serverOrigin'],
   [resolve('apps/tv/api/session.ts'), 'authentication,logout,login,remember'],
-  [resolve('apps/tv/api/technical.ts'), 'technical'],
+  [resolve('apps/tv/api/technical.ts'), 'technical,probe'],
   [resolve('packages/playback/index.ts'), 'clock,clampSeek,resumePoint,reachedEnd'],
 ])
 

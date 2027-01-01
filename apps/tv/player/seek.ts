@@ -1,6 +1,9 @@
 import type { Stream } from '../api/playback.ts'
 
-export type Reader = Stream & { seek: (time: number, replace: () => void) => void }
+export type Reader = Pick<Stream, 'start_seconds' | 'duration_seconds' | 'delivered_mode'> & {
+  seek: (time: number, replace: () => void) => void
+  fallback?: () => void
+}
 
 export function buffered(video: HTMLVideoElement, time: number) {
   const ranges = video.buffered

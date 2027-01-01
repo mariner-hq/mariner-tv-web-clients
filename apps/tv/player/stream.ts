@@ -4,6 +4,7 @@ import type { Playback } from '../api/playback.ts'
 import type { Reader } from './seek.ts'
 import type { ResumeMode } from '../api/preferences.ts'
 import { attach, type Quality } from './hls.ts'
+import { attachNative } from './native.ts'
 
 export interface Selection { id: string; title: string; mode: ResumeMode; resume?: number }
 
@@ -40,10 +41,21 @@ export function useStream(api: Playback, selection: Selection, video: HTMLVideoE
   const preferred = useRef<string | undefined>(undefined)
   useLayoutEffect(() => {
     if (!video || failed) return
-    const stop = attach(api, video, selection.id, launch.position(request.at), { bitmap, audio, hdr }, setStream,
-      () => { fail(true) }, { preferred, update })
+    const position = launch.position(request.at)
+    let active = true
+    let stop: (() => void) | undefined
+    const reject = () => { if (active) fail(true) }
+    if (api.native && request.at === undefined && !bitmap && audio === undefined && !hdr) {
+      void position.then(at => {
+        if (!active) return
+        stop = attachNative(api, video, selection.id, at, {
+          started: setStream, replace: target => { reload(target, !video.autoplay) },
+        })
+      }, reject)
+    } else stop = attach(api, video, selection.id, position, { bitmap, audio, hdr }, setStream, reject, { preferred, update })
     return () => {
-      stop()
+      active = false
+      stop?.()
       update(undefined)
       setStream(undefined)
     }

@@ -56,6 +56,7 @@ function technical(audio) {
   return {
     ...audio && { hls_audio_selection: optional(nullable(bool)) },
     probe_state: optional(choices('pending', 'ok', 'failed')),
+    high_bit_depth: optional(nullable(bool)),
     source_hdr: optional(nullable(bool)), hdr_output_available: optional(nullable(bool)), hdr_output_codec: label,
     audio_tracks: [{ track_index: audio ? 'integer' : numeric, language: label, codec: label, channels: numeric }],
     subtitle_tracks: optional(nullable([{
@@ -63,6 +64,7 @@ function technical(audio) {
     }])),
     summary: optional(nullable({
       container: label, video_codec: label, video_profile: label, video_frame_rate: numeric,
+      video_pix_fmt: label, duration_seconds: numeric,
       resolution_width: numeric, resolution_height: numeric, dolby_vision_profile: numeric,
     })),
   }

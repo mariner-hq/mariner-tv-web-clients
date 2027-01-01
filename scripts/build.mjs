@@ -36,7 +36,7 @@ for (const platform of ['browser', 'webos', 'tizen']) {
 <html lang="en" data-platform="${platform}" data-version="${version}">
 <head><meta charset="utf-8"><title>Mariner</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http: https:; worker-src blob:; media-src blob:; img-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http: https:; worker-src blob:; media-src blob: https:; img-src 'self' blob:; object-src 'none'; base-uri 'none'">
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
 <script defer src="main.js"></script></head><body></body></html>`)
   await bundles(dir)

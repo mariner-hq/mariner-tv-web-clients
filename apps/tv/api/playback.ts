@@ -9,7 +9,15 @@ export interface SharedMedia {
   client: ReturnType<typeof transport>
   preferences: ReturnType<typeof preferences>
 }
-export type SoloMedia = SharedMedia & ReturnType<typeof progress>
+// Only an authenticated playback adapter may supply a native source. No
+// production provider until the server offers scoped playback credentials.
+export interface NativeSource {
+  url: string
+  finalized?: () => Promise<string | undefined>
+}
+export type SoloMedia = SharedMedia & ReturnType<typeof progress> & {
+  native?: (id: string, plan: { mode: 'direct' | 'remux'; video: string; audio: string }, anchor: number) => Promise<NativeSource>
+}
 
 const seconds = v.pipe(v.number(), v.minValue(0))
 const stream = v.object({

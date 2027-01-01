@@ -6,6 +6,7 @@ import { cycles, runtimeTargets } from './architecture-cycles.mjs'
 const edges = new Map([
   ['artwork', []],
   ['captions', []],
+  ['delivery', []],
   ['home', []],
   ['navigation', []],
   ['party', []],

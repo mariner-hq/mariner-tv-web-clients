@@ -106,7 +106,7 @@ function renditions(engine: Hls, Engine: typeof Hls, { preferred, update }: Qual
 }
 
 function decode(api: SharedMedia, video: HTMLVideoElement, prepare: (active: () => boolean) => Promise<Stream | undefined>,
-  started: (stream: Reader) => void, failed: () => void, quality?: QualityEvents, offset = 0) {
+  started: (stream: Reader & Stream) => void, failed: () => void, quality?: QualityEvents, offset = 0) {
   let active = true
   const controller = cancellation()
   let engine: Hls | undefined

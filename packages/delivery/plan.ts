@@ -1,0 +1,105 @@
+type Field<T> = T | null | undefined
+interface Source {
+  container?: Field<string>
+  video_codec?: Field<string>
+  video_profile?: Field<string>
+  video_pix_fmt?: Field<string>
+  resolution_width?: Field<number>
+  resolution_height?: Field<number>
+  video_frame_rate?: Field<number>
+  dolby_vision_profile?: Field<number>
+}
+
+interface Probe {
+  probe_state?: Field<string>
+  source_hdr?: Field<boolean>
+  high_bit_depth?: Field<boolean>
+  summary?: Field<Source>
+  audio_tracks: { codec?: Field<string>; channels?: Field<number> }[]
+}
+
+interface NativePlan {
+  mode: 'direct' | 'remux'
+  video: string
+  audio: string
+}
+
+const audioTypes = new Map([
+  ['aac', 'mp4a.40.2'], ['mp3', 'mp4a.40.34'], ['opus', 'opus'], ['vorbis', 'vorbis'],
+  ['ac3', 'ac-3'], ['eac3', 'ec-3'],
+])
+
+// The probe has no encoded level. Use conservative decoder requirements
+// for the frame size and rate, and let actual playback veto the hint.
+const videoTypes = new Map([
+  ['h264:baseline', ['avc1.420029', 'avc1.420034']],
+  ['h264:constrained baseline', ['avc1.42E029', 'avc1.42E034']],
+  ['h264:main', ['avc1.4D0029', 'avc1.4D0034']],
+  ['h264:high', ['avc1.640029', 'avc1.640034']],
+  ['hevc:main', ['hvc1.1.6.L123.B0', 'hvc1.1.6.L153.B0']],
+  ['vp9:profile 0', ['vp09.00.41.08', 'vp09.00.51.08']],
+  ['av1:main', ['av01.0.09M.08', 'av01.0.13M.08']],
+])
+
+function within(value: Field<number>, maximum: number) {
+  return value != null && value > 0 && value <= maximum
+}
+
+function size(source: Source) {
+  const { resolution_width: w, resolution_height: h, video_frame_rate: fps } = source
+  if (!within(w, 3840) || !within(h, 2160) || !within(fps, 60)) return
+  return within(w, 1920) && within(h, 1080) && within(fps, 30) ? 0 : 1
+}
+
+function codecs(source: Source, audio: string) {
+  const index = size(source)
+  if (index === undefined) return
+  const video = source.video_codec?.toLowerCase() ?? ''
+  const type = videoTypes.get(`${video}:${source.video_profile?.toLowerCase() ?? ''}`)?.[index]
+  const sound = audioTypes.get(audio)
+  if (!type || !sound) return
+  return { video, suffix: `; codecs="${type},${sound}"` }
+}
+
+function container(tokens: string[]) {
+  if (tokens.some(t => ['mov', 'mp4', 'm4v'].includes(t))) return 'video/mp4'
+  if (tokens.includes('webm')) return 'video/webm'
+  if (tokens.some(t => ['mkv', 'matroska'].includes(t))) return 'video/x-matroska'
+  return undefined
+}
+
+function remuxable(tokens: string[], video: string, audio: string) {
+  if (!tokens.some(t => ['matroska', 'webm', 'avi', 'flv'].includes(t))) return false
+  if (video === 'h264') return audio === 'aac' || audio === 'mp3'
+  return video === 'hevc' ? audio === 'aac' : audio === 'opus'
+}
+
+function stereo(info: Probe) {
+  const track = info.audio_tracks[0]
+  if (info.audio_tracks.length !== 1 || !track || ![1, 2].includes(track.channels ?? 0)) return
+  return track.codec?.toLowerCase()
+}
+
+function standardVideo(info: Probe) {
+  const source = info.summary
+  if (!source || info.probe_state !== 'ok' || info.source_hdr !== false || info.high_bit_depth !== false) return
+  if (source.dolby_vision_profile != null || source.video_pix_fmt !== 'yuv420p') return
+  return source
+}
+
+// Undefined means use HLS. Never infer native support from MSE capabilities.
+export function nativePlan(info: Probe, accepts: (mime: string) => boolean): NativePlan | undefined {
+  const source = standardVideo(info)
+  const audio = stereo(info)
+  if (!audio || !source) return
+  const pair = codecs(source, audio)
+  if (!pair) return
+  const tokens = (source.container ?? '').toLowerCase().split(',').map(t => t.trim())
+  const mime = container(tokens)
+  const { video, suffix } = pair
+  if (mime && accepts(mime + suffix)) return { mode: 'direct', video, audio }
+  if (mime !== 'video/mp4' && remuxable(tokens, video, audio) && accepts('video/mp4' + suffix)) {
+    return { mode: 'remux', video, audio }
+  }
+  return undefined
+}

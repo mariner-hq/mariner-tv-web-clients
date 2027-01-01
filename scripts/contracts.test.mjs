@@ -61,10 +61,11 @@ function features() {
     query('playback_sync', bool), query('hdr', bool), query('subtitle_track_id', text)]
   const track = object({ track_index: integer, language: label, codec: label, channels: integer })
   const summary = object({ container: label, video_codec: label, video_profile: label, video_frame_rate: number,
+    video_pix_fmt: label, duration_seconds: number,
     resolution_width: integer, resolution_height: integer, dolby_vision_profile: integer })
   const technical = object({
     probe_state: { type: 'string', enum: ['pending', 'ok', 'failed'] },
-    hdr_output_available: bool, hdr_output_codec: label,
+    hdr_output_available: bool, hdr_output_codec: label, high_bit_depth: bool,
     source_hdr: bool, audio_tracks: { type: 'array', items: track }, summary: { oneOf: [{ type: 'null' }, summary] },
     subtitle_tracks: { type: 'array', items: object({
       language: label, format: text, title: label, forced: bool, hearing_impaired: bool,

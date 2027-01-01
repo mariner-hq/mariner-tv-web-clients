@@ -8,6 +8,7 @@ const schema = v.object({
   probe_state: text,
   hls_audio_selection: v.nullish(v.boolean()),
   source_hdr: v.nullish(v.boolean()),
+  high_bit_depth: v.nullish(v.boolean()),
   hdr_output_available: v.nullish(v.boolean()),
   hdr_output_codec: text,
   audio_tracks: v.array(v.object({ track_index: number, language: text, codec: text, channels: number })),
@@ -15,6 +16,7 @@ const schema = v.object({
     language: text, title: text, format: text, forced: v.optional(v.boolean()), hearing_impaired: v.optional(v.boolean()),
   }))),
   summary: v.nullish(v.object({
+    duration_seconds: number, video_pix_fmt: text,
     container: text, video_codec: text, video_profile: text, video_frame_rate: number,
     resolution_width: number, resolution_height: number, dolby_vision_profile: number,
   })),
@@ -24,7 +26,7 @@ export type Technical = v.InferOutput<typeof schema>
 type Client = ReturnType<typeof transport>
 const recent = new WeakMap<Client, { id: string; until: number; request: Promise<Technical> }>()
 
-function probe(client: Client, id: string) {
+export function probe(client: Client, id: string) {
   const entry = recent.get(client)
   if (entry?.id === id && Date.now() < entry.until) return entry.request
   const request = client.read(schema, endpoints.technical, { id })
