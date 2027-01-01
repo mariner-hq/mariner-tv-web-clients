@@ -1,6 +1,7 @@
 import { clock } from '../../../packages/playback/index.ts'
 import { useEffect, useState } from 'preact/hooks'
-import { bufferingLabel, useDelayedRetry } from './buffering.ts'
+import { useDelayedRetry } from './buffering.ts'
+import { PlayerLoader } from '../PlayerLoader.tsx'
 import { Icon } from '../Icon.tsx'
 import { strings as s } from '../strings.ts'
 import { chapterAt, chapterName, type Marker } from './Markers.tsx'
@@ -80,8 +81,6 @@ export function Status({ session, waiting, target }: Feedback & { target: number
   if (buffering && target !== undefined) {
     return <p class="solo-status" role="status"><bdi dir="ltr">{clock(target)}</bdi></p>
   }
-  if (buffering || !session.stream) return <p class="solo-status" role="status">
-    {session.stream ? bufferingLabel() : s.preparing}
-  </p>
+  if (buffering || !session.stream) return <PlayerLoader />
   return session.warning ? <p class="solo-status" role="alert"><Icon name="details" />{s.saveFailed}</p> : null
 }

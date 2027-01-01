@@ -29,7 +29,7 @@ await test('a stalled segment after a seek shows buffering and offers recovery a
   await page.route(clip, () => undefined)
   await page.getByText('Skip intro').click()
   await pending
-  await page.getByRole('status').getByText('Buffering…').waitFor()
+  await page.getByRole('status', { name: 'Loading…' }).waitFor()
   const retry = page.getByRole('button', { name: 'Try again' })
   await retry.waitFor({ timeout: 10000 })
   await retry.click()

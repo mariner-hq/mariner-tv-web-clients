@@ -11,6 +11,7 @@ const shared = new Map([
   [resolve('apps/tv/strings.ts'), 'strings'],
   [resolve('apps/tv/language.ts'), 'localized,switchLanguage'],
   [resolve('apps/tv/Icon.tsx'), 'Icon'],
+  [resolve('apps/tv/PlayerLoader.tsx'), 'PlayerLoader'],
   [resolve('apps/tv/Artwork.tsx'), 'Artwork'],
   [resolve('apps/tv/remote.ts'), 'focusControl,mediaKeys,remoteCode,listenRemote'],
   [resolve('apps/tv/deferred.tsx'), 'Connect'],
@@ -26,7 +27,7 @@ const theater = new Map([
   ['Captions.tsx', 'Captions'],
   ['Transport.tsx', 'Timeline,Transport'],
   ['strings.ts', 'labels'],
-  ['buffering.ts', 'bufferingLabel,useDelayedRetry'],
+  ['buffering.ts', 'useDelayedRetry'],
 ].map(([file, names]) => [resolve('apps/tv/player', file), names]))
 
 // One export list for both sides. Never expose a viewer or session here.

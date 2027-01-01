@@ -34,7 +34,7 @@ async function live(t, playing = true) {
   await page.clock.install()
   await join(page)
   await page.waitForFunction(() => globalThis.document.querySelector('video')?.readyState >= 2)
-  await page.getByText('Buffering…').waitFor({ state: 'hidden' })
+  await page.locator('.port-light').waitFor({ state: 'hidden' })
   return page
 }
 
@@ -50,7 +50,7 @@ await test('a stalled group stream can retry locally without moving the group or
   })
   await join(page)
   await stalled()
-  const feedback = page.getByText('Buffering…')
+  const feedback = page.getByRole('status', { name: 'Loading…' })
   await feedback.waitFor()
   const retry = page.getByRole('button', { name: 'Try again' })
   assert.equal(await retry.count(), 0)

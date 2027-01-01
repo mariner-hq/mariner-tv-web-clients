@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from 'preact/hooks'
+import { PlayerLoader } from './PlayerLoader.tsx'
 import type { Player } from './player/Player.tsx'
 import type * as Theater from './player/shared.ts'
 import type { Editor } from './browse/Editor.tsx'
@@ -109,7 +110,7 @@ function useScreen(name: keyof Screens) {
   if (ready.has(name)) return null
   return status === 'failed' ? <section><p role="alert">{s.failed}</p>
     <div data-row="retry"><button onClick={() => { retry(attempt + 1) }}>{s.retry}</button></div>
-  </section> : <p role="status">{s.loading}</p>
+  </section> : name === 'Player' || name === 'Party' ? <PlayerLoader /> : <p role="status">{s.loading}</p>
 }
 
 export function Video(props: Parameters<typeof Player>[0]) {

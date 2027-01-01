@@ -1,0 +1,22 @@
+.port-light {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 12vh; height: 12vh; border-radius: 50%; z-index: 3; pointer-events: none;
+  background: #071223 url('./logo.svg') center / 58% no-repeat;
+  box-shadow: 0 .25rem 1.4rem rgba(0,0,0,.4);
+}
+.port-light::before, .port-light::after {
+  content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  box-sizing: border-box; border-radius: 50%; border: .42vh solid rgba(55,210,188,.25);
+}
+.port-light::after {
+  border-color: #53efd0 transparent transparent;
+  background: radial-gradient(circle at 91% 24%, #53efd0 3%, transparent 4%) border-box;
+  animation: bearing 1.35s linear infinite;
+}
+@keyframes bearing { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) {
+  .port-light::after { animation: none }
+}
+@media (forced-colors: active) {
+  .port-light::after { border-color: Highlight transparent transparent }
+}

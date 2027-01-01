@@ -28,15 +28,6 @@
 }
 .solo-status bdi { margin: 0 .75rem; color: var(--foam); font-variant-numeric: tabular-nums }
 .solo .hud .solo-status[role=status] { color: var(--accent) }
-.solo-status[role=status]::before {
-  content: ""; width: 1em; height: 1em; margin: 0 .65em 0 0;
-  border: .15em solid var(--edge); border-top-color: currentColor; border-radius: 50%;
-  animation: solo-wait 1.2s linear infinite;
-}
-@keyframes solo-wait { to { transform: rotate(360deg) } }
-@media (prefers-reduced-motion: reduce) {
-  .solo-status[role=status]::before { animation: none }
-}
 .solo .hud .timeline > div {
   height: .34rem;
   background: linear-gradient(to right, #a5b1ca var(--buffered, 0%), #505e79 var(--buffered, 0%));
@@ -96,7 +87,6 @@
 [dir=rtl] .solo .solo-heading h1 { letter-spacing: normal }
 [dir=rtl] .solo .hud [data-row=settings] > button + button { margin: 0 .85rem 0 0 }
 [dir=rtl] .solo .hud [data-row=settings] .icon,
-[dir=rtl] .solo .hud .solo-chapter .icon, [dir=rtl] .solo .hud .solo-status .icon,
-[dir=rtl] .solo .solo-status[role=status]::before { margin: 0 0 0 .5em }
+[dir=rtl] .solo .hud .solo-chapter .icon, [dir=rtl] .solo .hud .solo-status .icon { margin: 0 0 0 .5em }
 [dir=rtl] .solo .chapter-time { margin: 0 0 0 .55em }
 [dir=rtl] .solo .hud .picker { background: linear-gradient(270deg, rgba(9,14,27,.32), rgba(9,14,27,.96)) }

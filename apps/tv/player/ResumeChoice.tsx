@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from 'preact/hooks'
 import { clock, resumePoint } from '../../../packages/playback/index.ts'
 import type { Playback } from '../api/playback.ts'
 import { Icon } from '../Icon.tsx'
+import { PlayerLoader } from '../PlayerLoader.tsx'
 import { strings as s } from '../strings.ts'
 import type { Selection } from './stream.ts'
 
@@ -34,7 +35,7 @@ export function ResumeChoice({ api, selection, choose, close, contrast }: Props)
   return <main class={`player solo${contrast ? ' contrast' : ''}`}>
     <section class="hud"><div class="finish">
       <h1><bdi>{title}</bdi></h1>
-      {position === undefined && <p role="status">{s.loading}</p>}
+      {position === undefined && <PlayerLoader />}
       {position === 'failed' && <p role="alert">{s.failed}</p>}
       <div data-row="controls">
         {typeof position === 'number' && <>

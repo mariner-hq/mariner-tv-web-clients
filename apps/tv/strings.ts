@@ -23,7 +23,7 @@ const en = {
   emptyFavorites: 'Open a movie or episode and choose Add to favorites.',
   seek: 'Seek · Press OK to jump',
   play: 'Play', resume: 'Resume', restart: 'Start over', pause: 'Pause', stop: 'Stop',
-  streamFailed: 'Playback failed. Check your connection and try again.', preparing: 'Preparing video…',
+  streamFailed: 'Playback failed. Check your connection and try again.',
   saveFailed: 'Could not save your position.', captions: 'Subtitles', off: 'Off', finished: 'Finished',
   skip: 'Skip intro', nextEpisode: 'Next episode', captionFailed: 'Subtitles unavailable.',
   home: 'Home', libraries: 'Libraries', collections: 'Collections', favorites: 'Favorites', search: 'Search',

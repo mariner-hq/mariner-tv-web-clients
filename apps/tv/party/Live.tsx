@@ -5,7 +5,8 @@ import { Portrait } from './Portrait.tsx'
 import type { Control, Parties, Room, Timeline } from '../api/party.ts'
 import type { SharedMedia } from '../api/playback.ts'
 import { Chat } from './Chat.tsx'
-import { Timeline as Scrubber, Transport, Captions, bufferingLabel, labels as controlsText } from '../player/shared.ts'
+import { Timeline as Scrubber, Transport, Captions, labels as controlsText } from '../player/shared.ts'
+import { PlayerLoader } from '../PlayerLoader.tsx'
 import { useStream } from './stream.ts'
 import { mediaKeys, remoteCode } from '../remote.ts'
 import { strings as s } from '../strings.ts'
@@ -146,7 +147,7 @@ function PlaybackButtons({ playing, controls }: { playing: boolean; controls: Re
 function StreamStatus({ stream, offline }: { stream: ReturnType<typeof useStream>; offline: boolean }) {
   if (offline) return null
   if (stream.failed) return <p role="alert">{s.streamFailed}</p>
-  return stream.buffering ? <p role="status">{bufferingLabel()}</p> : null
+  return stream.buffering ? <PlayerLoader /> : null
 }
 
 function usePlaybackFocus(hidden: boolean, stream: ReturnType<typeof useStream>, editing: boolean) {
