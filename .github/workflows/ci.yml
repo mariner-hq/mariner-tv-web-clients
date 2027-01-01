@@ -33,10 +33,10 @@ jobs:
         env:
           MARINER_SPEC: contract/openapi/spec.json
           MARINER_CONTRACT: baseline
-      - name: Check the current public server for drift
+      - name: Check the full TV contract against the current public server
         run: |
           curl --fail --silent --show-error --retry 3 https://raw.githubusercontent.com/mariner-hq/mariner/main/openapi/spec.json -o contract/latest.json
           node scripts/contracts.mjs
         env:
           MARINER_SPEC: contract/latest.json
-          MARINER_CONTRACT: baseline
+          MARINER_CONTRACT: full
