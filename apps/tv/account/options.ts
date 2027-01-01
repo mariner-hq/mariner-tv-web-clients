@@ -3,6 +3,7 @@ import { localized } from '../language.ts'
 import { strings as s } from '../strings.ts'
 
 export const labels = localized('account', {
+  audio: 'Preferred audio language', minimum: 'Start saving progress at', completion: 'Mark as watched at',
   avatar: 'Avatar', initials: 'Use initials', theme: 'Theme', regular: 'Standard', kid: 'Child', grandparent: 'Grandparent',
   themeHint: 'Move to preview colors. Select to save to your profile. Custom themes use Mariner Dark on TV.',
   password: 'Change password', currentPassword: 'Current password', newPassword: 'New password',
@@ -64,16 +65,24 @@ function range(min: number, max: number, suffix: string): Option[] {
   return items
 }
 
-function choices({ key, value, options, min, max }: Preference) {
+function threshold({ key, min, max }: Preference) {
+  if (min != null && max != null && Number.isInteger(min) && Number.isInteger(max)) {
+    if (key === 'playback.save_percent') return row(labels.minimum, range(Math.max(0, min), Math.min(25, max), '%'))
+    if (key === 'playback.completion_percent') return row(labels.completion, range(Math.max(75, min), Math.min(99, max), '%'))
+    if (key === 'playback.next_up_wait') return row(labels.wait, range(Math.max(0, min), Math.min(30, max), ' s'))
+  }
+  return undefined
+}
+
+function choices(pref: Preference) {
+  const { key, value, options, min, max } = pref
   if (key === 'interface.language') return row(labels.language, language(value, true))
   if (key === 'subtitles.preferred_language') return row(labels.preferred, language(value, false))
+  if (key === 'playback.preferred_audio_language') return row(labels.audio, language(value, false))
   if (key === 'playback.default_volume') {
     return row(labels.volume, range(Math.max(0, min ?? 0), Math.min(100, max ?? 100), '%'))
   }
-  if (key === 'playback.next_up_wait' && min != null && max != null) {
-    return row(labels.wait, range(Math.max(0, min), Math.min(30, max), ' s'))
-  }
-  return discrete(key, options)
+  return threshold(pref) ?? discrete(key, options)
 }
 
 function discrete(key: string, options?: string[]) {

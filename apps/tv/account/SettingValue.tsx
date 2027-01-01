@@ -11,7 +11,7 @@ interface Props {
 export function SettingValue({ row, index, choose }: Props) {
   const { items, title, pref } = row
   const value = items[index]?.name
-  if (!value || pref.key !== 'subtitles.preferred_language') return <output dir="auto">{value}</output>
+  if (!value || !['subtitles.preferred_language', 'playback.preferred_audio_language'].includes(pref.key)) return <output dir="auto">{value}</output>
   return <Popup label={title} value={value}>{close => {
     const rows = []
     for (let start = 0; start < items.length; start += 4) {

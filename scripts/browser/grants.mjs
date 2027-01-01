@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict'
 import { server } from './fixtures.mjs'
 
+export function technical(container, behavior) {
+  return {
+    probe_state: 'ok', source_hdr: false, high_bit_depth: false, audio_tracks: [{ codec: 'aac', channels: 2 }],
+    ...behavior === 'multi' && { hls_audio_selection: true, preferred_audio_index: 7, audio_tracks: [
+      { track_index: 2, codec: 'dts', channels: 6 }, { track_index: 7, codec: 'aac', channels: 2 }] },
+    summary: { container, video_codec: 'h264', video_profile: 'High', video_pix_fmt: 'yuv420p',
+      resolution_width: 160, resolution_height: 90, video_frame_rate: 5, duration_seconds: container === 'mp4' ? 60 : 105 },
+  }
+}
+
 export async function provide(page, behavior, item, url) {
   await page.evaluate(() => {
     globalThis.calls = []

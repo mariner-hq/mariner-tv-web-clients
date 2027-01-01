@@ -207,6 +207,9 @@
     "hint": "Bei aktiven Filtern oder aktiver Sortierung wird im Titel gesucht. Mit „Person“ filterst du nach Besetzung oder Filmteam."
   },
   "account": {
+    "audio": "Bevorzugte Audiosprache",
+    "minimum": "Fortschritt speichern ab",
+    "completion": "Als gesehen markieren ab",
     "avatar": "Avatar",
     "initials": "Initialen verwenden",
     "theme": "Design",
@@ -274,6 +277,10 @@
     "note": "Änderungen gelten für dein Profil auf allen Geräten."
   },
   "player": {
+    "commentary": "Kommentar",
+    "description": "Audiodeskription",
+    "standard": "Standard",
+    "reverted": "Tonwechsel fehlgeschlagen. Die vorige Tonspur ist wieder aktiv.",
     "chapters": "Kapitel",
     "chapter": "Kapitel",
     "credits": "Abspann überspringen",

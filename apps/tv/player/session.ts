@@ -22,11 +22,12 @@ function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, 
     const record = checkpoints(anchor, duration, at => api.save(id, at, duration, write), warn)
     let current = anchor
     let running = false
+    let completed = false
     update(anchor)
     const playing = () => { running = played.current = true }
     const save = () => { if (running) record(current) }
     const tick = () => {
-      if (!video.readyState) return
+      if (!video.readyState || completed) return
       current = video.currentTime + anchor
       // The final timeupdate and pause can both precede ended.
       if (video.ended && reachedEnd(current, duration)) current = duration
@@ -40,6 +41,7 @@ function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, 
         else fail(true)
         return
       }
+      completed = true
       current = duration
       update(duration)
       save()
@@ -73,8 +75,8 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
   // Until this reader plays, the last decoded position may belong to a previous seek.
   // Remote Pause and suspension can revoke autoplay after the request begins.
   const retry = () => { reload(played.current ? position : request.at, video ? !video.autoplay : request.paused) }
-  function changeTrack() {
-    if (video?.readyState && stream) reload(position, video.paused)
+  function changeTrack(native = false) {
+    if (video?.readyState && stream) reload(position, video.paused, native)
     else retry()
   }
   const restart = () => {
@@ -88,14 +90,15 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
   }
   function selectAudio(index?: number) {
     if (source.audio === index) return
-    source.select(index)
-    changeTrack()
+    source.change(index)
+    changeTrack(true)
   }
   function toggleHdr() {
     source.setHdr(!source.hdr)
     changeTrack()
   }
   return { stream, request, position, duration, warning, failed, ended, seek, retry, restart, quality: source.quality,
+    confirmed: source.confirmed, reverted: source.reverted,
     recovering, hdr: source.hdr, toggleHdr,
     audio: source.audio, selectAudio, anchor: stream?.start_seconds ?? 0,
     bitmap: source.bitmap, subtitles }

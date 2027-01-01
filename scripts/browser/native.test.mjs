@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { URL } from 'node:url'
 import { respond } from './catalog.mjs'
 import { server } from './fixtures.mjs'
-import { provide } from './grants.mjs'
+import { provide, technical } from './grants.mjs'
 import { pausedAt, player } from './playback.mjs'
 
 const movie = readFileSync(new URL('./native.bin', import.meta.url))
@@ -28,11 +28,7 @@ async function setup(t, container = 'mp4', behavior = 'play', platform = 'browse
     writes.push(request.postDataJSON())
     return route.fulfill({ json: { ...snapshot, revision: 3 + writes.length, outcome: 'applied' } })
   })
-  await respond(page, 'items/m/technical-info', {
-    probe_state: 'ok', source_hdr: false, high_bit_depth: false, audio_tracks: [{ codec: 'aac', channels: 2 }],
-    summary: { container, video_codec: 'h264', video_profile: 'High', video_pix_fmt: 'yuv420p',
-      resolution_width: 160, resolution_height: 90, video_frame_rate: 5, duration_seconds: container === 'mp4' ? 60 : 105 },
-  })
+  await respond(page, 'items/m/technical-info', technical(container, behavior))
   const reads = []
   let probed = false
   await page.route(`${item}/playback-stream?*`, route => {
@@ -89,14 +85,16 @@ await test('native MP4 resumes, seeks and falls back once at the paused playhead
   assert.equal(new Set(writes.map(write => write.position_seconds)).size, writes.length)
 })
 
-for (const behavior of ['play', 'growing']) {
+for (const behavior of ['play', 'growing', 'multi']) {
   await test(`remux ${behavior}: unbuffered seek rechecks finalization and preserves pause`, async t => {
-    const { page, log, video, reads } = await setup(t, 'avi', behavior, 'tizen')
+    const { page, log, video, reads } = await setup(t, behavior === 'multi' ? 'mp4' : 'avi', behavior, 'tizen')
     await page.waitForFunction(() => globalThis.document.querySelector('video')?.currentTime > .1)
     await page.keyboard.press('Space')
     assert.deepEqual(await page.evaluate(() => globalThis.calls), [
-      { container: 'mp4', mode: 'remux', video_codec: 'h264', audio_codec: 'aac', start_seconds: 45 },
+      { container: 'mp4', mode: 'remux', video_codec: 'h264', audio_codec: 'aac', start_seconds: 45,
+        ...behavior === 'multi' && { audio_index: 7 } },
     ])
+    if (behavior === 'multi') return assert.equal(log.starts.length, 0)
     assert.ok(await video.evaluate(v => v.buffered.end(0) < 15))
     await page.getByText('Skip intro').click()
     await pausedAt(page, 60)

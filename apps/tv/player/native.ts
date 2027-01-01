@@ -1,14 +1,14 @@
 import { nativePlan } from '../../../packages/delivery/index.ts'
 import { issue, type Grant } from '../api/grants.ts'
 import type { Playback } from '../api/playback.ts'
-import { probe } from '../api/technical.ts'
+import type { Technical } from '../api/technical.ts'
 import { buffered, type Reader } from './seek.ts'
 import { lifetime, type Recovery } from './grant.ts'
 
-async function prepare(api: Playback, video: HTMLVideoElement, id: string, at: number, active: () => boolean) {
-  const info = await probe(api.client, id).catch(() => undefined)
-  if (!info || !active()) return
-  const plan = nativePlan(info, mime => video.canPlayType(mime) === 'probably')
+interface Input { info: Technical; audio: number | undefined; id: string; at: number }
+
+async function prepare(api: Playback, video: HTMLVideoElement, { info, audio, id, at }: Input) {
+  const plan = nativePlan(info, mime => video.canPlayType(mime) === 'probably', audio)
   const duration = info.summary?.duration_seconds
   if (!plan || !duration || duration <= at) return
   const anchor = plan.mode === 'remux' ? at : 0
@@ -57,9 +57,9 @@ function seeking(video: HTMLVideoElement, source: Grant, load: (anchor: number, 
   return { seek, checking: () => checking, cancel: () => { generation++ } }
 }
 
-export function attachNative(api: Playback, video: HTMLVideoElement, id: string, at: number,
+export function attachNative(api: Playback, video: HTMLVideoElement, input: Input,
   output: Recovery & { started: (reader: Reader) => void }) {
-  let target = at
+  let target = input.at
   let anchor = 0
   let pending: ReturnType<typeof seeking> | undefined
   const grant = lifetime(output, () => target)
@@ -72,9 +72,9 @@ export function attachNative(api: Playback, video: HTMLVideoElement, id: string,
     monitor.arm()
     void pending?.seek(anchor, time)
   }
-  void prepare(api, video, id, at, grant.active).then(input => {
-    if (!input) { fallback(); return }
-    const { source, duration } = input
+  void prepare(api, video, input).then(result => {
+    if (!result) { fallback(); return }
+    const { source, duration } = result
     if (!grant.active()) { void source.revoke(); return }
     grant.begin(source)
     function load(start_seconds: number, time: number) {
@@ -87,7 +87,7 @@ export function attachNative(api: Playback, video: HTMLVideoElement, id: string,
       monitor.arm()
     }
     pending = seeking(video, source, load, grant.finish)
-    load(input.anchor, at - input.anchor)
+    load(result.anchor, input.at - result.anchor)
   }).catch(grant.denied)
   return () => {
     grant.stop()

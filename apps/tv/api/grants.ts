@@ -6,11 +6,11 @@ import type { Playback } from './playback.ts'
 const timing = { renew_after_seconds: v.number(), expires_in_seconds: v.number() }
 const issued = v.object({ ...timing, grant_id: v.string(), playback_url: v.string() })
 type Client = Playback['client']
-type Profile = { mode: string; container: string; video: string; audio: string }
+type Profile = { mode: string; container: string; video: string; audio: string; audio_index?: number }
 
 export async function issue(client: Client, id: string, profile: Profile, start_seconds: number) {
   const { mode, container, video, audio } = profile
-  const body = { mode, container, video_codec: video, audio_codec: audio, start_seconds }
+  const body = { mode, container, video_codec: video, audio_codec: audio, audio_index: profile.audio_index, start_seconds }
   const data = await client.read(issued, endpoints.issueGrant, { id, body }).catch((error: unknown) => {
     if (error instanceof MissingEndpoint || (error instanceof RequestError && [405, 422, 503].includes(error.status))) return
     throw error

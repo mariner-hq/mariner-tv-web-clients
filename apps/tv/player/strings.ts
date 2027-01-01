@@ -1,6 +1,7 @@
 import { localized } from '../language.ts'
 
 export const labels = localized('player', {
+  commentary: 'Commentary', description: 'Audio description', standard: 'Default', reverted: 'Audio switch failed. Previous track restored.',
   chapters: 'Chapters', chapter: 'Chapter', credits: 'Skip credits',
   speed: 'Speed', quality: 'Quality', auto: 'Auto', rateError: 'This speed is unavailable.',
   cancel: 'Cancel autoplay', starts: 'Starts in',

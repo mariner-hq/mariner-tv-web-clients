@@ -7,6 +7,7 @@ import { strings as s } from '../strings.ts'
 import { chapterAt, chapterName, type Marker } from './Markers.tsx'
 import type { useSession } from './session.ts'
 import { buffered } from './seek.ts'
+import { labels } from './strings.ts'
 
 type Session = ReturnType<typeof useSession>
 
@@ -82,5 +83,6 @@ export function Status({ session, waiting, target }: Feedback & { target: number
     return <p class="solo-status" role="status"><bdi dir="ltr">{clock(target)}</bdi></p>
   }
   if (buffering || !session.stream) return <PlayerLoader />
-  return session.warning ? <p class="solo-status" role="alert"><Icon name="details" />{s.saveFailed}</p> : null
+  if (session.warning) return <p class="solo-status" role="alert"><Icon name="details" />{s.saveFailed}</p>
+  return session.reverted && !waiting ? <p class="solo-status" role="status">{labels.reverted}</p> : null
 }

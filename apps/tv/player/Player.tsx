@@ -143,7 +143,7 @@ function Solo(props: Props) {
     <video ref={setVideo} tabIndex={-1} playsInline
       onClick={ended || failed ? undefined : controls.toggle} onWaiting={event => { stall(event.currentTarget) }}
       onPlaying={() => { ready(); controls.pause(false) }}
-      onCanPlay={event => { ready(); controls.pause(event.currentTarget.paused) }}
+      onCanPlay={event => { session.confirmed(); ready(); controls.pause(event.currentTarget.paused) }}
       onPause={() => { controls.pause(true) }} onEnded={() => { controls.pause(true) }} />
     <section class={controls.hidden ? 'hud quiet' : 'hud'} style={bufferStyle(session, video, controls.hidden)}>
       {ended ? <>

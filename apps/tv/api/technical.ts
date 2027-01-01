@@ -12,7 +12,9 @@ const schema = v.object({
   high_bit_depth: v.nullish(v.boolean()),
   hdr_output_available: v.nullish(v.boolean()),
   hdr_output_codec: text,
-  audio_tracks: v.array(v.object({ track_index: number, language: text, codec: text, channels: number })),
+  preferred_audio_index: number,
+  audio_tracks: v.array(v.object({ track_index: number, language: text, codec: text, channels: number, title: text,
+    is_default: v.optional(v.boolean()), commentary: v.optional(v.boolean()), visual_impaired: v.optional(v.boolean()) })),
   subtitle_tracks: v.nullish(v.array(v.object({
     language: text, title: text, format: text, forced: v.optional(v.boolean()), hearing_impaired: v.optional(v.boolean()),
   }))),

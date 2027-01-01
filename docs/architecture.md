@@ -65,11 +65,15 @@ progress writer. The grant adapter validates the item-specific relative
 URL and keeps it in memory. Management calls use the account bearer;
 media GET and HEAD use only the grant. Older servers use authenticated HLS.
 
-`packages/delivery` matches probed SDR sources with one mono or stereo
-audio track against native `canPlayType` results. The video level is a
+`packages/delivery` matches probed SDR sources with mono or stereo
+audio against native `canPlayType` results. The video level is a
 decoder requirement estimated from frame dimensions and rate; the server
 does not report the encoded level. Ambiguous probes, HDR, high bit depth,
-alternate audio and subtitle burn-in stay on HLS. A seek outside a growing
+and subtitle burn-in stay on HLS. An explicit audio index requires remux
+or HLS. Use the server's preferred index at launch; metadata arriving
+after 600 ms may populate the menu without replacing playback. An explicit
+switch can roll back once until the replacement reaches `canplay`.
+A seek outside a growing
 remux checks for a finalized Range source on demand. While the stream is
 sequential, only `start_seconds` changes and local time starts at zero.
 Watch Together always uses its server-owned reader.

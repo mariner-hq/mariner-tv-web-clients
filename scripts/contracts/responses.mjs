@@ -54,11 +54,12 @@ const snapshot = {
 
 function technical(audio) {
   return {
-    ...audio && { hls_audio_selection: optional(nullable(bool)) },
+    ...audio && { hls_audio_selection: optional(nullable(bool)), preferred_audio_index: numeric },
     probe_state: optional(choices('pending', 'ok', 'failed')),
     high_bit_depth: optional(nullable(bool)),
     source_hdr: optional(nullable(bool)), hdr_output_available: optional(nullable(bool)), hdr_output_codec: label,
-    audio_tracks: [{ track_index: audio ? 'integer' : numeric, language: label, codec: label, channels: numeric }],
+    audio_tracks: [{ track_index: audio ? 'integer' : numeric, language: label, codec: label, channels: numeric,
+      ...audio && { title: label, is_default: optional(bool), visual_impaired: optional(bool), commentary: optional(bool) } }],
     subtitle_tracks: optional(nullable([{
       language: label, title: label, format: label, forced: optional(bool), hearing_impaired: optional(bool),
     }])),

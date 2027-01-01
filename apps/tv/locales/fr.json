@@ -207,6 +207,9 @@
     "hint": "Avec un filtre ou un tri, la recherche porte sur les titres. Utilisez « Personne » pour filtrer par acteur ou membre de l’équipe."
   },
   "account": {
+    "audio": "Langue audio préférée",
+    "minimum": "Enregistrer la progression dès",
+    "completion": "Marquer comme vu dès",
     "avatar": "Avatar",
     "initials": "Utiliser les initiales",
     "theme": "Thème",
@@ -274,6 +277,10 @@
     "note": "Ces changements s’appliquent à votre profil sur tous vos appareils."
   },
   "player": {
+    "commentary": "Commentaire",
+    "description": "Audiodescription",
+    "standard": "Par défaut",
+    "reverted": "Changement audio impossible. Piste précédente rétablie.",
     "chapters": "Chapitres",
     "chapter": "Chapitre",
     "credits": "Passer le générique de fin",

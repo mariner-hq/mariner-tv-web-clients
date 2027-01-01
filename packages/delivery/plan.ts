@@ -15,7 +15,7 @@ interface Probe {
   source_hdr?: Field<boolean>
   high_bit_depth?: Field<boolean>
   summary?: Field<Source>
-  audio_tracks: { codec?: Field<string>; channels?: Field<number> }[]
+  audio_tracks: { codec?: Field<string>; channels?: Field<number>; track_index?: Field<number> }[]
 }
 
 interface NativePlan {
@@ -23,6 +23,7 @@ interface NativePlan {
   container: string
   video: string
   audio: string
+  audio_index?: number
 }
 
 const audioTypes = new Map([
@@ -67,16 +68,17 @@ const containers = new Map([
   ['matroska', 'video/x-matroska'], ['mkv', 'video/x-matroska'],
 ])
 
-function remuxable(tokens: string[], video: string, audio: string) {
-  if (tokens.some(t => containers.get(t) === 'video/mp4')) return false
-  if (!tokens.some(t => ['matroska', 'webm', 'avi', 'flv'].includes(t))) return false
+function remuxable(tokens: string[], video: string, audio: string, selected: boolean) {
+  const mp4 = tokens.includes('mov') || tokens.includes('mp4')
+  if (mp4 ? !selected : !tokens.some(t => ['matroska', 'webm', 'avi', 'flv'].includes(t))) return false
   if (video === 'h264') return audio === 'aac' || audio === 'mp3'
   return video === 'hevc' ? audio === 'aac' : audio === 'opus'
 }
 
-function stereo(info: Probe) {
-  const track = info.audio_tracks[0]
-  if (info.audio_tracks.length !== 1 || !track || ![1, 2].includes(track.channels ?? 0)) return
+function stereo(info: Probe, index?: number) {
+  const tracks = index === undefined ? info.audio_tracks : info.audio_tracks.filter(t => t.track_index === index)
+  const track = tracks[0]
+  if (tracks.length !== 1 || !track || ![1, 2].includes(track.channels ?? 0)) return
   return track.codec?.toLowerCase()
 }
 
@@ -87,20 +89,26 @@ function standardVideo(info: Probe) {
   return source
 }
 
-// Undefined means use HLS. Never infer native support from MSE capabilities.
-export function nativePlan(info: Probe, accepts: (mime: string) => boolean): NativePlan | undefined {
+function profile(info: Probe, index?: number) {
   const source = standardVideo(info)
-  const audio = stereo(info)
+  const audio = stereo(info, index)
   if (!audio || !source) return
   const pair = codecs(source, audio)
   if (!pair) return
   const tokens = (source.container ?? '').toLowerCase().split(',').map(t => t.trim())
-  const { video, suffix } = pair
-  for (const [container, mime] of containers) {
+  return { ...pair, audio, tokens }
+}
+
+// Undefined means use HLS. Never infer native support from MSE capabilities.
+export function nativePlan(info: Probe, accepts: (mime: string) => boolean, index?: number): NativePlan | undefined {
+  const source = profile(info, index)
+  if (!source) return
+  const { video, suffix, tokens, audio } = source
+  if (index === undefined) for (const [container, mime] of containers) {
     if (tokens.includes(container) && accepts(mime + suffix)) return { mode: 'direct', container, video, audio }
   }
-  if (remuxable(tokens, video, audio) && accepts('video/mp4' + suffix)) {
-    return { mode: 'remux', container: 'mp4', video, audio }
+  if (remuxable(tokens, video, audio, index !== undefined) && accepts('video/mp4' + suffix)) {
+    return { mode: 'remux', container: 'mp4', video, audio, ...index !== undefined && { audio_index: index } }
   }
   return undefined
 }

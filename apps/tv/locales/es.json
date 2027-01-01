@@ -225,6 +225,9 @@
     "unsupported": "Este televisor no puede editar estas reglas. Tu lista no ha cambiado."
   },
   "account": {
+    "audio": "Idioma de audio preferido",
+    "minimum": "Guardar progreso a partir de",
+    "completion": "Marcar como visto a partir de",
     "avatar": "Avatar",
     "initials": "Usar iniciales",
     "theme": "Tema",
@@ -292,6 +295,10 @@
     "note": "Estos ajustes se aplican a tu perfil en todos los dispositivos."
   },
   "player": {
+    "commentary": "Comentarios",
+    "description": "Audiodescripción",
+    "standard": "Predeterminado",
+    "reverted": "No se pudo cambiar el audio. Se ha recuperado la pista anterior.",
     "chapters": "Capítulos",
     "chapter": "Capítulo",
     "credits": "Saltar créditos",

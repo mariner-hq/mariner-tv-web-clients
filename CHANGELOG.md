@@ -4,6 +4,10 @@
 
 ### Watching
 
+- Choose a preferred audio language and set when progress starts saving
+  and when titles count as watched on servers that offer these settings.
+- Select compatible audio tracks through MP4 remux. Restore the previous
+  track if switching fails and keep automatic subtitles aligned with audio.
 - Play compatible solo titles directly or in an MP4 remux on HTTPS servers
   with playback grants and versioned sync. Keep the same viewing progress
   when delivery switches to HLS.

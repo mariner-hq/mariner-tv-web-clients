@@ -104,7 +104,8 @@ export function checkOperation(spec, name, audio = true) {
   const paged = name === 'sessions' && op.params.has('query.offset')
   if (paged) shapes.sessions = { items: shapes.sessions, offset: 'integer', has_more: 'boolean' }
   parameters(spec, op, paged ? { offset: 'integer', limit: 'integer' } : queries(audio)[name])
-  request(spec, op, bodies[name])
+  const body = bodies[name]
+  request(spec, op, name === 'issueGrant' && advertisesAudio(spec) ? { ...body, audio_index: 'integer' } : body)
   response(spec, op, name, shapes[name])
 }
 

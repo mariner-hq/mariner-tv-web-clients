@@ -207,6 +207,9 @@
     "hint": "Com filtros ou ordenação, a busca considera apenas títulos. Use “Pessoa” para filtrar por elenco ou equipe."
   },
   "account": {
+    "audio": "Idioma de áudio preferido",
+    "minimum": "Guardar progresso a partir de",
+    "completion": "Marcar como visto a partir de",
     "avatar": "Avatar",
     "initials": "Usar iniciais",
     "theme": "Tema",
@@ -274,6 +277,10 @@
     "note": "As alterações valem para seu perfil em todos os dispositivos."
   },
   "player": {
+    "commentary": "Comentários",
+    "description": "Audiodescrição",
+    "standard": "Predefinido",
+    "reverted": "Não foi possível mudar o áudio. A faixa anterior foi restaurada.",
     "chapters": "Capítulos",
     "chapter": "Capítulo",
     "credits": "Pular créditos",

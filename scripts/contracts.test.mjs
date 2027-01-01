@@ -126,6 +126,8 @@ test('either audio signal requires complete HLS support including numeric track 
   technical.properties.hls_audio_selection = text
   assert.throws(check, /hls_audio_selection: expected boolean/)
   technical.properties.hls_audio_selection = bool
+  technical.properties.preferred_audio_index = integer
+  Object.assign(track.properties, { title: label, is_default: bool, visual_impaired: bool, commentary: bool })
   assert.equal(check().audio, true)
   track.properties.track_index = number
   assert.throws(check, /audio_tracks\[\].track_index: expected integer/)

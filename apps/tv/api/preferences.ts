@@ -1,5 +1,6 @@
 import * as v from 'valibot'
 import * as api from './operations.ts'
+import { recent } from './probeCache.ts'
 import type { transport } from './transport.ts'
 
 const pair = { key: v.string(), value: v.unknown() }
@@ -20,7 +21,8 @@ function resumeMode(value: unknown): ResumeMode {
   return value === 'ask' || value === 'restart' ? value : 'resume'
 }
 
-export function preferences({ read }: ReturnType<typeof transport>) {
+export function preferences(client: ReturnType<typeof transport>) {
+  const { read } = client
   let resume = resumeMode(undefined)
   let revision = 0
   async function list() {
@@ -50,6 +52,7 @@ export function preferences({ read }: ReturnType<typeof transport>) {
       : await read(applied, api.setPreference, { id, body: { value } })
     if (result.key !== id || !result.applied) throw Error('Preference not applied')
     revision++
+    if (id === 'playback.preferred_audio_language') recent.delete(client)
     if (id === 'playback.resume_behaviour') resume = resumeMode(result.value)
     return { ...pref, value: result.value, source: result.source }
   }

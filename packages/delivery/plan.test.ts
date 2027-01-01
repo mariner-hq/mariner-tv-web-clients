@@ -3,6 +3,16 @@ import { test } from 'node:test'
 import { film, mp4 } from '../testing/delivery.ts'
 import { nativePlan } from './index.ts'
 
+await test('an absolute track selection requires a compatible remux, even for MP4', () => {
+  const info = film({}, { audio_tracks: [
+    { track_index: 2, codec: 'dts', channels: 6 }, { track_index: 7, codec: 'aac', channels: 2 },
+  ] })
+  assert.equal(nativePlan(info, mp4), undefined)
+  assert.equal(nativePlan(info, mp4, 2), undefined)
+  assert.equal(nativePlan(info, mp4, 1), undefined)
+  assert.deepEqual(nativePlan(info, mp4, 7), { mode: 'remux', container: 'mp4', video: 'h264', audio: 'aac', audio_index: 7 })
+})
+
 await test('probe native video and audio together, including the frame size requirement', () => {
   assert.deepEqual(nativePlan(film(), mime => mime === 'video/mp4; codecs="avc1.640029,mp4a.40.2"'),
     { mode: 'direct', container: 'mp4', video: 'h264', audio: 'aac' })
