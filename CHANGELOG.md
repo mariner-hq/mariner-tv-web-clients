@@ -4,6 +4,12 @@
 
 ### Watching
 
+- Reuse available stream segments when seeking beyond the TV's memory
+  buffer. Recover a lost player after sleep and wait for Play.
+- Reconnect to your existing Watch Together seat from a TV and recover
+  when the server marks that seat Away.
+- Preview built-in themes on the TV and restore your profile's palette
+  when you sign in. Custom themes use Mariner Dark on TV.
 - Switch between automatic and manual quality, with better recovery from
   stalled streams, interrupted seeks and temporary network failures.
 - Request HDR on compatible HEVC Main 10 setups and switch back to SDR.

@@ -3,16 +3,9 @@ import { clampSeek, reachedEnd } from '../../../packages/playback/index.ts'
 import { checkpoints } from '../../../packages/progress/index.ts'
 import type { Playback, Stream } from '../api/playback.ts'
 import { useStream, type Selection } from './stream.ts'
+import { useWake } from './wake.ts'
 
 export type { Selection }
-
-function buffered(video: HTMLVideoElement, time: number) {
-  const ranges = video.buffered
-  for (let i = 0; i < ranges.length; i++) {
-    if (ranges.start(i) <= time && time < ranges.end(i)) return true
-  }
-  return false
-}
 
 function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, source: ReturnType<typeof useStream>) {
   const { stream, fail } = source
@@ -66,13 +59,13 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
   const source = useStream(api, selection, video)
   const { stream, reload, failed, request } = source
   const { position, warning, played, ended } = useProgress(api, selection.id, video, source)
+  useWake(video, source, ended, played.current ? position : request.at)
   const duration = stream?.duration_seconds ?? 0
   const seek = (seconds: number) => {
     if (!video || !stream || !duration || ended) return
     const target = clampSeek(seconds, duration - 0.1)
     const time = target - stream.start_seconds
-    if (buffered(video, time)) video.currentTime = time
-    else reload(target, video.paused && !video.autoplay)
+    stream.seek(time, () => { reload(target, video.paused && !video.autoplay) })
   }
   // Until this reader plays, the last decoded position may belong to a previous seek.
   // Remote Pause and suspension can revoke autoplay after the request begins.

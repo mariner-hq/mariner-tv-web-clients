@@ -1,32 +1,9 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { mediaKeys, remoteCode } from '../remote.ts'
 import type { useSession } from './session.ts'
+import { hold } from './wake.ts'
 
 type Session = ReturnType<typeof useSession>
-
-function hold(video: HTMLVideoElement | null) {
-  if (!video) return
-  // pause() alone cannot cancel autoplay before the reader attaches its source.
-  video.autoplay = false
-  video.pause()
-}
-
-function useSuspend(video: HTMLVideoElement | null, request: Session['request']) {
-  useLayoutEffect(() => {
-    if (!video) return
-    video.autoplay = !request.paused && !document.hidden
-    const pause = () => { hold(video) }
-    const background = () => { if (document.hidden) pause() }
-    document.addEventListener('visibilitychange', background)
-    video.addEventListener('playing', background)
-    window.addEventListener('pagehide', pause)
-    return () => {
-      document.removeEventListener('visibilitychange', background)
-      video.removeEventListener('playing', background)
-      window.removeEventListener('pagehide', pause)
-    }
-  }, [video, request])
-}
 
 function quietActions(actions: Map<number, () => void>, seek: (delta: number) => void, toggle: () => void,
   focus: { current: HTMLElement | null }) {
@@ -78,7 +55,6 @@ function useVisibility(pinned: boolean) {
 }
 
 export function useControls(video: HTMLVideoElement | null, close: () => void, session: Session, waiting: boolean) {
-  useSuspend(video, session.request)
   const { stream, warning, ended, failed } = session
   const current = useRef(session)
   current.current = session

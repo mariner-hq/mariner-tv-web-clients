@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { resumePoint } from '../../../packages/playback/index.ts'
-import type { Playback, Stream } from '../api/playback.ts'
+import type { Playback } from '../api/playback.ts'
+import type { Reader } from './seek.ts'
 import type { ResumeMode } from '../api/preferences.ts'
 import { attach, type Quality } from './hls.ts'
 
@@ -29,7 +30,7 @@ function useLaunch(api: Playback, selection: Selection) {
 
 export function useStream(api: Playback, selection: Selection, video: HTMLVideoElement | null) {
   const [request, start] = useState<{ at: number | undefined; paused: boolean }>({ at: undefined, paused: false })
-  const [stream, setStream] = useState<Stream>()
+  const [stream, setStream] = useState<Reader>()
   const [failed, fail] = useState(false)
   const [quality, update] = useState<Quality>()
   const [bitmap, burn] = useState<string>()

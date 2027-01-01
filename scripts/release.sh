@@ -40,7 +40,8 @@ for platform in webos tizen; do
   node --test --test-concurrency=3 'scripts/browser/*.test.mjs'
 done
 MARINER_WEBOS_APP="$lg" MARINER_TIZEN_APP="$work/widget" \
-  node --test --test-concurrency=1 scripts/playback-growing.mjs scripts/playback-quality.mjs scripts/playback-hevc.mjs
+  node --test --test-concurrency=1 scripts/playback-growing.mjs scripts/playback-quality.mjs \
+    scripts/playback-hevc.mjs scripts/playback-seek.mjs
 (
   cd "$out"
   sha256sum "$ipk" "$widget" "$project" "$name.tar.gz" > SHA256SUMS

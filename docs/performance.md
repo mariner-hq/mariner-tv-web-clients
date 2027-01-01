@@ -91,6 +91,12 @@ decoder memory. Recheck on hardware during uninterrupted viewing.
 
 ## Growing playlists
 
+Run `node --test scripts/playback-seek.mjs` with Chrome and FFmpeg to
+exercise both TV builds. Six ten-second skips and six rewinds must stay
+on one reader, including refetches past the 30-second back buffer. A jump
+ahead within the playlist also reuses that reader. A missing segment on
+rewind must restart at the target and preserve pause.
+
 Run `node --test scripts/playback-growing.mjs` after building, with Chrome,
 FFmpeg and ffprobe installed. The fixture targets 5 Mbps H.264 at 1080p24
 and 128 kbps silent 5.1 AAC. It publishes three six-second MPEG-TS segments,

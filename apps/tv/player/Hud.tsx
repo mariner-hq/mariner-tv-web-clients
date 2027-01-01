@@ -1,4 +1,5 @@
 import { clock } from '../../../packages/playback/index.ts'
+import { useEffect, useState } from 'preact/hooks'
 import { bufferingLabel, useDelayedRetry } from './buffering.ts'
 import { Icon } from '../Icon.tsx'
 import { strings as s } from '../strings.ts'
@@ -46,11 +47,23 @@ export function Heading({ title, chapters, session }: { title: string; chapters:
   </header>
 }
 
+// A local decoder seek can emit waiting and canplay in the same frame.
+function useBuffering(waiting: boolean) {
+  const [visible, show] = useState(false)
+  useEffect(() => {
+    if (!waiting) { show(false); return }
+    const timer = window.setTimeout(() => { show(true) }, 200)
+    return () => { window.clearTimeout(timer) }
+  }, [waiting])
+  return waiting && visible
+}
+
 export function Status({ session, waiting }: Feedback) {
+  const buffering = useBuffering(waiting)
   if (session.failed) return <p class="solo-status" role="alert"><Icon name="details" />{s.streamFailed}
     {session.position > 0 && <bdi dir="ltr">{clock(session.position)}</bdi>}
   </p>
-  if (waiting || !session.stream) return <p class="solo-status" role="status">
+  if (buffering || !session.stream) return <p class="solo-status" role="status">
     {session.stream ? bufferingLabel() : s.preparing}
   </p>
   return session.warning ? <p class="solo-status" role="alert"><Icon name="details" />{s.saveFailed}</p> : null

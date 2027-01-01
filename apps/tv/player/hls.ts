@@ -4,6 +4,7 @@ import type { LoaderCallbacks, LoaderConfiguration, LoaderContext, LoaderStats }
 import type { Playback, SharedMedia, Stream } from '../api/playback.ts'
 import { RequestError } from '../api/transport.ts'
 import { cancellation, downloads, playlist } from './downloads.ts'
+import { seekReader, type Reader } from './seek.ts'
 
 type Host = Window & { Hls?: typeof Hls }
 
@@ -105,7 +106,7 @@ function renditions(engine: Hls, Engine: typeof Hls, { preferred, update }: Qual
 }
 
 function decode(api: SharedMedia, video: HTMLVideoElement, prepare: (active: () => boolean) => Promise<Stream | undefined>,
-  started: (stream: Stream) => void, failed: () => void, quality?: QualityEvents, offset = 0) {
+  started: (stream: Reader) => void, failed: () => void, quality?: QualityEvents, offset = 0) {
   let active = true
   const controller = cancellation()
   let engine: Hls | undefined
@@ -121,13 +122,24 @@ function decode(api: SharedMedia, video: HTMLVideoElement, prepare: (active: () 
     if (!current() || !input) return
     const { stream, manifest } = input
     if (!manifest) throw Error('Empty manifest')
-    started(stream)
     engine = new Engine({
       loader: mediaLoader(api.client, stream, manifest), enableWorker: false, startPosition: offset,
       backBufferLength: 30, maxBufferLength: 24, maxMaxBufferLength: 45, capLevelToPlayerSize: true,
     })
+    const reader = seekReader(video, time => {
+      const list = engine?.latestLevelDetails
+      return !!list && time >= list.fragmentStart && time < list.fragmentEnd
+    })
+    started({ ...stream, seek: reader.seek })
     if (quality) renditions(engine, Engine, quality)
-    engine.on(Engine.Events.ERROR, (_, data) => { if (active && data.fatal) failed() })
+    engine.on(Engine.Events.DESTROYING, reader.stop)
+    engine.on(Engine.Events.ERROR, (_, data) => {
+      if (!active) return
+      const missing = data.details === Engine.ErrorDetails.FRAG_LOAD_ERROR &&
+        (data.response?.code === 404 || data.response?.code === 410)
+      if ((missing || data.fatal) && reader.recover()) return
+      if (data.fatal) failed()
+    })
     engine.attachMedia(video)
     engine.loadSource(new URL(stream.master_playlist_url, api.client.base).href)
   }
@@ -155,7 +167,7 @@ export function attachParty(api: SharedMedia, video: HTMLVideoElement, stream: S
 
 export function attach(api: Playback, video: HTMLVideoElement, id: string, position: Promise<number>,
   options: { bitmap: string | undefined; audio: number | undefined; hdr: boolean },
-  started: (stream: Stream) => void, failed: () => void, quality: QualityEvents) {
+  started: (stream: Reader) => void, failed: () => void, quality: QualityEvents) {
   const reader = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
   let session: Stream | undefined
   function release() {
