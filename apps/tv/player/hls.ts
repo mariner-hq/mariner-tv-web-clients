@@ -135,10 +135,10 @@ function decode(api: SharedMedia, video: HTMLVideoElement, prepare: (active: () 
     engine.on(Engine.Events.DESTROYING, reader.stop)
     engine.on(Engine.Events.ERROR, (_, data) => {
       if (!active) return
-      const missing = data.details === Engine.ErrorDetails.FRAG_LOAD_ERROR &&
-        (data.response?.code === 404 || data.response?.code === 410)
+      const missing = data.details === Engine.ErrorDetails.FRAG_LOAD_ERROR && [404, 410].includes(data.response?.code ?? 0)
       if ((missing || data.fatal) && reader.recover()) return
       if (data.fatal) failed()
+      else if (missing) video.dispatchEvent(new Event('mariner:missing-segment'))
     })
     engine.attachMedia(video)
     engine.loadSource(new URL(stream.master_playlist_url, api.client.base).href)

@@ -96,6 +96,10 @@ exercise both TV builds. Six ten-second skips and six rewinds must stay
 on one reader, including refetches past the 30-second back buffer. A jump
 ahead within the playlist also reuses that reader. A missing segment on
 rewind must restart at the target and preserve pause.
+After a simulated screensaver blur and wake, playback must cross the
+original buffer boundary and fetch a farther seek on the same reader.
+A separate run returns 404 for the first new segment after wake. Playback
+must resume on one replacement reader before the old buffer runs out.
 
 Run `node --test scripts/playback-growing.mjs` after building, with Chrome,
 FFmpeg and ffprobe installed. The fixture targets 5 Mbps H.264 at 1080p24

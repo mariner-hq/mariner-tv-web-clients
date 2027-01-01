@@ -49,10 +49,13 @@ function monitor(video: HTMLVideoElement, current: { current: PlaybackState }) {
   const blur = () => { if (video.paused && !video.autoplay) suspend() }
   const playing = () => { if (document.hidden) hold(video); else asleep = false }
   const tick = () => { if (armed && !asleep && video.readyState) remember() }
+  // HLS can retry an expired segment until the entire wake buffer runs dry.
+  const missing = () => { tick(); recover() }
   const events: [EventTarget, string, () => void][] = [
     [document, 'visibilitychange', visibility], [window, 'pagehide', suspend], [window, 'pageshow', wake],
     [window, 'blur', blur], [window, 'focus', wake],
     [video, 'playing', playing], [video, 'timeupdate', tick], [video, 'error', recover],
+    [video, 'mariner:missing-segment', missing],
   ]
   for (const [target, event, fn] of events) target.addEventListener(event, fn)
   if (document.hidden) suspend()
