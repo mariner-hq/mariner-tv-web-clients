@@ -2,7 +2,7 @@ import type { Stream } from '../api/playback.ts'
 
 export type Reader = Stream & { seek: (time: number, replace: () => void) => void }
 
-function buffered(video: HTMLVideoElement, time: number) {
+export function buffered(video: HTMLVideoElement, time: number) {
   const ranges = video.buffered
   for (let i = 0; i < ranges.length; i++) {
     if (ranges.start(i) <= time && time < ranges.end(i)) return true

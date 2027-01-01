@@ -42,6 +42,29 @@ for (const language of ['en', 'fr', 'es', 'de', 'pt', 'ar']) {
   })
 }
 
+await test('a buffered decoder seek shows the target without reporting a network wait', async t => {
+  const { page, log } = await player(t)
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).click()
+  const video = page.locator('video')
+  await video.evaluate(media => { media.currentTime = 2 })
+  await page.waitForFunction(() => !globalThis.document.querySelector('video').seeking)
+  await video.evaluate(media => {
+    Object.defineProperty(media, 'seeking', { value: true, configurable: true })
+    media.dispatchEvent(new globalThis.Event('waiting'))
+  })
+  await page.getByRole('status').getByText('0:47').waitFor()
+  await video.evaluate(media => {
+    Reflect.deleteProperty(media, 'seeking')
+    media.dispatchEvent(new globalThis.Event('timeupdate'))
+  })
+  await page.getByText('Speed: 1×').click()
+  assert.equal(await page.getByText('Buffering…').count(), 0)
+  await video.dispatchEvent('canplay')
+  await page.getByRole('status').waitFor({ state: 'hidden' })
+  assert.equal(log.starts.length, 1)
+})
+
 await test('a stalled reader offers recovery without replacing playback or taking focus', async t => {
   const { page, log } = await player(t)
   await page.keyboard.press('Enter')

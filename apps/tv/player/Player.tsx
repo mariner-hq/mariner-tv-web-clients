@@ -16,7 +16,7 @@ import { useExtras } from './extras.ts'
 import { QualityPicker, SpeedPicker } from './Settings.tsx'
 import { labels } from './strings.ts'
 import { useSession, type Selection } from './session.ts'
-import { Heading, Retry, Status, bufferStyle } from './Hud.tsx'
+import { Heading, Retry, Status, bufferStyle, useReadiness } from './Hud.tsx'
 
 export type { Selection }
 interface Props<T = Playback> {
@@ -135,16 +135,15 @@ function Solo(props: Props) {
     const volume = extras.settings?.volume
     if (video && volume !== undefined) video.volume = volume
   }, [video, extras.settings])
-  const [ready, markReady] = useState<typeof session.request>()
-  const waiting = ready !== session.request
+  const { ready, waiting, target, stall } = useReadiness(session)
   const controls = useControls(video, close, session, waiting)
   const buttons = { session, controls, extras, video, props }
   usePlayerFocus(buttons, waiting)
   return <main class={`player solo${contrast ? ' contrast' : ''}`} onMouseMove={controls.reveal}>
     <video ref={setVideo} tabIndex={-1} playsInline
-      onClick={ended || failed ? undefined : controls.toggle} onWaiting={() => { markReady(undefined) }}
-      onPlaying={() => { markReady(session.request); controls.pause(false) }}
-      onCanPlay={event => { markReady(session.request); controls.pause(event.currentTarget.paused) }}
+      onClick={ended || failed ? undefined : controls.toggle} onWaiting={event => { stall(event.currentTarget) }}
+      onPlaying={() => { ready(); controls.pause(false) }}
+      onCanPlay={event => { ready(); controls.pause(event.currentTarget.paused) }}
       onPause={() => { controls.pause(true) }} onEnded={() => { controls.pause(true) }} />
     <section class={controls.hidden ? 'hud quiet' : 'hud'} style={bufferStyle(session, video, controls.hidden)}>
       {ended ? <>
@@ -153,7 +152,7 @@ function Solo(props: Props) {
           restart={session.restart} close={close} finish={props.finish} target={extras.target} />
       </> : <>
         <Heading title={selection.title} chapters={extras.chapters} session={session} />
-        <Status session={session} waiting={waiting} />
+        <Status session={session} waiting={waiting} target={target} />
         {!failed && <Timeline api={api} id={selection.id} position={position} duration={session.duration} seek={session.seek}
           chapters={extras.chapters} scrub={controls.scrub} />}
         <div data-row="controls">

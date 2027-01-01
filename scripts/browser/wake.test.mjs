@@ -42,6 +42,37 @@ await test('a decoder lost during sleep returns paused at the exact position und
   assert.equal(launches, 1)
 })
 
+await test('LG screensaver blurs a paused player without hiding it and loses the decoder', async t => {
+  const { page, log } = await player(t)
+  await page.keyboard.press('Enter')
+  await page.getByText('Pause', { exact: true }).click()
+  const video = page.locator('video')
+  const at = await video.evaluate(media => {
+    const time = media.currentTime
+    globalThis.dispatchEvent(new globalThis.Event('blur'))
+    media.removeAttribute('src')
+    media.load()
+    return time
+  })
+  assert.equal(log.starts.length, 1)
+  const next = page.waitForRequest('**/session-2/master.m3u8')
+  await page.evaluate(() => globalThis.dispatchEvent(new globalThis.Event('focus')))
+  await next
+  await page.waitForFunction(() => globalThis.document.querySelector('video').readyState >= 3)
+  assert.equal(await video.evaluate(media => media.paused && !media.autoplay), true)
+  assert.deepEqual(log.starts.map(entry => entry.start_seconds), [45, 45 + at])
+})
+
+await test('a system overlay taking focus during playback keeps the movie running', async t => {
+  const { page, log } = await player(t)
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() => globalThis.document.querySelector('video')?.currentTime > .4)
+  await page.evaluate(() => globalThis.dispatchEvent(new globalThis.Event('blur')))
+  await page.waitForFunction(() => globalThis.document.querySelector('video').currentTime > .8)
+  await page.evaluate(() => globalThis.dispatchEvent(new globalThis.Event('focus')))
+  assert.equal(log.starts.length, 1)
+})
+
 await test('healthy wake keeps the paused reader; a late media error preserves a buffered seek', async t => {
   const { page, log } = await player(t)
   await page.keyboard.press('Enter')

@@ -44,10 +44,14 @@ function monitor(video: HTMLVideoElement, current: { current: PlaybackState }) {
     if (lost || current.current.source.failed || video.error || (decoded && !video.readyState)) recover()
   }
   const visibility = () => { if (document.hidden) suspend(); else wake() }
+  // The LG screensaver can take focus without hiding the document. System
+  // overlays also blur the window, so leave a running movie alone.
+  const blur = () => { if (video.paused && !video.autoplay) suspend() }
   const playing = () => { if (document.hidden) hold(video); else asleep = false }
   const tick = () => { if (armed && !asleep && video.readyState) remember() }
   const events: [EventTarget, string, () => void][] = [
     [document, 'visibilitychange', visibility], [window, 'pagehide', suspend], [window, 'pageshow', wake],
+    [window, 'blur', blur], [window, 'focus', wake],
     [video, 'playing', playing], [video, 'timeupdate', tick], [video, 'error', recover],
   ]
   for (const [target, event, fn] of events) target.addEventListener(event, fn)

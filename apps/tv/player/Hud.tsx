@@ -5,6 +5,7 @@ import { Icon } from '../Icon.tsx'
 import { strings as s } from '../strings.ts'
 import { chapterAt, chapterName, type Marker } from './Markers.tsx'
 import type { useSession } from './session.ts'
+import { buffered } from './seek.ts'
 
 type Session = ReturnType<typeof useSession>
 
@@ -58,11 +59,27 @@ function useBuffering(waiting: boolean) {
   return waiting && visible
 }
 
-export function Status({ session, waiting }: Feedback) {
+// webOS reports waiting while decoding bytes already on the TV. Keep the
+// target through seeked: the engine can repaint before it sends canplay.
+export function useReadiness({ request, anchor }: Session) {
+  const [state, set] = useState<{ request: Session['request']; target?: number }>()
+  function stall(video: HTMLVideoElement) {
+    const time = video.currentTime
+    set(video.seeking && buffered(video, time) ? { request, target: anchor + time } : undefined)
+  }
+  const target = state?.request === request ? state.target : undefined
+  const waiting = state?.request !== request || target !== undefined
+  return { target, waiting, stall, ready: () => { set({ request }) } }
+}
+
+export function Status({ session, waiting, target }: Feedback & { target: number | undefined }) {
   const buffering = useBuffering(waiting)
   if (session.failed) return <p class="solo-status" role="alert"><Icon name="details" />{s.streamFailed}
     {session.position > 0 && <bdi dir="ltr">{clock(session.position)}</bdi>}
   </p>
+  if (buffering && target !== undefined) {
+    return <p class="solo-status" role="status"><bdi dir="ltr">{clock(target)}</bdi></p>
+  }
   if (buffering || !session.stream) return <p class="solo-status" role="status">
     {session.stream ? bufferingLabel() : s.preparing}
   </p>
