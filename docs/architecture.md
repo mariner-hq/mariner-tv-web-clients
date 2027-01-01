@@ -114,6 +114,14 @@ screen includes only its requests. The packaged shell now starts with
 99,397 bytes of JavaScript and unchanged CSS. Production TypeScript fell
 to 9,784 lines. Device latency has not been remeasured.
 
+The season browser reuses the viewer's catalog and the player's drawer.
+Only opening it reads the season and its episode pages. Playback sync
+owns batch validation; a read never advances the catalog revision. Closing
+the drawer stops page discovery and leaves the active reader untouched.
+English fallback data now lives with each screen and is checked alongside
+the five deferred translations. With these changes the shell starts with
+100,536 bytes of JavaScript and 31,446 bytes of CSS.
+
 ## State lifetimes
 
 - Navigation remembers a route, focus and spotlight selection per visit.

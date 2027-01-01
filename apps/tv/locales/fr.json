@@ -117,7 +117,9 @@
     "device": "Informations sur l’appareil",
     "back": "Retour",
     "contrast": "Contraste élevé",
-    "dark": "Mariner sombre"
+    "dark": "Mariner sombre",
+    "together": "Regarder ensemble",
+    "info": "Infos techniques"
   },
   "people": {
     "role": "Rôle",
@@ -298,7 +300,10 @@
     "starts": "Début dans",
     "seek": "Gauche ou droite pour choisir la position · OK pour y aller · Bas pour annuler",
     "back": "Reculer de 10 secondes",
-    "forward": "Avancer de 10 secondes"
+    "forward": "Avancer de 10 secondes",
+    "unsupported": "Ce téléviseur ne prend pas en charge la lecture vidéo. Essayez un autre appareil.",
+    "audio": "Audio",
+    "findCaptions": "Chercher des sous-titres pour cette lecture uniquement"
   },
   "captions": {
     "timing": "Décalage (s)",
@@ -334,7 +339,8 @@
     "ended": "Salle fermée",
     "empty": "Aucune salle disponible",
     "reconnect": "Reconnexion…",
-    "minimum": "En attente d’une autre personne"
+    "minimum": "En attente d’une autre personne",
+    "quick": "Sélection rapide"
   },
   "tvcopy": {
     "minimum": "Il faut deux personnes prêtes. Invitez quelqu’un à vous rejoindre avec un autre compte.",

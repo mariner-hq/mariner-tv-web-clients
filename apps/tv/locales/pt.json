@@ -117,7 +117,9 @@
     "device": "Informações do dispositivo",
     "back": "Voltar",
     "contrast": "Alto contraste",
-    "dark": "Mariner escuro"
+    "dark": "Mariner escuro",
+    "together": "Assistir juntos",
+    "info": "Dados técnicos"
   },
   "people": {
     "role": "Função",
@@ -298,7 +300,10 @@
     "starts": "Começa em",
     "seek": "Esquerda ou direita para escolher a posição · OK para ir · Para baixo para cancelar",
     "back": "Voltar 10 segundos",
-    "forward": "Avançar 10 segundos"
+    "forward": "Avançar 10 segundos",
+    "unsupported": "Esta TV não suporta a reprodução de vídeo. Experimente outro dispositivo.",
+    "audio": "Áudio",
+    "findCaptions": "Buscar legendas apenas para esta reprodução"
   },
   "captions": {
     "timing": "Atraso (s)",
@@ -334,7 +339,8 @@
     "ended": "Sala encerrada",
     "empty": "Nenhuma sala disponível",
     "reconnect": "Reconectando…",
-    "minimum": "À espera de outra pessoa"
+    "minimum": "À espera de outra pessoa",
+    "quick": "Escolha rápida"
   },
   "tvcopy": {
     "minimum": "Para começar, duas pessoas têm de estar prontas. Convide alguém com outra conta.",

@@ -4,6 +4,8 @@
 
 ### Watching
 
+- Browse seasons and episodes during solo playback. See watched episodes
+  and resume times, and return to the same stream with Back.
 - Mark a title watched or unwatched from its details without starting playback.
 - Jump to the previous available episode from the player, including across seasons.
 - Choose a preferred audio language and set when progress starts saving

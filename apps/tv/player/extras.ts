@@ -6,7 +6,7 @@ import { useMarkers } from './Markers.tsx'
 import { labels } from './strings.ts'
 
 export function useExtras(api: Playback, id: string, position: number, duration: number) {
-  const [episode, setEpisode] = useState<Pick<Selection, 'id' | 'title'>>()
+  const [episode, setEpisode] = useState<Pick<Selection, 'id' | 'title' | 'season'>>()
   const [previous, setPrevious] = useState<Selection>()
   const mode = api.preferences.resumeMode()
   const following = useMemo(() => episode && { ...episode, mode }, [episode, mode])
@@ -16,11 +16,11 @@ export function useExtras(api: Playback, id: string, position: number, duration:
     let active = true
     void api.preferences.playback().then(data => { if (active) setSettings(data) }).catch(() => undefined)
     void api.adjacent(id, 'previous').then(item => {
-      if (active && item?.id && item.id !== id) setPrevious({ id: item.id, title: item.title || labels.previous, mode })
+      if (active && item?.id && item.id !== id) setPrevious({ id: item.id, title: item.title || labels.previous, mode, season: item.season_id ?? undefined })
     }).catch(() => undefined)
     void api.adjacent(id, 'next').then(item => {
       if (!active || !item?.id || item.id === id) return
-      setEpisode({ id: item.id, title: item.title || s.nextEpisode })
+      setEpisode({ id: item.id, title: item.title || s.nextEpisode, season: item.season_id ?? undefined })
     }).catch(() => undefined)
     return () => { active = false }
   }, [api, id])

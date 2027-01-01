@@ -78,7 +78,9 @@ const grantResponses = {
   revokeGrant: null, grantedMedia: null, probeGrant: null,
 }
 
-const adjacent = { id: text, title: label }
+const adjacent = { id: text, title: label, season_id: label }
+const history = { state, snapshot, launch: snapshot, sync: snapshot, progress: null,
+  snapshots: { version: 'integer', items: [{ media_item_id: text, snapshot: nullable(snapshot) }] } }
 
 export function responses(audio) {
   return {
@@ -96,7 +98,7 @@ export function responses(audio) {
     collectionDetail: collection, createCollection: collection, updateCollection: collection,
     deleteCollection: null, addCollectionItem: null, removeCollectionItem: null,
     playlists: [playlist], playlist, playlistItems: entries, createPlaylist: playlist, updatePlaylist: playlist,
-    deletePlaylist: null, state, snapshot, launch: snapshot, sync: snapshot, progress: null,
+    deletePlaylist: null, ...history,
     start: { session_id: text, master_playlist_url: text, start_seconds: number, duration_seconds: number, delivered_mode: label },
     stop: null, asset: null,
     tracks: [{
@@ -127,6 +129,6 @@ export function responses(audio) {
     collections: [collection], collection: entries, favorites: items, favorite: null, unfavorite: null,
     item: { ...item, ...credits, album_id: label, track_number: numeric },
     show: { show, seasons: [season], ...credits }, season: { season, show: { id: label, title: text }, ...credits },
-    episodes: items,
+    seasons: [season], episodes: items,
   }
 }

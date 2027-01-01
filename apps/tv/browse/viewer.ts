@@ -10,12 +10,13 @@ import { recentPages } from './recentPages.ts'
 
 export function viewer(client: ReturnType<typeof transport>, viewerId: string) {
   const shared = { client, preferences: preferences(client) }
+  const library = catalog(client)
   return {
     pages: recentPages(client),
     identity: identity(client, viewerId),
-    catalog: catalog(client), groups: collections(client), lists: playlists(client),
+    catalog: library, groups: collections(client), lists: playlists(client),
     discovery: discovery(client), image: client.image,
-    shared, media: { ...shared, ...progress(client, viewerId) },
+    shared, media: { ...shared, catalog: library, ...progress(client, viewerId) },
   }
 }
 

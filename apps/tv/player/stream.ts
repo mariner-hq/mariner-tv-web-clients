@@ -7,7 +7,7 @@ import { attach, type Quality } from './hls.ts'
 import { attachNative } from './native.ts'
 import { probe, type Technical } from '../api/technical.ts'
 
-export interface Selection { id: string; title: string; mode: ResumeMode; resume?: number }
+export interface Selection { id: string; title: string; mode: ResumeMode; resume?: number; season?: string | undefined }
 
 // Changing tracks or seeking may replace the reader, but keeps the same launch.
 function useLaunch(api: Playback, selection: Selection) {

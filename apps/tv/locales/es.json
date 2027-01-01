@@ -117,7 +117,9 @@
     "device": "Información del dispositivo",
     "back": "Volver",
     "contrast": "Alto contraste",
-    "dark": "Mariner oscuro"
+    "dark": "Mariner oscuro",
+    "together": "Ver juntos",
+    "info": "Información técnica"
   },
   "captions": {
     "forced": "Forzados",
@@ -316,7 +318,10 @@
     "starts": "Empieza en",
     "seek": "Izquierda o derecha para elegir posición · OK para saltar · Abajo para cancelar",
     "back": "Retroceder 10 segundos",
-    "forward": "Avanzar 10 segundos"
+    "forward": "Avanzar 10 segundos",
+    "unsupported": "Este televisor no admite la reproducción de vídeo. Prueba otro dispositivo.",
+    "audio": "Audio",
+    "findCaptions": "Buscar subtítulos solo para esta reproducción"
   },
   "tvlabels": {
     "everyone": "Subtítulos para todos",
@@ -334,7 +339,8 @@
     "ended": "Sala cerrada",
     "empty": "No hay salas disponibles",
     "reconnect": "Reconectando…",
-    "minimum": "Esperando a otra persona"
+    "minimum": "Esperando a otra persona",
+    "quick": "Selección rápida"
   },
   "tvcopy": {
     "minimum": "Para empezar hacen falta dos personas listas. Invita a alguien con otra cuenta.",

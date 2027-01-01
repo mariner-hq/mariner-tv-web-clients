@@ -10,7 +10,6 @@ import { useNavigation } from './navigation.ts'
 import { Page } from './Page.tsx'
 import { tabs } from './pages.ts'
 import { viewer } from './viewer.ts'
-import { together } from '../together.ts'
 import { isAvatar } from '../avatar.ts'
 import { restoreReading } from '../reading.ts'
 
@@ -61,7 +60,7 @@ export function Browser(props: Props) {
           {nav.parent && <button onClick={nav.back}><Icon name="back" />{s.back}</button>}
           {tabs.map(tab => <button key={tab} onClick={() => { nav.select(tab) }}
             aria-current={nav.tab === tab ? 'page' : undefined}><Icon name={tab} />{s[tab]}</button>)}
-          <button id="watch-party" data-key="watch-party" onClick={() => { nav.together({}) }}><Icon name="party" />{together()}</button>
+          <button id="watch-party" data-key="watch-party" onClick={() => { nav.together({}) }}><Icon name="party" />{s.together}</button>
           <button id="viewer" aria-expanded={nav.account} onClick={() => { nav.setAccount(!nav.account) }}>
             {isAvatar(profile.avatar_key) ? <img class="icon" alt="" src={`avatars/${profile.avatar_key}.webp`} /> :
               <Icon name="profile" />}{profile.display_name || session.user.username}

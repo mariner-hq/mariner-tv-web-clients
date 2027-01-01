@@ -117,7 +117,9 @@
     "device": "Geräteinformationen",
     "back": "Zurück",
     "contrast": "Hoher Kontrast",
-    "dark": "Mariner Dunkel"
+    "dark": "Mariner Dunkel",
+    "together": "Gemeinsam ansehen",
+    "info": "Mediendaten"
   },
   "people": {
     "role": "Rolle",
@@ -298,7 +300,10 @@
     "starts": "Start in",
     "seek": "Links oder rechts: Position wählen · OK: springen · Unten: abbrechen",
     "back": "10 Sekunden zurück",
-    "forward": "10 Sekunden vor"
+    "forward": "10 Sekunden vor",
+    "unsupported": "Dieser Fernseher unterstützt die Videowiedergabe nicht. Versuche ein anderes Gerät.",
+    "audio": "Ton",
+    "findCaptions": "Untertitel nur für diese Wiedergabe suchen"
   },
   "captions": {
     "timing": "Verzögerung (s)",
@@ -334,7 +339,8 @@
     "ended": "Gruppe aufgelöst",
     "empty": "Keine Gruppen verfügbar",
     "reconnect": "Verbindung wird wiederhergestellt…",
-    "minimum": "Warten auf weitere Zuschauer"
+    "minimum": "Warten auf weitere Zuschauer",
+    "quick": "Schnellauswahl"
   },
   "tvcopy": {
     "minimum": "Zum Start müssen zwei Personen bereit sein. Lade jemanden mit einem anderen Konto ein.",

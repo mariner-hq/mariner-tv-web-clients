@@ -15,7 +15,8 @@
     "ended": "Party ended",
     "empty": "No parties available",
     "reconnect": "Reconnecting…",
-    "minimum": "Waiting for another viewer"
+    "minimum": "Waiting for another viewer",
+    "quick": "Quick picks"
   },
   "tvcopy": {
     "minimum": "Start needs two ready viewers. Ask someone to join with a different account.",

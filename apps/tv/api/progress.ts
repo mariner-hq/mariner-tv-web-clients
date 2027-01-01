@@ -11,6 +11,9 @@ const snapshot = v.object({
   launch_id: v.nullish(v.string()),
 })
 export type Snapshot = v.InferOutput<typeof snapshot>
+const batch = v.object({ version: v.literal(1), items: v.array(v.object({
+  media_item_id: v.string(), snapshot: v.nullable(snapshot),
+})) })
 type Sample = Pick<v.InferOutput<typeof state>, 'position_seconds' | 'duration_seconds'>
 type Mutation = Sample & {
   mutation_id: string; expected_viewer: string; launch_id: Snapshot['launch_id']; base_revision: number; intent: string
@@ -105,6 +108,21 @@ function validate(data: Snapshot, viewer: string) {
   return data
 }
 
+async function snapshots(client: Client, viewer: string, ids: string[]) {
+  const item_ids = Array.from(new Set(ids))
+  if (!item_ids.length || item_ids.length > 50) return
+  const { items } = await client.read(batch, api.snapshots, { body: { item_ids } })
+  if (items.length !== item_ids.length) throw Error('Incomplete history')
+  const result = new Map<string, Snapshot['state']>()
+  items.forEach(({ media_item_id: id, snapshot: data }, index) => {
+    if (item_ids[index] !== id) throw Error('Unexpected episode')
+    if (!data) return
+    if (data.version !== 1) throw Error('Unexpected history version')
+    result.set(id, validate(data, viewer).state)
+  })
+  return result
+}
+
 export function progress(client: Client, viewer: string) {
   const store = receipts(client)
   let version: number | undefined
@@ -151,5 +169,6 @@ export function progress(client: Client, viewer: string) {
   function leaving(request: Promise<Response>) {
     pending = Promise.all([pending, request.catch(() => undefined)]).then(() => undefined)
   }
-  return { saved: () => pending, leaving, inspect, state: stateFor, launch, save, sync: () => !!version }
+  const historyFor = async (ids: string[]) => version === 1 ? snapshots(client, viewer, ids) : undefined
+  return { saved: () => pending, leaving, inspect, historyFor, state: stateFor, launch, save, sync: () => !!version }
 }

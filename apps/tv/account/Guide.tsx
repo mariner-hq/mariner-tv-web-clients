@@ -3,7 +3,6 @@ import en from './en.json' with { type: 'json' }
 import { useState } from 'preact/hooks'
 import { setReading } from '../reading.ts'
 import { strings as s } from '../strings.ts'
-import { together } from '../together.ts'
 import { Popup } from './Popup.tsx'
 import { labels } from './options.ts'
 
@@ -25,6 +24,6 @@ export function Guide() {
     {!saved && <p role="alert">{temporary}</p>}
     <h2>{s.home}</h2><p>{home}</p>
     <h2>{labels.playback}</h2><p>{playback}</p>
-    <h2>{together()}</h2><p>{party}</p>
+    <h2>{s.together}</h2><p>{party}</p>
   </div>}</Popup>
 }

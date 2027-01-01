@@ -9,6 +9,7 @@ interface Props {
   label: string
   description?: string
   pin: (open: boolean) => void
+  back?: (() => void) | undefined
   icon: 'captions' | 'speed' | 'quality' | 'playlist' | 'audio' | 'chat'
   children: (dismiss: () => void) => ComponentChildren
 }
@@ -50,11 +51,14 @@ function pageChoice(event: KeyboardEvent) {
   choices[pageIndex(code, choices.indexOf(active), size, choices.length)]?.focus()
 }
 
-export function Drawer({ title, label, description, pin, icon, children }: Props) {
+export function Drawer({ title, label, description, pin, icon, children, back }: Props) {
   const [open, show] = useState(false)
+  const nested = useRef(back)
+  nested.current = back
   const trigger = useRef<HTMLButtonElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const dismiss = () => {
+    if (nested.current) { nested.current(); return }
     dialog.current?.close()
     show(false)
     trigger.current?.focus()
@@ -64,7 +68,7 @@ export function Drawer({ title, label, description, pin, icon, children }: Props
     dialog.current?.showModal()
     pin(true)
     dialog.current?.querySelector<HTMLElement>('[data-row=choice] [aria-pressed=true], [data-row=message] input')?.focus()
-    const back = (event: KeyboardEvent) => {
+    const key = (event: KeyboardEvent) => {
       if (![27, 461, 10009].includes(remoteCode(event))) {
         pageChoice(event)
         return
@@ -73,9 +77,9 @@ export function Drawer({ title, label, description, pin, icon, children }: Props
       event.stopImmediatePropagation()
       dismiss()
     }
-    document.addEventListener('keydown', back, true)
+    document.addEventListener('keydown', key, true)
     return () => {
-      document.removeEventListener('keydown', back, true)
+      document.removeEventListener('keydown', key, true)
       pin(false)
     }
   }, [open, pin])

@@ -8,7 +8,6 @@ import { EpisodeAction } from './EpisodeAction.tsx'
 import { Synopsis } from './Synopsis.tsx'
 import { Source } from '../deferred.tsx'
 import { HistoryActions } from './HistoryActions.tsx'
-import { together } from '../together.ts'
 import type { Viewer } from './viewer.ts'
 import { clock } from '../../../packages/playback/index.ts'
 import { cardId, type Card, type View } from './cards.ts'
@@ -61,17 +60,13 @@ function Progress({ card, resumeSeconds, duration, watched, checked }: HeroProps
 
 type HeroProps = Props & { card: Card }
 
-const formats: Record<string, string> = {
-  es: 'Información técnica', de: 'Mediendaten', fr: 'Infos techniques', pt: 'Dados técnicos', ar: 'معلومات الوسائط',
-}
-
 function Playback({ card, nav, resumeSeconds, checked, viewer }: HeroProps) {
   if (card.kind !== 'item' || card.unavailable) return null
   const preference = viewer.media.preferences.resumeMode()
   const play = (restart: boolean) => {
     const fresh = checked && Date.now() - checked < 5000
     const mode = resumeSeconds ? restart ? 'restart' : 'resume' : preference
-    nav.launch({ id: card.id, title: card.title, mode, ...(fresh && { resume: resumeSeconds }) })
+    nav.launch({ id: card.id, title: card.title, season: card.episodeSeason, mode, ...(fresh && { resume: resumeSeconds }) })
   }
   const restart = resumeSeconds > 0 && preference === 'restart'
   return <>
@@ -86,11 +81,11 @@ function Playback({ card, nav, resumeSeconds, checked, viewer }: HeroProps) {
 
 function PartyAction({ nav, card }: Pick<HeroProps, 'nav' | 'card'>) {
   if (nav.current.route.destination.kind === 'home' || card.kind !== 'item' || card.unavailable) return null
-  return <button data-key="party" onClick={() => { nav.together({ item: card }) }}><Icon name="party" />{together()}</button>
+  return <button data-key="party" onClick={() => { nav.together({ item: card }) }}><Icon name="party" />{s.together}</button>
 }
 
 function Info({ viewer, id }: Pick<HeroProps, 'viewer'> & { id: string }) {
-  const info = formats[document.documentElement.lang] ?? 'Media info'
+  const info = s.info
   return <Synopsis title={info} label={info}><Source viewer={viewer} id={id} /></Synopsis>
 }
 

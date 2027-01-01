@@ -7,12 +7,13 @@ import { baseline, videoFormats } from '../mediaSupport.ts'
 import { Timeline, Transport } from './Transport.tsx'
 import { useControls } from './controls.ts'
 import { Captions } from './Captions.tsx'
-import { Audio, audioLabel, useAudio } from './Audio.tsx'
+import { Audio, useAudio } from './Audio.tsx'
 import { DynamicRange } from './DynamicRange.tsx'
 import { Finish } from './Finish.tsx'
 import { ResumeChoice } from './ResumeChoice.tsx'
 import { Chapters } from './Markers.tsx'
 import { useExtras } from './extras.ts'
+import { Episodes } from './Episodes.tsx'
 import { QualityPicker, SpeedPicker } from './Settings.tsx'
 import { labels } from './strings.ts'
 import { useSession, type Selection } from './session.ts'
@@ -42,7 +43,7 @@ function Buttons({ session, controls, extras, props }: ButtonsProps) {
   if (session.failed) return <>
     <button onClick={session.retry}><Icon name="restart" />{s.retry}</button>
     {session.hdr && <button onClick={session.toggleHdr}>SDR</button>}
-    {session.audio !== undefined && <button onClick={() => { session.selectAudio() }}>{audioLabel()}: {labels.auto}</button>}
+    {session.audio !== undefined && <button onClick={() => { session.selectAudio() }}>{labels.audio}: {labels.auto}</button>}
     {session.bitmap && <button onClick={() => { session.subtitles() }}>{s.captions}: {s.off}</button>}
   </>
   return <>
@@ -72,6 +73,8 @@ function Settings({ session, controls, props, video, extras }: ButtonsProps) {
       anchor={session.anchor} />
     {available && <>
       <Chapters chapters={extras.chapters} position={session.position} seek={session.seek} pin={controls.pin} />
+      {props.selection.season && <Episodes api={props.api} current={props.selection.id} season={props.selection.season}
+        pin={controls.pin} next={props.next} />}
       <Audio tracks={tracks} session={session} pin={controls.pin} />
       <DynamicRange client={props.api.client} id={props.selection.id} session={session} />
     </>}
@@ -111,18 +114,10 @@ export function Player(input: Props<SoloMedia>) {
   return <Solo {...props} selection={selected ?? props.selection} />
 }
 
-const unavailable: Record<string, string> = {
-  de: 'Dieser Fernseher unterstützt die Videowiedergabe nicht. Versuche ein anderes Gerät.',
-  es: 'Este televisor no admite la reproducción de vídeo. Prueba otro dispositivo.',
-  fr: 'Ce téléviseur ne prend pas en charge la lecture vidéo. Essayez un autre appareil.',
-  pt: 'Esta TV não suporta a reprodução de vídeo. Experimente outro dispositivo.',
-  ar: 'لا يدعم هذا التلفاز تشغيل الفيديو. جرّب جهازًا آخر.',
-}
-
 function Unsupported({ close, contrast }: Props) {
   useLayoutEffect(() => { document.querySelector<HTMLButtonElement>('main button')?.focus() }, [])
   return <main class={contrast ? 'browse contrast' : 'browse'}>
-    <p role="alert">{unavailable[document.documentElement.lang] ?? 'This TV cannot play video. Try another device.'}</p>
+    <p role="alert">{labels.unsupported}</p>
     <div data-row="exit"><button onClick={close}>{s.back}</button></div>
   </main>
 }

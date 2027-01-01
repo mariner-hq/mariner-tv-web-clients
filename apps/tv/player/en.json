@@ -16,7 +16,10 @@
     "starts": "Starts in",
     "seek": "Choose a position with Left or Right · OK to jump · Down to cancel",
     "back": "Rewind 10 seconds",
-    "forward": "Forward 10 seconds"
+    "forward": "Forward 10 seconds",
+    "unsupported": "This TV cannot play video. Try another device.",
+    "audio": "Audio",
+    "findCaptions": "Find subtitles for this playback only"
   },
   "captions": {
     "timing": "Delay (s)",

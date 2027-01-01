@@ -15,6 +15,11 @@ Both modes check all five grant operations if any grant route is present.
 The sessions response may be an array or an offset page with `has_more`.
 Both modes check ranked related series when the server declares the route.
 The TV uses genre matches when an older server returns 404.
+Both modes check the season list and the playback snapshot batch. The solo
+player uses the latter only after discovering playback sync version 1.
+The request contains distinct IDs for one page. A response must match
+the requested order, account and version. A null snapshot leaves history
+unknown; a null state within a snapshot means no recorded progress.
 The default (`full`) also requires previous-episode navigation, account-wide
 sign-out with `X-Mariner-Expected-User`, and the `watched` sync intent.
 The older `baseline` permits those additions to be absent. A missing

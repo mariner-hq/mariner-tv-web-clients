@@ -10,10 +10,6 @@ import { PickerGrid } from './PickerGrid.tsx'
 export type { Sources }
 interface Props extends Sources { busy: boolean; create: (id: string) => void; close: () => void; cancel: () => void }
 interface View { query: Query; results?: Results; failed?: boolean; focus?: string }
-const names: Record<string, string> = {
-  en: 'Quick picks', de: 'Schnellauswahl', es: 'Selección rápida', fr: 'Sélection rapide',
-  pt: 'Escolha rápida', ar: 'اختيارات سريعة',
-}
 
 function useBack(back: () => void) {
   useLayoutEffect(() => {
@@ -85,7 +81,7 @@ function usePicker(props: Props) {
 
 function Search({ query, search }: { query: Query; search: (next: Query) => void }) {
   const [draft, edit] = useState(query.term)
-  const quick = names[document.documentElement.lang] ?? names.en
+  const quick = labels().quick
   return <>
     <form data-row="search" onSubmit={event => {
       event.preventDefault()

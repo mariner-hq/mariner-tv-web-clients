@@ -6,8 +6,6 @@ import type { useSession } from './session.ts'
 import { labels } from './strings.ts'
 
 type Track = Technical['audio_tracks'][number]
-const names: Record<string, string> = { de: 'Ton', ar: 'الصوت', pt: 'Áudio' }
-export const audioLabel = () => names[document.documentElement.lang] ?? 'Audio'
 
 function languageName(code: Track['language']) {
   if (!code || typeof Intl.DisplayNames !== 'function') return
@@ -29,7 +27,7 @@ export function Audio({ tracks, session, pin }: {
   tracks: Track[]; session: ReturnType<typeof useSession>; pin: (value: boolean) => void
 }) {
   if (tracks.length < 2) return null
-  const label = audioLabel()
+  const label = labels.audio
   const selected = session.audio ?? tracks[0]?.track_index
   const current = tracks.find(track => track.track_index === selected)
   return <Drawer icon="audio" title={label} label={`${label}: ${current?.language || String(selected)}`} pin={pin}>

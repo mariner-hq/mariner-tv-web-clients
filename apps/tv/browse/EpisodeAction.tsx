@@ -32,10 +32,10 @@ export function EpisodeAction({ viewer, nav, view }: Props) {
     onClick={() => {
       if (episode === 'failed') { set('loading'); retry(attempt + 1) }
     }}>{episode === 'loading' ? s.loading : `${s.findEpisode} · ${s.retry}`}</button>
-  const { title, id } = episode
+  const { title, id, episodeSeason: season } = episode
   const mode = viewer.media.preferences.resumeMode()
   const label = episode.fraction && mode !== 'ask' ? s[mode] : s.play
-  return <button class="play" data-key="episode" onClick={() => { nav.launch({ id, title, mode }) }}>
+  return <button class="play" data-key="episode" onClick={() => { nav.launch({ id, title, mode, season }) }}>
     <Icon name="play" />{label} · {title}
   </button>
 }

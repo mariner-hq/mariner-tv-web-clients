@@ -4,7 +4,6 @@ import { strings as s } from '../strings.ts'
 import { labels } from './labels.ts'
 import { Icon } from '../Icon.tsx'
 import { focusControl } from '../remote.ts'
-import { together } from '../together.ts'
 import { Picker, type Sources } from './Picker.tsx'
 import { feedback, supported, unsupported } from './feedback.ts'
 import type { Card } from '../browse/cards.ts'
@@ -63,7 +62,7 @@ function Banner({ item }: Pick<DirectoryProps, 'item'>) {
   return <>
     <img class="cinema" src="cinema.svg" alt="" />
     <div class="party-brand"><img src="logo.svg" alt="" /> Mariner</div>
-    <h1>{together()}</h1>
+    <h1>{s.together}</h1>
     {item ? <div class="party-target">
       <Artwork art={item} class="room-cover" />
       <bdi>{item.title}</bdi>

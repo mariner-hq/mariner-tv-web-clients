@@ -25,7 +25,7 @@ export function ResumeChoice({ api, selection, choose, close, contrast }: Props)
       if (!active) return
       const resume = resumePoint(state)
       if (resume) set(resume)
-      else choose({ id, title, mode: 'resume', resume: 0 })
+      else choose({ ...selection, mode: 'resume', resume: 0 })
     }, () => { if (active) set('failed') })
     return () => { active = false }
   }, [api, id, attempt])
@@ -39,10 +39,10 @@ export function ResumeChoice({ api, selection, choose, close, contrast }: Props)
       {position === 'failed' && <p role="alert">{s.failed}</p>}
       <div data-row="controls">
         {typeof position === 'number' && <>
-          <button onClick={() => { choose({ id, title, mode: 'resume', resume: position }) }}>
+          <button onClick={() => { choose({ ...selection, mode: 'resume', resume: position }) }}>
             <Icon name="play" />{s.resume} · <bdi dir="ltr">{clock(position)}</bdi>
           </button>
-          <button onClick={() => { choose({ id, title, mode: 'restart' }) }}><Icon name="restart" />{s.restart}</button>
+          <button onClick={() => { choose({ ...selection, mode: 'restart' }) }}><Icon name="restart" />{s.restart}</button>
         </>}
         {position === 'failed' && <button onClick={() => { set(undefined); retry(attempt + 1) }}>{s.retry}</button>}
         <button onClick={close}>{s.back}</button>

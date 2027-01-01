@@ -9,6 +9,7 @@ export interface Target {
 }
 
 export interface Card extends Target {
+  episodeSeason?: string
   seasonId?: string
   showId?: string
   poster?: string | null | undefined
@@ -83,6 +84,7 @@ export function entryCard(entry: HomeFeed['featured'][number]): Card {
 
 export function itemCard(item: VideoItem) {
   const card = titleCard('item', item)
+  if (item.season_id) card.episodeSeason = item.season_id
   if (item.season_id && !item.art_chain_resolved) card.seasonId = item.season_id
   if (item.favorited) card.favorite = true
   const saved = progress(item)

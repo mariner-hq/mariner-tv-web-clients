@@ -8,7 +8,6 @@ import { social } from './social.ts'
 import { copy } from './copy.ts'
 import { feedback } from './feedback.ts'
 import { Portrait } from './Portrait.tsx'
-import { together } from '../together.ts'
 import { clock } from '../../../packages/playback/index.ts'
 import { remoteCode } from '../remote.ts'
 
@@ -119,7 +118,7 @@ export function Lobby(props: Props) {
   const group = readiness(props)
   const l = labels()
   return <main class={`browse party lobby${props.contrast ? ' contrast' : ''}`}>
-    <div class="party-brand"><Icon name="party" />{together()}</div>
+    <div class="party-brand"><Icon name="party" />{s.together}</div>
     <div class="lobby-body">
       <Feature room={props.room} />
       <aside class="roster">

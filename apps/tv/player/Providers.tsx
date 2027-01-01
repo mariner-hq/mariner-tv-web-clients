@@ -1,3 +1,4 @@
+import { labels } from './strings.ts'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { previewCaption, searchCaptions, type Candidate } from '../api/providers.ts'
 import { RequestError, type transport } from '../api/transport.ts'
@@ -8,12 +9,6 @@ export interface Preview {
   client: ReturnType<typeof transport>
   id: string
   apply: (candidate: Candidate, blob: Blob) => void
-}
-
-const copy: Record<string, string> = {
-  ar: 'البحث عن ترجمة لهذه المشاهدة فقط', de: 'Untertitel nur für diese Wiedergabe suchen',
-  es: 'Buscar subtítulos solo para esta reproducción', fr: 'Chercher des sous-titres pour cette lecture uniquement',
-  pt: 'Buscar legendas apenas para esta reprodução',
 }
 
 const size = 8
@@ -107,7 +102,7 @@ export function Providers(props: Preview & { forced: string }) {
   return <div ref={state.area}>
     <div data-row="providers">
       <button aria-disabled={state.busy} onClick={() => { void state.request() }}>
-        <span>{copy[document.documentElement.lang] ?? 'Find subtitles for this playback only'}</span>
+        <span>{labels.findCaptions}</span>
         {state.status && !state.status.candidate && <span role="status"> {state.status.message}</span>}
       </button>
     </div>

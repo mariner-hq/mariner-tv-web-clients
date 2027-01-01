@@ -4,12 +4,13 @@ import type { preferences } from './preferences.ts'
 import type { transport } from './transport.ts'
 import type { progress } from './progress.ts'
 import { progressWriter } from './progressWriter.ts'
+import type { Catalog } from './catalog.ts'
 
 export interface SharedMedia {
   client: ReturnType<typeof transport>
   preferences: ReturnType<typeof preferences>
 }
-export type SoloMedia = SharedMedia & ReturnType<typeof progress>
+export type SoloMedia = SharedMedia & ReturnType<typeof progress> & { catalog: Pick<Catalog, 'season' | 'seasons' | 'episodes'> }
 
 const seconds = v.pipe(v.number(), v.minValue(0))
 const stream = v.object({
@@ -20,7 +21,7 @@ const stream = v.object({
 const markers = v.object({ analysis_status: v.optional(v.string()), markers: v.array(v.object({
   kind: v.string(), title: v.nullish(v.string()), start_seconds: seconds, end_seconds: v.nullish(seconds),
 })) })
-const next = v.object({ id: v.string(), title: v.nullish(v.string()) })
+const next = v.object({ id: v.string(), title: v.nullish(v.string()), season_id: v.nullish(v.string()) })
 
 export function playback(media: SoloMedia) {
   const { client } = media

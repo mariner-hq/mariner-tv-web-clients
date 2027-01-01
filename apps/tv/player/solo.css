@@ -38,6 +38,10 @@
 .solo .hud .seek-hint + .timeline > div { height: .53rem }
 .solo .hud .seek-frame { bottom: 76%; box-shadow: 0 0 0 .14rem var(--accent), 0 .5rem 1rem black }
 .solo .solo-status + .seek-frame { display: none }
+.solo .episode-list small { display: block; margin-top: .2rem; font-variant-numeric: tabular-nums }
+.solo .episode-list button:not(:focus) small { color: var(--muted) }
+.solo .episode-list [data-row=seasons] button:not(:focus) { color: var(--accent); border-color: var(--edge) }
+.solo .episode-list + [data-row=dismiss] { margin-top: .75rem }
 .solo .seek-preview { font-size: 1.22rem; text-shadow: 0 .08rem .4rem black }
 .player.solo .hud .seek-hint { color: var(--muted); margin: .28rem 0 }
 .solo .hud [data-row=controls] > button:not(:focus),

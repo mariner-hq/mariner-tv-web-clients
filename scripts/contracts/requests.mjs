@@ -11,6 +11,7 @@ const mutation = { expected_viewer: text, mutation_id: text, base_revision: coun
 const write = { ...mutation, ...sample, launch_id: text }
 
 export const bodies = {
+  snapshots: { item_ids: [text] },
   issueGrant: { mode: choices('direct', 'remux'), container: text, video_codec: text, audio_codec: text, start_seconds: 'number' },
   previewCaption: { provider: text, provider_file_id: text, language: optional(nullable(text)),
     title: optional(nullable(text)), release_name: optional(nullable(text)), hearing_impaired: 'boolean', forced: 'boolean' },

@@ -100,6 +100,7 @@ export function catalog({ read, request, revision }: ReturnType<typeof transport
       : read(items, api.favorites, { query: paging(offset) }),
     item: (id: string) => read(v.object({ ...item.entries, ...credits, album_id: optional, track_number: numeric }), api.item, { id }),
     show: (id: string) => read(v.object({ show, seasons: v.array(season), ...credits }), api.show, { id }),
+    seasons: (id: string) => read(v.array(season), api.seasons, { id }),
     season: (id: string) => read(v.object({ season, show: v.object({ id: optional, title: text }), ...credits }), api.season, { id }),
     episodes: (id: string, offset: number) => read(items, api.episodes, { id, query: paging(offset) }),
     setFavorite: (id: string, value: boolean) => request(value ? api.favorite : api.unfavorite, { id }),

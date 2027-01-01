@@ -117,7 +117,9 @@
     "device": "Device information",
     "back": "Back",
     "contrast": "High contrast",
-    "dark": "Mariner Dark"
+    "dark": "Mariner Dark",
+    "together": "Watch Together",
+    "info": "Media info"
   },
   "captions": {
     "forced": "Forced"
