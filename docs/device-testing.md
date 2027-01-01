@@ -15,6 +15,48 @@ input from physical remote input. Include failures and untested behavior.
 
 ## Physical TV results
 
+### LG 65UR73006LA · client `0e6b253`
+
+Same isolated setup and H.264 fixture as `f3af63b` below. The final build
+showed target timestamps for four buffered skips (forward twice, back
+twice). Only initial startup showed Buffering. One reader served all four
+skips. Inspector button activation to `playing` took 679, 789, 455 and
+649 ms. These samples do not establish a decoder speed improvement.
+
+An intermediate build with the same wake logic was paused at 14.75 seconds.
+After the LG's idle blur, the inspector deliberately detached the video
+source to simulate decoder loss. A physical remote arrow restored focus.
+The app automatically requested 14.75 seconds and stayed paused, reaching
+`canplay` after 12.4 seconds. Inspector Play then resumed 1080p playback.
+The fixture serves whole six-second segments, so only the request position
+was verified. The LG did not spontaneously lose the decoder in this test.
+
+### LG 65UR73006LA · client `f3af63b`
+
+An isolated `blue.mariner.tv.smoke` install on firmware 33.31.90,
+SDK 10.3.2 used inspector input and a local HTTP fixture. The installed
+`blue.mariner.tv` was still 0.2.0. No production account was used.
+
+- Moving focus through nine built-in themes produced nine distinct
+  computed panel colors. Saving Forest changed Home, and canceling a
+  later preview restored Forest.
+- A simulated existing PC seat returned HTTP 409 on Join. The TV attached
+  to the existing seat, opened a second event stream after an injected
+  Away update, and could mark itself Ready and start 1080p playback with
+  another ready account. Back closed the stream without sending Leave.
+  The PC and the second account were simulated.
+- A generated 1080p24 H.264 stream used six-second MPEG-TS segments,
+  two-second keyframe spacing and silent AAC stereo. Two forward skips
+  followed by two rewinds inside the buffer took 1027, 978, 662 and
+  705 ms from button activation to `playing`. All used the same reader.
+  Direct `currentTime` assignments also triggered `waiting`, even with
+  the target already buffered. This measures decoder and app behavior,
+  excluding physical remote latency.
+- After 181.8 seconds paused, the window lost focus without a visibility
+  change. Playback resumed from the healthy buffer and the window regained
+  focus about 690 ms after `playing`. This run exposed a missing recovery
+  path for a lost decoder when only focus changes.
+
 ### LG 65UR73006LA · client `0872f88`
 
 On firmware 33.31.90, SDK 10.3.2 and Chromium 120, an isolated webOS
