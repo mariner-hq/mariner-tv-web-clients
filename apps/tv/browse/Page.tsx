@@ -65,18 +65,18 @@ function emptyMessage({ destination, term, filters }: Route) {
 
 function usePosition({ view, nav, viewer }: Props & { view: View }) {
   const { focus } = nav.current
-  const [result, setState] = useState<{ state: Awaited<ReturnType<Viewer['media']['state']>>; time: number }>()
+  const [result, setState] = useState<Awaited<ReturnType<Viewer['media']['inspect']>> & { time: number }>()
   const hero = view.hero
   const wake = useWake(nav.current.route.destination.kind === 'item', viewer)
   useLayoutEffect(() => {
     if (hero?.kind !== 'item' || hero.unavailable) return
     let active = true
-    void viewer.media.state(hero.id).then(value => {
-      if (active) setState({ state: value, time: Date.now() })
+    void viewer.media.inspect(hero.id).then(value => {
+      if (active) setState({ ...value, time: Date.now() })
     }).catch(() => undefined)
     return () => { active = false }
   }, [viewer, hero, wake])
-  const state = result?.state
+  const state = result?.state ?? undefined
   const position = resumePoint(state)
   useLayoutEffect(() => {
     if (wake && document.activeElement === document.body) focusPage({ row: 'spotlight', item: 'play' })
@@ -86,11 +86,12 @@ function usePosition({ view, nav, viewer }: Props & { view: View }) {
       focusPage(focus)
     }
   }, [position, focus])
-  const reset = state && 'reset' in state ? async () => {
-    await state.reset()
-    setState({ state: undefined, time: Date.now() })
-  } : undefined
-  return { resumeSeconds: position, duration: state?.duration_seconds, watched: !!state?.completed, checked: result?.time, reset }
+  function action(watched: boolean) {
+    const submit = result?.change?.(watched)
+    return submit && (async () => { setState({ ...await submit(), time: Date.now() }) })
+  }
+  return { resumeSeconds: position, duration: state?.duration_seconds, watched: !!state?.completed, checked: result?.time,
+    reset: state && action(false), mark: state?.completed ? undefined : action(true) }
 }
 
 function Media(props: Props & { view: View }) {

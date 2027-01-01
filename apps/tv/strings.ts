@@ -16,6 +16,7 @@ const en = {
   changeFailed: 'Could not save this change. Try again.', suggestion: 'Showing results for',
   groupsFailed: 'Could not load collections.', listsFailed: 'Could not load smart playlists.',
   episodes: 'episodes', watched: 'Watched', goSeason: 'View season', goShow: 'View series',
+  clearProgress: 'Clear viewing progress', mark: 'Mark as watched', unwatch: 'Mark as unwatched',
   sort: 'Sort', added: 'Recently added', title: 'Title', year: 'Year', rating: 'Rating',
   jump: 'Go to page', results: 'Results', films: 'Movies', series: 'TV shows', music: 'Music',
   emptyGroup: 'Open a movie, episode or series and choose Add to collection.',

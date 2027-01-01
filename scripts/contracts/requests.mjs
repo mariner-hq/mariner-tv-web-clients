@@ -36,8 +36,10 @@ export const bodies = {
   createPlaylist: playlist,
   updatePlaylist: playlist,
   progress: sample,
-  sync: variants('intent', { progress: write, replay: write, reset: mutation }),
+  sync: variants('intent', { progress: write, replay: write, reset: mutation, watched: mutation }),
 }
+
+export const legacySync = variants('intent', { progress: write, replay: write, reset: mutation })
 
 export function queries(audio) {
   return {

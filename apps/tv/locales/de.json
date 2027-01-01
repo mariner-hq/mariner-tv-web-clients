@@ -1,5 +1,8 @@
 {
   "main": {
+    "clearProgress": "Fortschritt löschen",
+    "mark": "Als gesehen markieren",
+    "unwatch": "Als ungesehen markieren",
     "logoutFailed": "Abmelden fehlgeschlagen. Dieser Fernseher kann sich erneut anmelden. Beende die Sitzung auf einem anderen Gerät.",
     "connect": "Gerät verbinden",
     "instructions": "Scanne den QR-Code oder öffne diese Adresse auf dem Handy oder Computer. Melde dich an und gib den Code ein.",

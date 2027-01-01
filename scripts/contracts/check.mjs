@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as endpoints from '../../apps/tv/api/operations.ts'
-import { bodies, queries } from './requests.mjs'
+import { bodies, legacySync, queries } from './requests.mjs'
 import { responses } from './responses.mjs'
 import { checkSchema, resolve } from './schema.mjs'
 
@@ -102,7 +102,13 @@ function advertisesAudio(spec) {
     || [...operation(spec, 'start').params.values()].some(param => param.name === 'audio_track_index')
 }
 
-export function checkOperation(spec, name, audio = true) {
+function requestShape(spec, name, mode) {
+  if (name === 'sync' && mode === 'baseline') return legacySync
+  const body = bodies[name]
+  return name === 'issueGrant' && advertisesAudio(spec) ? { ...body, audio_index: 'integer' } : body
+}
+
+export function checkOperation(spec, name, audio = true, mode = 'full') {
   const op = operation(spec, name)
   if (grants.includes(name)) grantContract(spec, op, name)
   const shapes = responses(audio)
@@ -110,8 +116,7 @@ export function checkOperation(spec, name, audio = true) {
   const paged = name === 'sessions' && op.params.has('query.offset')
   if (paged) shapes.sessions = { items: shapes.sessions, offset: 'integer', has_more: 'boolean' }
   parameters(spec, op, paged ? { offset: 'integer', limit: 'integer' } : queries(audio)[name])
-  const body = bodies[name]
-  request(spec, op, name === 'issueGrant' && advertisesAudio(spec) ? { ...body, audio_index: 'integer' } : body)
+  request(spec, op, requestShape(spec, name, mode))
   response(spec, op, name, shapes[name])
 }
 
@@ -133,7 +138,7 @@ export function checkContracts(spec, mode) {
   if (!grants.some(name => Object.hasOwn(spec.paths, endpoints[name].split(' ')[1]))) skipped.push(...grants)
   if (!Object.hasOwn(spec.paths, endpoints.relatedShows.split(' ')[1])) skipped.push('relatedShows')
   const names = Object.keys(endpoints).filter(name => !skipped.includes(name))
-  for (const name of names) checkOperation(spec, name)
+  for (const name of names) checkOperation(spec, name, features.audio, mode)
   const count = names.length + 2 + (features.pair ? pairing.length : 0)
   return { count, ...features }
 }

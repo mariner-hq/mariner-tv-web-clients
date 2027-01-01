@@ -1,5 +1,8 @@
 {
   "main": {
+    "clearProgress": "Borrar progreso",
+    "mark": "Marcar como visto",
+    "unwatch": "Marcar como no visto",
     "logoutFailed": "No se pudo cerrar la sesión. El televisor podría volver a iniciarla. Revoca la sesión desde otro dispositivo.",
     "connect": "Conectar un dispositivo",
     "instructions": "Escanea o abre esta dirección en tu móvil u ordenador. Inicia sesión e introduce el código.",

@@ -78,14 +78,26 @@ async function optional<T>(operation: Promise<T>) {
   }
 }
 
-function resetAction(client: Client, id: string, data: Snapshot) {
+interface History {
+  state: Snapshot['state'] | undefined
+  change?: (watched: boolean) => () => Promise<History>
+}
+
+function history(client: Client, id: string, data: Snapshot): History {
   const { viewer_id: expected_viewer, revision: base_revision } = data
-  const body = { intent: 'reset', expected_viewer, base_revision, mutation_id: mutationId() }
-  return async () => {
-    const result = await client.read(snapshot, api.sync, { id, body })
-    if (result.version !== 1 || result.viewer_id !== expected_viewer || result.state ||
-        !['applied', 'duplicate'].includes(result.outcome)) throw Error('Playback changed')
+  if (data.version !== 1) return { state: data.state }
+  function change(watched: boolean) {
+    const body = { intent: watched ? 'watched' : 'reset', expected_viewer, base_revision, mutation_id: mutationId() }
+    return async () => {
+      const result = await client.read(snapshot, api.sync, { id, body })
+      if (result.version !== 1 || result.viewer_id !== expected_viewer || !result.transport_read_only ||
+          !['applied', 'duplicate'].includes(result.outcome) || (watched ? !result.state?.completed : result.state !== null)) {
+        throw Error('Playback changed')
+      }
+      return history(client, id, result)
+    }
   }
+  return { state: data.state, change }
 }
 
 function validate(data: Snapshot, viewer: string) {
@@ -105,14 +117,13 @@ export function progress(client: Client, viewer: string) {
     version = data ? data.version || -1 : 0
     return data
   }
-  async function stateFor(id: string) {
+  async function inspect(id: string): Promise<History> {
     await pending
     const data = await discover(id)
-    if (!data) return optional(client.read(state, api.state, { id }))
-    if (!data.state) return undefined
-    if (data.version !== 1) return data.state
-    return { ...data.state, reset: resetAction(client, id, data) }
+    if (!data) return { state: await optional(client.read(state, api.state, { id })) }
+    return history(client, id, data)
   }
+  const stateFor = async (id: string) => (await inspect(id)).state ?? undefined
   async function launch(id: string, active: () => boolean, writer: Writer) {
     await pending
     if (!active()) throw Error('Playback cancelled')
@@ -140,5 +151,5 @@ export function progress(client: Client, viewer: string) {
   function leaving(request: Promise<Response>) {
     pending = Promise.all([pending, request.catch(() => undefined)]).then(() => undefined)
   }
-  return { saved: () => pending, leaving, state: stateFor, launch, save, sync: () => !!version }
+  return { saved: () => pending, leaving, inspect, state: stateFor, launch, save, sync: () => !!version }
 }

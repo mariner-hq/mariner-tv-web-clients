@@ -1,5 +1,8 @@
 {
   "main": {
+    "clearProgress": "Effacer la progression",
+    "mark": "Marquer comme vu",
+    "unwatch": "Marquer comme non vu",
     "logoutFailed": "Échec de la déconnexion. Ce téléviseur peut se reconnecter. Révoquez cette session depuis un autre appareil.",
     "connect": "Connecter un appareil",
     "instructions": "Scannez le QR code ou ouvrez cette adresse sur votre téléphone ou ordinateur. Connectez-vous et saisissez le code.",

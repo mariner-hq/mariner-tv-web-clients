@@ -15,9 +15,14 @@ Both modes check all five grant operations if any grant route is present.
 The sessions response may be an array or an offset page with `has_more`.
 Both modes check ranked related series when the server declares the route.
 The TV uses genre matches when an older server returns 404.
-The default (`full`) requires every other TV operation and both feature groups.
-Use `baseline` for public servers without both extensions. It permits each group to be absent
-independently:
+The default (`full`) also requires previous-episode navigation, account-wide
+sign-out with `X-Mariner-Expected-User`, and the `watched` sync intent.
+The older `baseline` permits those additions to be absent. A missing
+previous episode hides the action. Older servers can reject explicit
+watched or account-wide sign-out requests; the TV keeps its current state
+and does not substitute a progress write or a local sign-out.
+
+The following groups are independently optional in `baseline`:
 
 - **Device pairing:** both device start and poll paths may be absent.
   Either path triggers checks for both POST operations, the challenge,
@@ -26,6 +31,8 @@ independently:
   `audio_track_index` on HLS start may be absent. Either signal requires
   both declarations and a required integer `track_index` on audio tracks.
   A nullable capability flag is valid; the TV only enables selection on true.
+  The current contract also checks preferred track and accessibility metadata.
+  When grants are present, selected-track remux uses `audio_index`.
 
 For viewer-facing fallbacks, see [TV compatibility](https://github.com/mariner-hq/mariner-docs/blob/main/docs/reference/tv-compatibility.md).
 When adding an optional feature, exercise both the advertised capability

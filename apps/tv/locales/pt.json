@@ -1,5 +1,8 @@
 {
   "main": {
+    "clearProgress": "Limpar progresso",
+    "mark": "Marcar como visto",
+    "unwatch": "Marcar como não visto",
     "logoutFailed": "Falha ao terminar a sessão. A TV poderá voltar a entrar. Revogue a sessão noutro dispositivo.",
     "connect": "Conectar dispositivo",
     "instructions": "Escaneie o código QR ou abra este endereço no celular ou computador. Entre na sua conta e digite o código.",

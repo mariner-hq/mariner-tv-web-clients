@@ -7,7 +7,7 @@ import { Rail } from './Rail.tsx'
 import { EpisodeAction } from './EpisodeAction.tsx'
 import { Synopsis } from './Synopsis.tsx'
 import { Source } from '../deferred.tsx'
-import { ClearProgress } from './ClearProgress.tsx'
+import { HistoryActions } from './HistoryActions.tsx'
 import { together } from '../together.ts'
 import type { Viewer } from './viewer.ts'
 import { clock } from '../../../packages/playback/index.ts'
@@ -23,6 +23,7 @@ interface Props {
   watched: boolean
   checked?: number | undefined
   reset?: (() => Promise<void>) | undefined
+  mark?: (() => Promise<void>) | undefined
   preview?: ((id: string) => void) | undefined
 }
 
@@ -141,7 +142,7 @@ function Hero(props: HeroProps) {
         {view.favorite !== undefined && <Favorite key={String(view.favorite)} api={viewer.catalog} id={card.id} initial={view.favorite} />}
       </div>
       {!isSpotlight && <Organize {...props} />}
-      {!isSpotlight && props.reset && <ClearProgress reset={props.reset} />}
+      {!isSpotlight && <HistoryActions {...props} />}
     </div>
   </section>
 }
