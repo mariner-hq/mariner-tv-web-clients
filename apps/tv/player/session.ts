@@ -57,9 +57,10 @@ function useProgress(api: Playback, id: string, video: HTMLVideoElement | null, 
 
 export function useSession(api: Playback, selection: Selection, video: HTMLVideoElement | null) {
   const source = useStream(api, selection, video)
-  const { stream, reload, failed, request } = source
+  const { stream, reload, request } = source
   const { position, warning, played, ended } = useProgress(api, selection.id, video, source)
-  useWake(video, source, ended, played.current ? position : request.at)
+  const recovering = useWake(video, source, ended, played.current ? position : request.at)
+  const failed = source.failed && !recovering
   const duration = stream?.duration_seconds ?? 0
   const seek = (seconds: number) => {
     if (!video || !stream || !duration || ended) return
@@ -93,7 +94,7 @@ export function useSession(api: Playback, selection: Selection, video: HTMLVideo
     changeTrack()
   }
   return { stream, request, position, duration, warning, failed, ended, seek, retry, restart, quality: source.quality,
-    hdr: source.hdr, toggleHdr,
+    recovering, hdr: source.hdr, toggleHdr,
     audio: source.audio, selectAudio, anchor: stream?.start_seconds ?? 0,
     bitmap: source.bitmap, subtitles }
 }

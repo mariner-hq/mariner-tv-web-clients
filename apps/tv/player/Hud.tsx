@@ -12,7 +12,7 @@ type Session = ReturnType<typeof useSession>
 interface Feedback { session: Session; waiting: boolean }
 
 export function Retry({ waiting, session }: Feedback) {
-  const pending = !session.failed && (waiting || !session.stream)
+  const pending = !session.failed && !session.recovering && (waiting || !session.stream)
   const delayed = useDelayedRetry(pending, session.request)
   if (!delayed) return null
   return <button onClick={session.retry}><Icon name="restart" />{s.retry}</button>

@@ -5,6 +5,21 @@ export function cancellation() {
   return typeof AbortController === 'undefined' ? undefined : new AbortController()
 }
 
+// A playlist read refreshes the server's idle timer without resuming a
+// paused transcode. A missed poll alone does not invalidate buffered media.
+export function keepAlive(client: Playback['client'], stream: Stream, video: HTMLVideoElement) {
+  const controller = cancellation()
+  const timer = window.setInterval(() => {
+    if (!video.paused || video.ended) return
+    void client.asset(stream.session_id, stream.master_playlist_url, controller?.signal)
+      .then(response => client.timed(response.text())).catch(() => undefined)
+  }, 30000)
+  return () => {
+    window.clearInterval(timer)
+    controller?.abort()
+  }
+}
+
 // A 404 while the server prepares the playlist does not consume network retries.
 function playlistBackoff() {
   let retries = 0

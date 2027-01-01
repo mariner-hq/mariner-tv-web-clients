@@ -3,7 +3,7 @@ import { reachedEnd } from '../../../packages/playback/index.ts'
 import type { LoaderCallbacks, LoaderConfiguration, LoaderContext, LoaderStats } from 'hls.js'
 import type { Playback, SharedMedia, Stream } from '../api/playback.ts'
 import { RequestError } from '../api/transport.ts'
-import { cancellation, downloads, playlist } from './downloads.ts'
+import { cancellation, downloads, keepAlive, playlist } from './downloads.ts'
 import { seekReader, type Reader } from './seek.ts'
 
 type Host = Window & { Hls?: typeof Hls }
@@ -185,8 +185,13 @@ export function attach(api: Playback, video: HTMLVideoElement, id: string, posit
     }
     return stream
   }
-  const stop = decode(api, video, prepare, started, failed, quality)
+  let stopPolling: (() => void) | undefined
+  const stop = decode(api, video, prepare, stream => {
+    stopPolling = keepAlive(api.client, stream, video)
+    started(stream)
+  }, failed, quality)
   return () => {
+    stopPolling?.()
     stop()
     release()
   }

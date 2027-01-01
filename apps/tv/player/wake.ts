@@ -56,7 +56,7 @@ function monitor(video: HTMLVideoElement, current: { current: PlaybackState }) {
   ]
   for (const [target, event, fn] of events) target.addEventListener(event, fn)
   if (document.hidden) suspend()
-  return { recover, stop() {
+  return { recover, armed: () => armed, stop() {
     for (const [target, event, fn] of events) target.removeEventListener(event, fn)
   } }
 }
@@ -73,4 +73,5 @@ export function useWake(video: HTMLVideoElement | null, source: Source, ended: b
   }, [video, source.request])
   // An expired reader may only fail when Play requests the next segment.
   useLayoutEffect(() => { if (source.failed) reader.current?.recover() }, [source.failed])
+  return source.failed && !ended && !!reader.current?.armed()
 }
