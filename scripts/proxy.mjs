@@ -29,7 +29,9 @@ export function proxy(server, req, res) {
     })
     response.pipe(res)
   })
-  out.setTimeout(15000, () => out.destroy())
-  out.on('error', () => res.writeHead(502).end())
+  // Idle rooms can go 15 seconds between event-stream keep-alives.
+  out.setTimeout(req.url.endsWith('/events') ? 45000 : 15000, () => out.destroy())
+  res.on('close', () => out.destroy())
+  out.on('error', () => res.headersSent ? res.destroy() : res.writeHead(502).end())
   req.pipe(out)
 }

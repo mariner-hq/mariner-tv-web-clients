@@ -1,6 +1,6 @@
 import { array, boolean, nullish, number, object, parse, pipe, regex, string, type InferOutput } from 'valibot'
 import { endpoints as api } from './endpoints.ts'
-import type { transport } from './transport.ts'
+import { RequestError, type transport } from './transport.ts'
 
 const state = pipe(string(), regex(/^(lobby|live)$/))
 const identity = { id: string(), item_id: string(), item_title: string(), poster_url: nullish(string()), state }
@@ -27,13 +27,33 @@ export type Control = { action: 'play' | 'pause' } | { action: 'seek'; position:
 export type Parties = ReturnType<typeof parties>
 
 export function parties({ read, request }: ReturnType<typeof transport>) {
+  const get = (id: string) => read(detail, api.party, { id })
+  async function recover(id: string, error: unknown) {
+    if (!(error instanceof RequestError && error.status === 409)) throw error
+    return get(id)
+  }
   return {
     list: () => read(summaries, api.parties),
-    create: (item_id: string) => read(detail, api.createParty, { body: { item_id } }),
-    join: (id: string) => read(detail, api.joinParty, { id }),
-    get: (id: string) => read(detail, api.party, { id }),
+    create: async (item_id: string) => ({ room: await read(detail, api.createParty, { body: { item_id } }), owned: true }),
+    async join(id: string, viewer: string) {
+      try { return { room: await read(detail, api.joinParty, { id }), owned: true } }
+      catch (error) {
+        // A conflict can also mean capacity. Only reconnect an existing seat.
+        const room = await recover(id, error)
+        if (!room.seats.some(seat => seat.user_id === viewer)) throw error
+        return { room, owned: false }
+      }
+    },
+    get,
     ready: (id: string, ready: boolean) => read(detail, api.readyParty, { id, body: { ready } }),
-    start: (id: string) => read(detail, api.startParty, { id }),
+    async start(id: string) {
+      try { return await read(detail, api.startParty, { id }) }
+      catch (error) {
+        const room = await recover(id, error)
+        if (room.state !== 'live') throw error
+        return room
+      }
+    },
     leave: (id: string) => request(api.leaveParty, { id }),
     control: (id: string, body: Control) => request(api.controlParty, { id, body }),
     chat: (id: string, body: string, kind: 'text' | 'reaction' = 'text') => request(api.chatParty, { id, body: { kind, body } }),

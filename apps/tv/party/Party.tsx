@@ -45,7 +45,7 @@ export function Party(props: Props) {
   const [room, join] = useState<Room>()
   const [pending, wait] = useState(false)
   const [failed, fail] = useState('')
-  const joining = useRef<Promise<Room>>()
+  const joining = useRef<ReturnType<Parties['join']>>()
   const seat = useRef<string>()
   function leave(id: string) { props.leaving(api.leave(id)) }
   useLayoutEffect(() => () => {
@@ -57,21 +57,22 @@ export function Party(props: Props) {
     wait(false)
     fail('')
   }
-  function enter(request: Promise<Room>) {
+  function enter(request: ReturnType<Parties['join']>) {
     joining.current = request
     wait(true)
     fail('')
-    void request.then(result => {
+    void request.then(({ room, owned }) => {
       if (joining.current !== request) {
-        leave(result.id)
+        if (owned) leave(room.id)
         return
       }
-      seat.current = result.id
-      join(result)
+      // Leaving a reused seat would remove the PC too. Close only our stream.
+      seat.current = owned ? room.id : undefined
+      join(room)
     }, (error: unknown) => {
       if (joining.current !== request) return
       wait(false)
-      fail(feedback(error))
+      fail(feedback(error, 'enter'))
     })
   }
   // Leave targets the viewer, so it could remove a newer seat after eviction.

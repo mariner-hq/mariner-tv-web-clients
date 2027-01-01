@@ -81,16 +81,21 @@ function subscribe(api: Parties, id: string, viewer: string, current: { current:
   let timer: number | undefined
   function accept(next?: Room) {
     if (!active) return
-    if (!next?.seats.some(seat => seat.user_id === viewer)) {
+    const mine = next?.seats.find(seat => seat.user_id === viewer)
+    if (!mine) {
       active = false
       void reader?.cancel().catch(() => undefined)
       set(undefined)
+    } else if (!mine.connected) {
+      // Older servers can apply a previous device's late disconnect to this
+      // seat. Only a fresh stream handshake restores server-side presence.
+      disconnect(true)
+      void reader?.cancel().catch(() => undefined)
     } else set(next)
   }
   async function connect() {
     try {
-      const response = await api.events(id)
-      reader = stream(response)
+      reader = stream(await api.events(id))
       if (!active) return
       if (!reader) {
         active = false
@@ -158,6 +163,7 @@ export function useRoom(api: Parties, initial: Room, viewer: string, lostSeat: (
   function applyLobby(next: Room) {
     const latest = current.current
     if (latest?.state !== 'lobby') return
+    if (!next.seats.some(seat => seat.user_id === viewer)) return
     if (latest === room || next.state === 'live') set(next)
     else if (latest.seats === room?.seats) set({ ...latest, seats: next.seats })
   }

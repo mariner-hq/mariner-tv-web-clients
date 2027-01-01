@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import type { Parties, Room } from '../api/party.ts'
+import type { Parties } from '../api/party.ts'
 import { strings as s } from '../strings.ts'
 import { labels } from './labels.ts'
 import { Icon } from '../Icon.tsx'
@@ -30,7 +30,7 @@ function useDirectory(api: Parties, paused: boolean) {
         fail('')
         show(rows)
         timer = window.setTimeout(refresh, 15000)
-      }, (cause: unknown) => { if (active) fail(feedback(cause, true)) })
+      }, (cause: unknown) => { if (active) fail(feedback(cause, 'list')) })
     }
     const resume = () => { if (!document.hidden) retry(value => value + 1) }
     document.addEventListener('visibilitychange', resume)
@@ -46,7 +46,7 @@ function useDirectory(api: Parties, paused: boolean) {
 
 interface DirectoryProps extends Sources {
   item: Card | undefined; close: () => void; contrast: boolean; cancel: () => void
-  api: Parties; enter: (request: Promise<Room>) => void; busy: boolean; message: string
+  api: Parties; viewer: string; enter: (request: ReturnType<Parties['join']>) => void; busy: boolean; message: string
 }
 
 function DirectoryStatus({ error, matches }: { error: string; matches: List | undefined }) {
@@ -75,7 +75,7 @@ function useDirectoryFocus(picking: boolean, busy: boolean, rooms: List | undefi
   const placed = useRef(false)
   useLayoutEffect(() => {
     if (picking || busy) { placed.current = false; return }
-    if (placed.current && document.activeElement?.matches('.party button:enabled')) return
+    if ((placed.current || !error) && document.activeElement?.matches('.party button:enabled')) return
     placed.current = !error
     focusControl(document.querySelector<HTMLButtonElement>('.party button:enabled'))
   }, [rooms, error, picking, busy])
@@ -100,7 +100,7 @@ export function Directory(props: DirectoryProps) {
     setAction(copy().creating)
     enter(api.create(id))
   }
-  const join = (id: string) => { setAction(copy().joining); enter(api.join(id)) }
+  const join = (id: string) => { setAction(copy().joining); enter(api.join(id, props.viewer)) }
   const style = contrast ? 'browse party contrast' : 'browse party'
   const status = <Notice busy={busy} message={message} action={action} />
   if (picking) return <main class={`${style} picking`}>

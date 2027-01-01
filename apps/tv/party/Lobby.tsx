@@ -17,13 +17,17 @@ interface Props {
   contrast: boolean; set: (room: Room) => void; offline: boolean; connecting: boolean
 }
 
-function readiness({ room, viewer }: Props) {
-  const present = room.seats.filter(seat => seat.connected || seat.user_id === viewer)
+function presentOnTV(seat: Room['seats'][number], { viewer, offline }: Props) {
+  return seat.user_id === viewer ? !offline : seat.connected
+}
+
+function readiness(props: Props) {
+  const present = props.room.seats.filter(seat => presentOnTV(seat, props))
   const count = present.filter(seat => seat.ready).length
-  const ready = present.find(seat => seat.user_id === viewer)?.ready
-  const canStart = present.length >= 2 && count === present.length
+  const ready = present.find(seat => seat.user_id === props.viewer)?.ready
+  const canStart = !!ready && present.length >= 2 && count === present.length
   const text = copy()
-  const hint = canStart ? text.go : present.length < 2 ? text.invite : !ready ? text.check : text.wait
+  const hint = canStart ? text.go : present.length < 2 ? text.minimum : !ready ? text.check : text.wait
   return { canStart, ready, count, total: present.length, hint }
 }
 
@@ -43,22 +47,23 @@ function Feature({ room }: Pick<Props, 'room'>) {
   </section>
 }
 
-function seatStatus(seat: Room['seats'][number]) {
-  if (!seat.connected) return social().away
+function seatStatus(seat: Room['seats'][number], props: Props) {
+  if (!presentOnTV(seat, props)) return seat.user_id === props.viewer ? copy().connecting : social().away
   return seat.ready ? labels().ready : labels().waiting
 }
 
-function Seats({ room, viewer }: Pick<Props, 'room' | 'viewer'>) {
+function Seats(props: Props) {
+  const { room, viewer } = props
   const [offset, move] = useState(0)
   const seats = room.seats
   const size = 4
   const first = offset < seats.length ? offset : 0
   return <section class="seats" aria-label={copy().here}>
-    {seats.slice(first, first + size).map(seat => <div key={seat.user_id} class="seat" data-ready={seat.ready && seat.connected}>
+    {seats.slice(first, first + size).map(seat => <div key={seat.user_id} class="seat" data-ready={seat.ready && presentOnTV(seat, props)}>
       <Portrait name={seat.display_name} avatar={seat.avatar_key} />
-      <span class="seat-name"><bdi>{seat.display_name}</bdi> · {seatStatus(seat)}</span>
+      <span class="seat-name"><bdi>{seat.display_name}</bdi> · {seatStatus(seat, props)}</span>
       {seat.user_id === viewer && <small>{social().you}</small>}
-      <Icon name={seat.ready && seat.connected ? 'check' : 'profile'} />
+      <Icon name={seat.ready && presentOnTV(seat, props) ? 'check' : 'profile'} />
     </div>)}
     {seats.length > size && <div data-row="roster">
       <button onClick={() => { move(first + size < seats.length ? first + size : 0) }}>
@@ -93,7 +98,7 @@ function Actions({ props, group }: { props: Props; group: ReturnType<typeof read
       const next = await (start ? api.start(room.id) : api.ready(room.id, !group.ready))
       advance.current = !start && !group.ready
       set(next)
-    } catch (error) { fail(feedback(error)) } finally { wait(false) }
+    } catch (error) { fail(feedback(error, 'lobby')) } finally { wait(false) }
   }
   return <>
     <div data-row="manage" onKeyDown={event => {
