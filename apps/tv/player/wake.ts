@@ -12,8 +12,7 @@ export function hold(video: HTMLVideoElement | null) {
 }
 
 function monitor(video: HTMLVideoElement, current: { current: PlaybackState }) {
-  let asleep = false
-  let armed = false
+  let asleep = false, armed = false
   let decoded = false
   let lost = false
   let at: number | undefined
@@ -32,11 +31,13 @@ function monitor(video: HTMLVideoElement, current: { current: PlaybackState }) {
     remember()
   }
   function recover() {
-    if (!armed || current.current.ended) return
+    const { source, ended } = current.current
+    if (!armed || ended || source.denied) return
     lost = true
     if (asleep || document.hidden) return
     armed = false
-    current.current.source.reload(at, !video.autoplay)
+    if (source.stream?.fallback) source.stream.fallback()
+    else source.reload(at, !video.autoplay)
   }
   function wake() {
     if (document.hidden || !asleep) return
@@ -76,5 +77,5 @@ export function useWake(video: HTMLVideoElement | null, source: Source, ended: b
   }, [video, source.request])
   // An expired reader may only fail when Play requests the next segment.
   useLayoutEffect(() => { if (source.failed) reader.current?.recover() }, [source.failed])
-  return source.failed && !ended && !!reader.current?.armed()
+  return source.failed && !source.denied && !ended && !!reader.current?.armed()
 }

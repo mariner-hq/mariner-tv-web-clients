@@ -15,6 +15,26 @@ input from physical remote input. Include failures and untested behavior.
 
 ## Physical TV results
 
+### LG 65UR73006LA · native adapter at `a0526de`
+
+An isolated app used the packaged player with an inspector-supplied test
+provider. The harness mapped the test media URL to a local HTTP fixture
+and allowed that host in the test package's media policy. The production
+client has no provider. This checks decoding, Range and player transitions;
+it does not validate HTTPS, server authorization or grant renewal.
+
+- A 90-second 1080p H.264 High MP4 with silent AAC stereo played natively.
+  At 17.12 seconds, with 46 seconds buffered, an inspector timeline jump
+  to 76 seconds reached playable state in about 236 ms. The fixture
+  received a new Range request starting at byte 46,419,430 without a bearer.
+- A simulated media error while paused switched to HLS at 76 seconds.
+  Playback stayed paused until Play, then advanced at 1920 × 1080.
+- A separate remux fixture returned fragmented MP4 anchored at 12 seconds.
+  At 0.666 seconds of local playback the timeline showed 12.666 seconds.
+- Native seeks were not frame accurate. On resume, `seeked` and `playing`
+  reported 12 seconds, then the first advancing sample reported 10.084.
+  A subsequent seek to 13.4 seconds also played from an earlier keyframe.
+
 ### LG 65UR73006LA · client `ecf2f06`
 
 The isolated app played the local 1080p H.264 fixture from 12 seconds.

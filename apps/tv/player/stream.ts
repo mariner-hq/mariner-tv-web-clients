@@ -33,6 +33,8 @@ export function useStream(api: Playback, selection: Selection, video: HTMLVideoE
   const [request, start] = useState<{ at: number | undefined; paused: boolean }>({ at: undefined, paused: false })
   const [stream, setStream] = useState<Reader>()
   const [failed, fail] = useState(false)
+  const [denied, deny] = useState(false)
+  const renewed = useRef(false)
   const [quality, update] = useState<Quality>()
   const [bitmap, burn] = useState<string>()
   const [audio, select] = useState<number>()
@@ -45,11 +47,17 @@ export function useStream(api: Playback, selection: Selection, video: HTMLVideoE
     let active = true
     let stop: (() => void) | undefined
     const reject = () => { if (active) fail(true) }
-    if (api.native && request.at === undefined && !bitmap && audio === undefined && !hdr) {
+    if (api.native && (request.at === undefined || renewed.current) && !bitmap && audio === undefined && !hdr) {
       void position.then(at => {
         if (!active) return
         stop = attachNative(api, video, selection.id, at, {
           started: setStream, replace: target => { reload(target, !video.autoplay) },
+          denied: () => { deny(true); fail(true) },
+          expired: target => {
+            if (renewed.current) { deny(true); fail(true); return }
+            renewed.current = true
+            start({ at: target, paused: !video.autoplay })
+          },
         })
       }, reject)
     } else stop = attach(api, video, selection.id, position, { bitmap, audio, hdr }, setStream, reject, { preferred, update })
@@ -61,8 +69,10 @@ export function useStream(api: Playback, selection: Selection, video: HTMLVideoE
     }
   }, [api, selection, video, request, failed, bitmap, audio, hdr])
   function reload(at?: number, paused = false) {
+    renewed.current = denied
+    deny(false)
     fail(false)
     start({ at, paused })
   }
-  return { stream, failed, reload, fail, request, quality, bitmap, burn, launch, audio, select, hdr, setHdr }
+  return { stream, failed, denied, reload, fail, request, quality, bitmap, burn, launch, audio, select, hdr, setHdr }
 }

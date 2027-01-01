@@ -73,8 +73,15 @@ decoder requirement estimated from frame dimensions and rate; the server
 does not report the encoded level. Ambiguous probes, HDR, high bit depth,
 alternate audio and subtitle burn-in stay on HLS. A seek outside a growing
 remux checks for a finalized Range source on demand. If unavailable, the
-player starts HLS at the target. Native errors and stalls also switch to HLS
-within the same launch. Watch Together always uses its server-owned reader.
+player starts HLS at the target. Watch Together always uses its server-owned reader.
+
+The provider owns authorization and must distinguish unavailable delivery
+from denied access. During playback the player renews the same URL on the
+provider's schedule, including during pause. It revokes on teardown. Native
+media errors hide HTTP status, so the provider must verify whether the
+grant expired, access was denied or delivery failed. Expiry permits one
+fresh grant at the current position. Denial stops playback. Delivery failure
+allows authenticated HLS within the same launch.
 
 With versioned sync, a connection failure or HTTP 502, 503 or 504 after
 the player closes can leave the last write unconfirmed. The queue retries
